@@ -12,6 +12,7 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
+import com.lrds.finner.BuildConfig
 import java.time.LocalDate
 import java.util.UUID
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -34,37 +35,36 @@ class HouseholdAuthManager(private val context: Context) {
     private val _session = MutableStateFlow(loadInitialSession())
     val session: StateFlow<HouseholdSession> = _session.asStateFlow()
 
+    val isFirebaseConfigured: Boolean
+        get() = BuildConfig.FIREBASE_CONFIGURED && runCatching {
+            FirebaseApp.getApps(context).isNotEmpty()
+        }.getOrDefault(false)
+
     private val firebaseAuthOrNull: FirebaseAuth?
-        get() = try {
-            if (FirebaseApp.getApps(context).isNotEmpty()) {
+        get() {
+            if (!isFirebaseConfigured) return null
+            return try {
                 FirebaseAuth.getInstance()
-            } else {
+            } catch (e: Exception) {
+                Log.w(TAG, "FirebaseAuth unavailable; using local profile session: ${e.message}")
                 null
             }
-        } catch (e: Exception) {
-            Log.w(TAG, "FirebaseAuth not initialized yet; using local profile session.", e)
-            null
         }
 
     private val firestoreOrNull: FirebaseFirestore?
-        get() = try {
-            if (FirebaseApp.getApps(context).isNotEmpty()) {
+        get() {
+            if (!isFirebaseConfigured) return null
+            return try {
                 FirebaseFirestore.getInstance()
-            } else {
+            } catch (_: Exception) {
                 null
             }
-        } catch (_: Exception) {
-            null
         }
 
     private fun loadInitialSession(): HouseholdSession {
-        val authUser = try {
-            if (FirebaseApp.getApps(context).isNotEmpty()) {
-                FirebaseAuth.getInstance().currentUser
-            } else {
-                null
-            }
-        } catch (_: Exception) {
+        val authUser = if (isFirebaseConfigured) {
+            runCatching { FirebaseAuth.getInstance().currentUser }.getOrNull()
+        } else {
             null
         }
 
@@ -132,7 +132,9 @@ class HouseholdAuthManager(private val context: Context) {
         householdId: String
     ): Result<HouseholdSession> {
         val auth = firebaseAuthOrNull
-            ?: return Result.failure(IllegalStateException("Firebase Auth not initialized."))
+            ?: return Result.failure(
+                IllegalStateException("Local Mode: Firebase is not configured in this build.")
+            )
 
         return try {
             val authResult = try {
@@ -177,7 +179,9 @@ class HouseholdAuthManager(private val context: Context) {
         householdId: String
     ): Result<HouseholdSession> {
         val auth = firebaseAuthOrNull
-            ?: return Result.failure(IllegalStateException("Firebase Auth not initialized."))
+            ?: return Result.failure(
+                IllegalStateException("Local Mode: Firebase is not configured in this build.")
+            )
 
         val resolvedWebClientId = customWebClientId?.trim()?.takeIf { it.isNotEmpty() }
             ?: getConfiguredWebClientId()

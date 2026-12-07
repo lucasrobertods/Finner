@@ -17,6 +17,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -36,6 +37,7 @@ import com.lrds.finner.ui.theme.FinnerTheme
 @Composable
 fun HouseholdSyncDialog(
     session: HouseholdSession,
+    isFirebaseConfigured: Boolean = true,
     configuredWebClientId: String?,
     feedbackMessage: String?,
     onDismiss: () -> Unit,
@@ -72,12 +74,16 @@ fun HouseholdSyncDialog(
             verticalArrangement = Arrangement.spacedBy(spacing.md),
         ) {
             Text(
-                text = "Firebase Auth & Workspace",
+                text = if (isFirebaseConfigured) "Firebase Auth & Workspace" else "Local Workspace",
                 style = typography.titleLarge,
                 color = colors.onSurface,
             )
             Text(
-                text = "Share the same Workspace Code (Household ID) across devices to synchronize in real time via Cloud Firestore.",
+                text = if (isFirebaseConfigured) {
+                    "Share the same Workspace Code (Household ID) across devices to synchronize in real time via Cloud Firestore."
+                } else {
+                    "Customize your local profile and budget workspace. All data is stored privately on this device."
+                },
                 style = typography.bodySmall,
                 color = colors.onSurfaceVariant,
             )
@@ -105,7 +111,29 @@ fun HouseholdSyncDialog(
 
             HorizontalDivider(color = colors.cardBorder)
 
-            if (session.isFirebaseAuthenticated) {
+            if (!isFirebaseConfigured) {
+                Surface(
+                    shape = shapes.medium,
+                    color = colors.surfaceContainerHighest,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Column(
+                        modifier = Modifier.padding(spacing.md),
+                        verticalArrangement = Arrangement.spacedBy(spacing.xs),
+                    ) {
+                        Text(
+                            text = "Local Mode (Firebase not configured)",
+                            style = typography.titleSmall,
+                            color = colors.onSurface,
+                        )
+                        Text(
+                            text = "Finner is running fully offline with local Room storage. To enable optional cloud sync and sign-in, copy app/google-services.json.example to app/google-services.json with your Firebase project config and rebuild.",
+                            style = typography.bodySmall,
+                            color = colors.onSurfaceVariant,
+                        )
+                    }
+                }
+            } else if (session.isFirebaseAuthenticated) {
                 Text(
                     text = "Signed in to Firebase: ${session.userEmail ?: session.userId}",
                     style = typography.bodyMediumBold,

@@ -1,5 +1,7 @@
 package com.lrds.finner.data.repository
 
+import androidx.room.withTransaction
+import com.lrds.finner.data.local.DemoBudgetSeeder
 import com.lrds.finner.data.local.FinnerDatabase
 import com.lrds.finner.data.local.entity.BudgetBucketEntity
 import com.lrds.finner.data.local.entity.CategoryEntity
@@ -624,5 +626,38 @@ class OfflineFirstFinanceRepository(
 
     override suspend fun deleteGoal(id: String) {
         database.goalDao().softDeleteById(id)
+    }
+
+    override suspend fun seedDemoBudget(
+        year: Int,
+        month: Int,
+        userId: String,
+        userDisplayName: String
+    ) {
+        val snapshot = DemoBudgetSeeder.build(
+            year = year,
+            month = month,
+            userId = userId,
+            userDisplayName = userDisplayName
+        )
+        database.withTransaction {
+            database.budgetBucketDao().upsertAll(snapshot.buckets)
+            database.exchangeRateDao().upsertAll(snapshot.exchangeRates)
+            database.categoryDao().upsertAll(snapshot.categories)
+            database.transactionDao().upsertAll(snapshot.transactions)
+            database.installmentContractDao().upsertAll(snapshot.installmentContracts)
+            database.goalDao().upsertAll(snapshot.goals)
+        }
+    }
+
+    override suspend fun clearDemoBudget() {
+        database.withTransaction {
+            database.transactionDao().deleteByIdPrefix(DemoBudgetSeeder.DEMO_ID_PREFIX)
+            database.installmentContractDao().deleteByIdPrefix(DemoBudgetSeeder.DEMO_ID_PREFIX)
+            database.goalDao().deleteByIdPrefix(DemoBudgetSeeder.DEMO_ID_PREFIX)
+            database.exchangeRateDao().deleteByUpdatedByUserId(DemoBudgetSeeder.DEMO_USER_ID)
+            database.categoryDao().deleteByIdPrefix(DemoBudgetSeeder.DEMO_ID_PREFIX)
+            database.budgetBucketDao().deleteByName(DemoBudgetSeeder.DEMO_CUSTOM_BUCKET)
+        }
     }
 }

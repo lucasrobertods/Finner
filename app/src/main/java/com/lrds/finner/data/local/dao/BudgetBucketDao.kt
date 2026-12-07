@@ -16,4 +16,7 @@ interface BudgetBucketDao {
 
     @Upsert
     suspend fun upsertAll(buckets: List<BudgetBucketEntity>)
+
+    @Query("DELETE FROM budget_buckets WHERE bucket_name = :bucketName")
+    suspend fun deleteByName(bucketName: String)
 }

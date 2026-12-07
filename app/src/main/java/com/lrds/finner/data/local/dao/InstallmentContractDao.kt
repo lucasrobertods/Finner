@@ -28,4 +28,7 @@ interface InstallmentContractDao {
         """
     )
     suspend fun softDeleteById(id: String, timestamp: Long = System.currentTimeMillis())
+
+    @Query("DELETE FROM installment_contracts WHERE id LIKE :idPrefix || '%'")
+    suspend fun deleteByIdPrefix(idPrefix: String)
 }

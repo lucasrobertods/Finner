@@ -64,4 +64,7 @@ interface TransactionDao {
         """
     )
     suspend fun softDeleteByYear(year: Int, timestamp: Long = System.currentTimeMillis())
+
+    @Query("DELETE FROM transactions WHERE id LIKE :idPrefix || '%'")
+    suspend fun deleteByIdPrefix(idPrefix: String)
 }

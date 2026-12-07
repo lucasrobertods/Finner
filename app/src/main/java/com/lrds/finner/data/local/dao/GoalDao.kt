@@ -19,4 +19,7 @@ interface GoalDao {
 
     @Query("UPDATE goals SET is_deleted = 1, sync_status = 'PENDING_DELETE', updated_at = :timestamp WHERE id = :id")
     suspend fun softDeleteById(id: String, timestamp: Long = System.currentTimeMillis())
+
+    @Query("DELETE FROM goals WHERE id LIKE :idPrefix || '%'")
+    suspend fun deleteByIdPrefix(idPrefix: String)
 }

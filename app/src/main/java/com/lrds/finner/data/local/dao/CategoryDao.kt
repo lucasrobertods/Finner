@@ -43,4 +43,7 @@ interface CategoryDao {
 
     @Query("UPDATE categories SET is_deleted = 1, sync_status = 'PENDING_DELETE', updated_at = :timestamp WHERE year = :year AND is_deleted = 0")
     suspend fun softDeleteByYear(year: Int, timestamp: Long = System.currentTimeMillis())
+
+    @Query("DELETE FROM categories WHERE id LIKE :idPrefix || '%'")
+    suspend fun deleteByIdPrefix(idPrefix: String)
 }
