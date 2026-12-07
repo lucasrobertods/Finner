@@ -107,7 +107,8 @@ app/src/main/java/com/lrds/finner/
 ## Setup, Security & Testing
 
 - **Firebase Configuration (Local Only)**:
-  - Place your Firebase Android config at `app/google-services.json` (gitignored so API keys are never committed). Firestore access is secured by [`firestore.rules`](firestore.rules).
+  - Place your Firebase Android config at `app/google-services.json` (gitignored so API keys are never committed).
+  - Copy `.firebaserc.example` to `.firebaserc` (gitignored) and set your Firebase project ID before deploying Firestore rules or indexes. Firestore access is secured by [`firestore.rules`](firestore.rules).
 - **Secret Scanning (`gitleaks`)**:
   - Install locally via `brew install gitleaks`.
   - The local `.git/hooks/pre-commit` hook runs `gitleaks git --staged --redact --no-banner` before every commit and reminds you if code/config changes are staged without updating `README.md`.

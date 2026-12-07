@@ -72,7 +72,7 @@ fun HouseholdSyncDialog(
             verticalArrangement = Arrangement.spacedBy(spacing.md),
         ) {
             Text(
-                text = "Firebase Auth & Workspace (lrds-finner)",
+                text = "Firebase Auth & Workspace",
                 style = typography.titleLarge,
                 color = colors.onSurface,
             )
