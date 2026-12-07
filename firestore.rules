@@ -54,7 +54,7 @@ rules_version = '2';
 //   - month: int (required, 1..12) - Ledger month (1 = Jan .. 12 = Dec)
 //   - categoryId: string or null (optional/nullable, 1..128 chars if string) - Associated category ID
 //   - type: string (required, enum: ['INCOME', 'EXPENSE_LOCAL', 'EXPENSE_BRAZIL']) - Transaction classification
-//   - userId: string (required, 1..128 chars) - Household member identifier ("lucas", "iasmin", "joint", or UID)
+//   - userId: string (required, 1..128 chars) - Household member identifier (e.g., member ID, "joint", or Firebase Auth UID)
 //   - userDisplayName: string (optional, 1..100 chars) - Denormalized member display name
 //   - isPaid: bool (required) - Settlement status flag
 //   - updatedAtEpochMillis: int (required, >= 0) - Last modification timestamp in epoch milliseconds

@@ -8,8 +8,7 @@
       "anonymous": true,
       "emailPassword": true,
       "googleSignIn": {
-        "oAuthBrandDisplayName": "Finner",
-        "supportEmail": "lucasrobertods@gmail.com"
+        "oAuthBrandDisplayName": "Finner"
       }
     }
   }
