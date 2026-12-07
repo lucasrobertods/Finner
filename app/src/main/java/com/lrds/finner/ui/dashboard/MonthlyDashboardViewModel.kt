@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.lrds.finner.core.model.HouseholdAuthManager
 import com.lrds.finner.core.model.HouseholdSession
+import com.lrds.finner.data.local.DemoBudgetSeeder
 import com.lrds.finner.data.local.entity.BudgetBucketEntity
 import com.lrds.finner.data.local.entity.CategoryEntity
 import com.lrds.finner.data.local.entity.CurrencyCode
@@ -45,7 +46,8 @@ data class DashboardUiState(
         householdName = HouseholdAuthManager.DEFAULT_HOUSEHOLD_NAME
     ),
     val authFeedbackMessage: String? = null,
-    val cloudSyncState: CloudSyncState = CloudSyncState.OFFLINE_LOCAL_ONLY,
+    val cloudSyncState: CloudSyncState = CloudSyncState.LOCAL_ONLY_UNCONFIGURED,
+    val hasDemoData: Boolean = false,
     val monthlyDataByMonth: Map<Int, MonthlyDashboardData> = emptyMap(),
     val categories: List<CategoryEntity> = emptyList(),
     val bucketNames: List<String> = EnvelopeType.DEFAULT_BUCKET_NAMES,
@@ -159,6 +161,9 @@ class MonthlyDashboardViewModel(
         val availableMonths = (startMonth..12).toList()
         val safeSelectedMonth = if (filter.month in availableMonths) filter.month else startMonth
 
+        val hasDemoData = bundle.categories.any { it.id.startsWith(DemoBudgetSeeder.DEMO_ID_PREFIX) } ||
+            bundle.goals.any { it.id.startsWith(DemoBudgetSeeder.DEMO_ID_PREFIX) }
+
         DashboardUiState(
             selectedYear = filter.year,
             availableYears = filter.availableYears,
@@ -168,6 +173,7 @@ class MonthlyDashboardViewModel(
             session = session,
             authFeedbackMessage = feedback,
             cloudSyncState = repository.cloudSyncState,
+            hasDemoData = hasDemoData,
             monthlyDataByMonth = bundle.monthsMap,
             categories = bundle.categories,
             bucketNames = mergedBucketNames,
@@ -180,7 +186,8 @@ class MonthlyDashboardViewModel(
             availableYears = availableYears.value,
             availableMonths = (authManager.getStartMonthForYear(selectedYear.value)..12).toList(),
             selectedMonth = selectedMonth.value.coerceAtLeast(authManager.getStartMonthForYear(selectedYear.value)),
-            session = authManager.session.value
+            session = authManager.session.value,
+            cloudSyncState = repository.cloudSyncState
         )
     )
 
@@ -551,6 +558,24 @@ class MonthlyDashboardViewModel(
     fun deleteGoal(id: String) {
         viewModelScope.launch {
             repository.deleteGoal(id)
+        }
+    }
+
+    fun loadSampleBudget() {
+        val currentSession = authManager.session.value
+        viewModelScope.launch {
+            repository.seedDemoBudget(
+                year = selectedYear.value,
+                month = selectedMonth.value,
+                userId = currentSession.userId,
+                userDisplayName = currentSession.userDisplayName
+            )
+        }
+    }
+
+    fun clearSampleBudget() {
+        viewModelScope.launch {
+            repository.clearDemoBudget()
         }
     }
 

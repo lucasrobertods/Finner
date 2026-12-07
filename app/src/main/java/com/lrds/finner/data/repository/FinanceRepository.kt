@@ -39,4 +39,6 @@ interface FinanceRepository {
     suspend fun deleteGoal(id: String)
     suspend fun initializeYearFromPreviousDecember(sourceYear: Int, targetYear: Int)
     suspend fun deleteYear(year: Int)
+    suspend fun seedDemoBudget(year: Int, month: Int, userId: String, userDisplayName: String)
+    suspend fun clearDemoBudget()
 }

@@ -28,4 +28,7 @@ interface ExchangeRateDao {
 
     @Query("DELETE FROM exchange_rates WHERE year = :year")
     suspend fun deleteByYear(year: Int)
+
+    @Query("DELETE FROM exchange_rates WHERE updated_by_user_id = :userId")
+    suspend fun deleteByUpdatedByUserId(userId: String)
 }

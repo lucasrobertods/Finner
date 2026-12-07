@@ -85,7 +85,6 @@ fun FinnerAppHost(
 
     val currentRoute = navigationState.currentRoute
     val isTopLevel = currentRoute.isTopLevelRoute()
-    val isCloudConnected = uiState.cloudSyncState == CloudSyncState.CLOUD_CONNECTED
     val activeMonthData = uiState.monthlyDataByMonth[uiState.selectedMonth]
 
     val openTransactionModal: (Int, Int, CategoryEntity?, TransactionEntity?, InstallmentContractEntity?) -> Unit =
@@ -335,11 +334,14 @@ fun FinnerAppHost(
                 userEmail = uiState.session.userEmail,
                 householdName = uiState.session.householdName,
                 householdId = uiState.session.householdId,
-                isCloudConnected = isCloudConnected,
+                cloudSyncState = uiState.cloudSyncState,
                 selectedUserFilter = uiState.selectedUserFilter,
                 currentUserId = uiState.session.userId,
                 onUserFilterChange = viewModel::selectUserFilter,
                 onManageAccount = { showHouseholdSyncDialog = true },
+                hasDemoData = uiState.hasDemoData,
+                onLoadSampleBudget = viewModel::loadSampleBudget,
+                onClearSampleBudget = viewModel::clearSampleBudget,
                 topBar = { SharedTopBar(showExchangeRate = false) },
                 reselectEvents = navigator.reselectEvents
             )
@@ -371,6 +373,7 @@ fun FinnerAppHost(
     if (showHouseholdSyncDialog) {
         HouseholdSyncDialog(
             session = uiState.session,
+            isFirebaseConfigured = uiState.cloudSyncState != CloudSyncState.LOCAL_ONLY_UNCONFIGURED,
             configuredWebClientId = viewModel.getConfiguredWebClientId(),
             feedbackMessage = uiState.authFeedbackMessage,
             onDismiss = {

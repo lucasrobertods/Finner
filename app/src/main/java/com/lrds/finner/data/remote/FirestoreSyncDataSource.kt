@@ -6,6 +6,7 @@ import com.google.firebase.FirebaseApp
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.SetOptions
+import com.lrds.finner.BuildConfig
 import com.lrds.finner.core.model.HouseholdAuthManager
 import com.lrds.finner.data.local.FinnerDatabase
 import com.lrds.finner.data.local.entity.BudgetBucketEntity
@@ -27,6 +28,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 
 enum class CloudSyncState {
+    LOCAL_ONLY_UNCONFIGURED,
     OFFLINE_LOCAL_ONLY,
     CLOUD_CONNECTED
 }
@@ -38,24 +40,39 @@ class FirestoreSyncDataSource(
     private val syncScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var activeListeners: List<ListenerRegistration> = emptyList()
     private var listeningHouseholdId: String? = null
+    private var loggedLocalOnlyNotice: Boolean = false
+
+    val isFirebaseConfigured: Boolean
+        get() = BuildConfig.FIREBASE_CONFIGURED && runCatching {
+            FirebaseApp.getApps(context).isNotEmpty()
+        }.getOrDefault(false)
 
     private val firestoreOrNull: FirebaseFirestore?
-        get() = try {
-            if (FirebaseApp.getApps(context).isNotEmpty()) {
+        get() {
+            if (!isFirebaseConfigured) {
+                if (!loggedLocalOnlyNotice) {
+                    loggedLocalOnlyNotice = true
+                    Log.i(TAG, "Firebase not configured; running in local-only Room mode.")
+                }
+                return null
+            }
+            return try {
                 FirebaseFirestore.getInstance()
-            } else {
+            } catch (e: Exception) {
+                Log.w(TAG, "Firebase Firestore unavailable; operating in offline Room mode: ${e.message}")
                 null
             }
-        } catch (e: Exception) {
-            Log.w(TAG, "Firebase not configured yet; operating in offline-first Room mode.", e)
-            null
         }
 
     private val currentHouseholdId: String
         get() = authManager.session.value.householdId
 
     val syncState: CloudSyncState
-        get() = if (firestoreOrNull != null) CloudSyncState.CLOUD_CONNECTED else CloudSyncState.OFFLINE_LOCAL_ONLY
+        get() = when {
+            !isFirebaseConfigured -> CloudSyncState.LOCAL_ONLY_UNCONFIGURED
+            firestoreOrNull != null -> CloudSyncState.CLOUD_CONNECTED
+            else -> CloudSyncState.OFFLINE_LOCAL_ONLY
+        }
 
     /**
      * Starts real-time Firestore snapshot listeners for the active household workspace

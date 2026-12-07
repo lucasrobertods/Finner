@@ -51,7 +51,8 @@ app/src/main/java/com/lrds/finner/
 │   │   ├── converter/   # Room TypeConverters (LocalDate, enums)
 │   │   ├── dao/         # CategoryDao, TransactionDao, InstallmentContractDao, ExchangeRateDao, GoalDao, BudgetBucketDao
 │   │   ├── entity/      # Room @Entity models (CategoryEntity, TransactionEntity, InstallmentContractEntity, GoalEntity, etc.)
-│   │   └── FinnerDatabase.kt  # Room DB v7 with incremental migrations (e.g., MIGRATION_6_7)
+│   │   ├── DemoBudgetSeeder.kt  # Deterministic multi-currency sample budget generator
+│   │   └── FinnerDatabase.kt    # Room DB v7 with incremental migrations (e.g., MIGRATION_6_7)
 │   ├── remote/
 │   │   └── FirestoreSyncDataSource.kt  # Real-time Firestore snapshot listeners & background push
 │   └── repository/
@@ -104,11 +105,28 @@ app/src/main/java/com/lrds/finner/
 
 ---
 
+## Quick Start (Zero-Config Offline Mode)
+
+Finner builds and runs out of the box with **zero Firebase setup required**. When `app/google-services.json` is absent, the Google Services Gradle plugin is skipped automatically and the app runs cleanly in **Local Mode** backed by Room.
+
+1. **Clone & build**:
+   ```bash
+   git clone https://github.com/lucasrobertods/Finner.git
+   cd Finner
+   ./gradlew testDebugUnitTest
+   ./gradlew assembleDebug
+   ```
+2. **Explore with Sample Data (One Tap)**:
+   - Open the **Profile** tab and tap **Load Sample Budget** under **Demo & Sample Data** to populate a realistic multi-currency (`EUR`/`BRL`) month with inflows, outflows, Brazil categories, active `1/N` installments, and bucket-linked goals.
+   - Tap **Clear Sample** anytime to remove all demo records in one tap without affecting your own entries.
+
+---
+
 ## Setup, Security & Testing
 
-- **Firebase Configuration (Local Only)**:
-  - Place your Firebase Android config at `app/google-services.json` (gitignored so API keys are never committed).
-  - Copy `.firebaserc.example` to `.firebaserc` (gitignored) and set your Firebase project ID before deploying Firestore rules or indexes. Firestore access is secured by [`firestore.rules`](firestore.rules).
+- **Optional Firebase Cloud Sync (Local Only)**:
+  - Copy [`app/google-services.json.example`](app/google-services.json.example) to `app/google-services.json` (gitignored so API keys are never committed) and replace the placeholder values with your Firebase Android app config, then rebuild to enable Firebase Authentication and Cloud Firestore sync.
+  - Copy [`.firebaserc.example`](.firebaserc.example) to `.firebaserc` (gitignored) and set your Firebase project ID before deploying Firestore rules or indexes. Firestore access is secured by [`firestore.rules`](firestore.rules).
 - **Secret Scanning (`gitleaks`)**:
   - Install locally via `brew install gitleaks`.
   - The local `.git/hooks/pre-commit` hook runs `gitleaks git --staged --redact --no-banner` before every commit and reminds you if code/config changes are staged without updating `README.md`.

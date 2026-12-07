@@ -19,8 +19,11 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CloudDone
 import androidx.compose.material.icons.filled.CloudOff
+import androidx.compose.material.icons.filled.Science
+import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,6 +36,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation3.runtime.NavKey
+import com.lrds.finner.data.remote.CloudSyncState
 import com.lrds.finner.ui.dashboard.components.FinnerSectionCard
 import com.lrds.finner.ui.history.FinnerFilterPill
 import com.lrds.finner.ui.navigation.FinnerRoute
@@ -48,15 +52,20 @@ fun ProfileScreen(
     userEmail: String?,
     householdName: String,
     householdId: String,
-    isCloudConnected: Boolean,
+    cloudSyncState: CloudSyncState,
     selectedUserFilter: String?,
     currentUserId: String,
     onUserFilterChange: (String?) -> Unit,
     onManageAccount: () -> Unit,
+    hasDemoData: Boolean = false,
+    onLoadSampleBudget: () -> Unit = {},
+    onClearSampleBudget: () -> Unit = {},
     modifier: Modifier = Modifier,
     topBar: @Composable () -> Unit = {},
     reselectEvents: Flow<NavKey> = emptyFlow(),
 ) {
+    val isCloudConnected = cloudSyncState == CloudSyncState.CLOUD_CONNECTED
+    val isFirebaseUnconfigured = cloudSyncState == CloudSyncState.LOCAL_ONLY_UNCONFIGURED
     val listState = rememberLazyListState()
     LaunchedEffect(reselectEvents) {
         reselectEvents.collect { route ->
@@ -163,7 +172,11 @@ fun ProfileScreen(
                             },
                         ) {
                             Text(
-                                text = if (isCloudConnected) "Synced" else "Offline",
+                                text = when (cloudSyncState) {
+                                    CloudSyncState.CLOUD_CONNECTED -> "Synced"
+                                    CloudSyncState.OFFLINE_LOCAL_ONLY -> "Offline"
+                                    CloudSyncState.LOCAL_ONLY_UNCONFIGURED -> "Local Mode"
+                                },
                                 style = typography.labelSmallBold,
                                 color = if (isCloudConnected) {
                                     colors.inflow
@@ -225,12 +238,20 @@ fun ProfileScreen(
                         }
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = if (isCloudConnected) "Cloud Synchronization" else "Offline Mode",
+                                text = when (cloudSyncState) {
+                                    CloudSyncState.CLOUD_CONNECTED -> "Cloud Synchronization"
+                                    CloudSyncState.OFFLINE_LOCAL_ONLY -> "Offline Mode"
+                                    CloudSyncState.LOCAL_ONLY_UNCONFIGURED -> "Local Mode (Firebase not configured)"
+                                },
                                 style = typography.titleSmall,
                                 color = colors.onSurface,
                             )
                             Text(
-                                text = "Workspace: $householdId",
+                                text = if (isFirebaseUnconfigured) {
+                                    "Offline-only Room storage · $householdId"
+                                } else {
+                                    "Workspace: $householdId"
+                                },
                                 style = typography.bodySmall,
                                 color = colors.onSurfaceVariant,
                                 maxLines = 1,
@@ -271,6 +292,92 @@ fun ProfileScreen(
                     }
                 }
             }
+
+            // Demo / Sample Budget Data Card
+            item(key = "profile_demo_label") {
+                Text(
+                    text = "DEMO & SAMPLE DATA",
+                    style = typography.labelSmall,
+                    color = colors.onSurfaceVariant,
+                    modifier = Modifier.padding(start = spacing.xs),
+                )
+            }
+            item(key = "profile_demo_card") {
+                FinnerSectionCard {
+                    Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(spacing.md),
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(sizes.iconBadgeMd)
+                                    .clip(shapes.pill)
+                                    .background(colors.primary.copy(alpha = FinnerAlpha.tintedContainer)),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Science,
+                                    contentDescription = null,
+                                    tint = colors.primary,
+                                    modifier = Modifier.size(sizes.iconLg),
+                                )
+                            }
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(spacing.xxs),
+                            ) {
+                                Text(
+                                    text = "Sample Multi-Currency Budget",
+                                    style = typography.titleSmall,
+                                    color = colors.onSurface,
+                                )
+                                Text(
+                                    text = if (hasDemoData) {
+                                        "Sample EUR/BRL budget is loaded. Reset anytime in one tap without removing your own entries."
+                                    } else {
+                                        "Populate the selected month with sample inflows, outflows, Brazil categories, active 1/N installments, and bucket-linked goals."
+                                    },
+                                    style = typography.bodySmall,
+                                    color = colors.onSurfaceVariant,
+                                )
+                            }
+                        }
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(spacing.sm),
+                        ) {
+                            Button(
+                                onClick = onLoadSampleBudget,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .testTag("btn_load_sample_budget"),
+                            ) {
+                                Text(
+                                    text = if (hasDemoData) "Reload Sample" else "Load Sample Budget",
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                            OutlinedButton(
+                                onClick = onClearSampleBudget,
+                                enabled = hasDemoData,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .testTag("btn_clear_sample_budget"),
+                            ) {
+                                Text(
+                                    text = "Clear Sample",
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 }
@@ -304,11 +411,12 @@ private fun ProfileScreenPreview() {
             userEmail = "lucas@finner.app",
             householdName = "Household Ledger",
             householdId = "household-default",
-            isCloudConnected = true,
+            cloudSyncState = CloudSyncState.LOCAL_ONLY_UNCONFIGURED,
             selectedUserFilter = null,
             currentUserId = "u1",
             onUserFilterChange = {},
             onManageAccount = {},
+            hasDemoData = false,
         )
     }
 }
