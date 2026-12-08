@@ -2,8 +2,13 @@ package com.lrds.finner.ui.navigation
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Snackbar
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -11,6 +16,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -18,6 +25,7 @@ import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
+import com.lrds.finner.R
 import com.lrds.finner.core.currency.CurrencyConverter
 import com.lrds.finner.data.local.entity.CategoryEntity
 import com.lrds.finner.data.local.entity.GoalEntity
@@ -25,6 +33,7 @@ import com.lrds.finner.data.local.entity.InstallmentContractEntity
 import com.lrds.finner.data.local.entity.TransactionEntity
 import com.lrds.finner.data.local.entity.TransactionType
 import com.lrds.finner.data.remote.CloudSyncState
+import com.lrds.finner.ui.dashboard.InstallmentToggleFeedback
 import com.lrds.finner.ui.dashboard.MONTH_FULL_NAMES
 import com.lrds.finner.ui.dashboard.MONTH_SHORT_LABELS
 import com.lrds.finner.ui.dashboard.MonthDetailsScreen
@@ -40,6 +49,7 @@ import com.lrds.finner.ui.theme.FinnerTheme
 import com.lrds.finner.ui.transaction.BucketDialog
 import com.lrds.finner.ui.transaction.CategoryDialog
 import com.lrds.finner.ui.transaction.ConfirmDeleteBottomSheet
+import com.lrds.finner.ui.transaction.ConfirmInstallmentPaidBottomSheet
 import com.lrds.finner.ui.transaction.ExchangeRateDialog
 import com.lrds.finner.ui.transaction.GoalDialog
 import com.lrds.finner.ui.transaction.HouseholdSyncDialog
@@ -60,6 +70,33 @@ fun FinnerAppHost(
     modifier: Modifier = Modifier
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val pendingInstallmentToggle by viewModel.pendingInstallmentToggle.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val context = LocalContext.current
+
+    LaunchedEffect(viewModel) {
+        viewModel.installmentFeedbackEvents.collect { event ->
+            when (event) {
+                is InstallmentToggleFeedback.DateRestricted -> {
+                    val message = if (event.isPastMonth) {
+                        context.getString(R.string.installment_toggle_restricted_past)
+                    } else {
+                        val monthName = MONTH_FULL_NAMES[(event.targetMonth - 1).coerceIn(0, 11)]
+                        context.getString(
+                            R.string.installment_toggle_restricted_future,
+                            monthName,
+                            event.targetYear,
+                        )
+                    }
+                    snackbarHostState.currentSnackbarData?.dismiss()
+                    snackbarHostState.showSnackbar(
+                        message = message,
+                        duration = SnackbarDuration.Short,
+                    )
+                }
+            }
+        }
+    }
 
     val navigationState = rememberNavigationState(
         startRoute = FinnerRoute.Dashboard,
@@ -202,7 +239,7 @@ fun FinnerAppHost(
                         )
                     }
                 },
-                onToggleInstallmentPaid = viewModel::toggleInstallmentPaid,
+                onToggleInstallmentPaid = viewModel::requestToggleInstallmentPaid,
                 onEditInstallment = { item ->
                     openTransactionModal(
                         item.projection.targetYear,
@@ -261,7 +298,7 @@ fun FinnerAppHost(
                     onDeleteInstallment = { item ->
                         requestDeleteInstallment(item.projection.contract.id, item.projection.contract.name)
                     },
-                    onToggleInstallmentPaid = viewModel::toggleInstallmentPaid
+                    onToggleInstallmentPaid = viewModel::requestToggleInstallmentPaid
                 )
             } else {
                 Box(
@@ -354,7 +391,20 @@ fun FinnerAppHost(
         onDestinationSelected = { target -> navigator.navigate(target) },
         showBottomBar = isTopLevel,
         fabLabel = null,
-        onFabClick = {}
+        onFabClick = {},
+        snackbarHost = {
+            SnackbarHost(
+                hostState = snackbarHostState,
+                modifier = Modifier.testTag("finner_snackbar_host"),
+            ) { data ->
+                Snackbar(
+                    snackbarData = data,
+                    shape = FinnerTheme.shapes.actionButton,
+                    containerColor = FinnerTheme.colors.surfaceContainerHighest,
+                    contentColor = FinnerTheme.colors.onSurface,
+                )
+            }
+        }
     ) {
         NavDisplay(
             entries = navigationState.toEntries(entryProvider),
@@ -535,6 +585,14 @@ fun FinnerAppHost(
             onDismiss = { pendingDelete = null },
             onConfirmDelete = action.onConfirm,
             onConfirmDeleteAll = action.onConfirmAll
+        )
+    }
+
+    pendingInstallmentToggle?.let { item ->
+        ConfirmInstallmentPaidBottomSheet(
+            item = item,
+            onDismiss = viewModel::dismissInstallmentToggleConfirmation,
+            onConfirm = viewModel::confirmToggleInstallmentPaid,
         )
     }
 }

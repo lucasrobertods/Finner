@@ -51,7 +51,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import com.lrds.finner.R
 import com.lrds.finner.core.currency.CurrencyConverter
 import com.lrds.finner.data.local.entity.CategoryEntity
 import com.lrds.finner.data.local.entity.CurrencyCode
@@ -1010,15 +1012,27 @@ private fun DetailInstallmentRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(spacing.md),
     ) {
+        val iconTint = when {
+            item.isPaid && isCurrentMonth -> colors.inflow
+            item.isPaid -> colors.inflow.copy(alpha = FinnerAlpha.selectedBorder)
+            isCurrentMonth -> colors.onSurfaceVariant
+            else -> colors.onSurfaceVariant.copy(alpha = FinnerAlpha.unselectedBorder)
+        }
+        val toggleContentDescription = when {
+            !isCurrentMonth -> stringResource(R.string.installment_status_locked_cd)
+            item.isPaid -> stringResource(R.string.installment_status_paid_cd)
+            else -> stringResource(R.string.installment_status_unpaid_cd)
+        }
         IconButton(
             onClick = onTogglePaid,
-            enabled = isCurrentMonth || item.isPaid,
-            modifier = Modifier.size(sizes.iconButtonMd),
+            modifier = Modifier
+                .size(sizes.iconButtonMd)
+                .testTag("installment_paid_toggle_${item.projection.contract.id}"),
         ) {
             Icon(
                 imageVector = if (item.isPaid) Icons.Default.CheckCircle else Icons.Default.RadioButtonUnchecked,
-                contentDescription = if (item.isPaid) "Paid" else "Mark paid",
-                tint = if (item.isPaid) colors.inflow else colors.onSurfaceVariant,
+                contentDescription = toggleContentDescription,
+                tint = iconTint,
                 modifier = Modifier.size(sizes.iconXl),
             )
         }

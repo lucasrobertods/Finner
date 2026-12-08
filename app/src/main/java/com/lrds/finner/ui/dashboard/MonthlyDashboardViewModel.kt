@@ -80,6 +80,14 @@ class MonthlyDashboardViewModel(
     private val selectedMonth = MutableStateFlow(LocalDate.now().monthValue)
     private val selectedUserFilter = MutableStateFlow<String?>(null)
     private val authFeedbackMessage = MutableStateFlow<String?>(null)
+    private val installmentToggleController = InstallmentPaidToggleController(
+        onSaveContract = repository::saveInstallmentContract,
+    )
+
+    val pendingInstallmentToggle: StateFlow<ActiveInstallmentItem?> =
+        installmentToggleController.pendingConfirmation
+    val installmentFeedbackEvents: Flow<InstallmentToggleFeedback> =
+        installmentToggleController.feedbackEvents
 
     init {
         if (selectedYear.value !in availableYears.value) {
@@ -431,20 +439,29 @@ class MonthlyDashboardViewModel(
         }
     }
 
+    fun requestToggleInstallmentPaid(
+        item: ActiveInstallmentItem,
+        today: LocalDate = LocalDate.now()
+    ) {
+        installmentToggleController.requestToggle(item, today)
+    }
+
+    fun dismissInstallmentToggleConfirmation() {
+        installmentToggleController.dismissConfirmation()
+    }
+
+    fun confirmToggleInstallmentPaid(today: LocalDate = LocalDate.now()) {
+        viewModelScope.launch {
+            installmentToggleController.confirmToggle(today)
+        }
+    }
+
     fun toggleInstallmentPaid(
         item: ActiveInstallmentItem,
         today: LocalDate = LocalDate.now()
     ) {
-        val targetYear = item.projection.targetYear
-        val targetMonth = item.projection.targetMonth
-        if (targetYear != today.year || targetMonth != today.monthValue) return
         viewModelScope.launch {
-            val updated = item.projection.contract.withPaidForMonth(
-                targetYear = targetYear,
-                targetMonth = targetMonth,
-                paid = !item.isPaid
-            )
-            repository.saveInstallmentContract(updated)
+            installmentToggleController.toggleDirectly(item, today)
         }
     }
 

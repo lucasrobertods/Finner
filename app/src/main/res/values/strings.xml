@@ -1,3 +1,17 @@
 <resources>
     <string name="app_name">Finner</string>
+
+    <!-- Installment paid toggle confirmation & date-restriction feedback -->
+    <string name="installment_toggle_restricted_past">Installments can only be marked or unmarked as paid during the current calendar month. Past months are locked.</string>
+    <string name="installment_toggle_restricted_future">Installments can only be marked or unmarked as paid during the current calendar month. Wait until %1$s %2$d to mark this installment as paid.</string>
+    <string name="installment_confirm_mark_paid_title">Mark installment as paid?</string>
+    <string name="installment_confirm_unmark_paid_title">Unmark installment as paid?</string>
+    <string name="installment_confirm_mark_paid_message">This will include this installment in your actual spending for the current month.</string>
+    <string name="installment_confirm_unmark_paid_message">This will remove this installment from your actual spending for the current month.</string>
+    <string name="installment_confirm_mark_paid_action">Mark as Paid</string>
+    <string name="installment_confirm_unmark_paid_action">Unmark as Paid</string>
+    <string name="installment_confirm_cancel_action">Cancel</string>
+    <string name="installment_status_paid_cd">Paid installment</string>
+    <string name="installment_status_unpaid_cd">Mark installment as paid</string>
+    <string name="installment_status_locked_cd">Installment payment locked outside current month</string>
 </resources>
