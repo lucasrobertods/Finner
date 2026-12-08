@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- History -->
+    <string name="history_title">History &amp; Logs</string>
+    <string name="history_search_placeholder">Search description or member…</string>
+    <string name="history_empty_year">No entries recorded in this year yet.</string>
+    <string name="history_empty_filter">No transactions match your search or filter.</string>
+
+    <!-- Quick Transaction Modal -->
+    <string name="tx_modal_edit_title">Edit Entry — %1$s %2$d</string>
+    <string name="tx_modal_new_title">New Entry — %1$s %2$d</string>
+    <string name="tx_modal_mode_single">Single</string>
+    <string name="tx_modal_mode_installment">Installment (1/N)</string>
+    <string name="tx_modal_desc_installment_label">Contract / Installment Description *</string>
+    <string name="tx_modal_desc_single_label">Description (e.g., Groceries, Salary) *</string>
+    <string name="tx_modal_desc_error">Please enter a description</string>
+    <string name="tx_modal_amount_installment_label">Installment Amount (€) *</string>
+    <string name="tx_modal_amount_single_label">Amount (€) *</string>
+    <string name="tx_modal_amount_error">Please enter a valid amount greater than zero</string>
+    <string name="tx_modal_initial_installment_edit_label">Initial Installment *</string>
+    <string name="tx_modal_initial_installment_month_label">Installment in %1$s *</string>
+    <string name="tx_modal_total_installments_label">Total Installments *</string>
+    <string name="tx_modal_installment_error">Please enter valid installments (e.g., 1 of 3)</string>
+    <string name="tx_modal_member_label">Responsible / Family Member</string>
+    <string name="tx_modal_category_income_label">Category *</string>
+    <string name="tx_modal_category_expense_label">Category &amp; Envelope *</string>
+    <string name="tx_modal_category_error">Please select a required category</string>
+    <string name="tx_modal_new_category_chip">+ New Category</string>
+    <string name="tx_modal_subsequent_edit_prompt">Do you want to apply this change to subsequent months (%1$s to %2$s) or only in %1$s?</string>
+    <string name="tx_modal_subsequent_inflow_prompt">Do you want to add this inflow to subsequent months (%1$s to %2$s) or only in %1$s? (Each month remains independent for later edits)</string>
+    <string name="tx_modal_save_installment">Save Installment (%1$d/%2$d)</string>
+    <string name="tx_modal_save_transaction">Save Transaction</string>
+
+    <!-- Installment paid toggle confirmation -->
+    <string name="installment_confirm_mark_paid_title">Mark installment as paid?</string>
+    <string name="installment_confirm_unmark_paid_title">Unmark installment as paid?</string>
+    <string name="installment_confirm_mark_paid_message">This will include this installment in your actual spending for the current month.</string>
+    <string name="installment_confirm_unmark_paid_message">This will remove this installment from your actual spending for the current month.</string>
+    <string name="installment_confirm_mark_paid_action">Mark as Paid</string>
+    <string name="installment_confirm_unmark_paid_action">Unmark as Paid</string>
+    <string name="installment_confirm_cancel_action">Cancel</string>
+</resources>

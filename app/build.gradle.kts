@@ -1,8 +1,8 @@
 plugins {
-    alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.finner.android.application)
+    alias(libs.plugins.finner.android.compose)
+    alias(libs.plugins.finner.hilt)
     alias(libs.plugins.kotlin.serialization)
-    alias(libs.plugins.ksp)
 }
 
 val hasGoogleServicesConfig = file("google-services.json").exists()
@@ -12,14 +12,9 @@ if (hasGoogleServicesConfig) {
 
 android {
     namespace = "com.lrds.finner"
-    compileSdk {
-        version = release(37)
-    }
 
     defaultConfig {
         applicationId = "com.lrds.finner"
-        minSdk = 26
-        targetSdk = 37
         versionCode = 1
         versionName = "1.0"
 
@@ -35,12 +30,7 @@ android {
             }
         }
     }
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
-    }
     buildFeatures {
-        compose = true
         buildConfig = true
     }
     bundle {
@@ -48,61 +38,38 @@ android {
             enableSplit = false
         }
     }
-    lint {
-        error += setOf(
-            "MissingTranslation",
-            "ExtraTranslation",
-            "StringFormatInvalid",
-            "StringFormatMatches",
-            "HardcodedText",
-        )
-    }
 }
 
 dependencies {
-    implementation(platform(libs.androidx.compose.bom))
-    implementation(libs.androidx.activity.compose)
-    implementation(libs.androidx.compose.material3)
-    implementation(libs.androidx.compose.material.icons.extended)
-    implementation(libs.androidx.compose.ui)
-    implementation(libs.androidx.compose.ui.graphics)
-    implementation(libs.androidx.compose.ui.tooling.preview)
+    implementation(projects.core.model)
+    implementation(projects.core.domain)
+    implementation(projects.core.data)
+    implementation(projects.core.sync)
+    implementation(projects.core.security)
+    implementation(projects.core.designsystem)
+    implementation(projects.core.ui)
+
+    implementation(projects.feature.dashboard)
+    implementation(projects.feature.goals)
+    implementation(projects.feature.transactions)
+    implementation(projects.feature.household)
+
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.compose.material.icons.extended)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.lifecycle.viewmodel.navigation3)
+    implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
     implementation(libs.androidx.navigation3.runtime)
     implementation(libs.androidx.navigation3.ui)
     implementation(libs.kotlinx.serialization.core)
-
-    // Room (Offline-first database)
-    implementation(libs.androidx.room.runtime)
-    implementation(libs.androidx.room.ktx)
-    ksp(libs.androidx.room.compiler)
-
-    // DataStore (User preferences persistence)
-    implementation(libs.androidx.datastore.preferences)
-
-    // Biometric App Lock (BiometricPrompt + Device Credential fallback)
-    implementation(libs.androidx.biometric)
-
-    // Firebase Auth & Firestore (Cloud sync & household sharing)
-    implementation(platform(libs.firebase.bom))
-    implementation(libs.firebase.auth)
-    implementation(libs.firebase.firestore)
-    implementation(libs.androidx.credentials)
-    implementation(libs.androidx.credentials.play.services.auth)
-    implementation(libs.googleid)
     implementation(libs.kotlinx.coroutines.android)
-    implementation(libs.kotlinx.coroutines.play.services)
 
-    testImplementation(libs.junit)
-    testImplementation(libs.kotlinx.coroutines.test)
-    androidTestImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.datastore.preferences)
+
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
-    debugImplementation(libs.androidx.compose.ui.test.manifest)
-    debugImplementation(libs.androidx.compose.ui.tooling)
 }

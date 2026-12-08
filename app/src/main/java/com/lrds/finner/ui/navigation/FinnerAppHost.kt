@@ -37,35 +37,40 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
 import com.lrds.finner.R
 import com.lrds.finner.core.currency.CurrencyConverter
-import com.lrds.finner.core.i18n.AppLocaleManager
+import com.lrds.finner.core.designsystem.component.FinnerFloatingScaffold
+import com.lrds.finner.core.designsystem.theme.FinnerTheme
 import com.lrds.finner.core.i18n.LocaleFormatters
-import com.lrds.finner.core.i18n.currentAppLocale
-import com.lrds.finner.core.security.BiometricAvailability
-import com.lrds.finner.data.local.entity.CategoryEntity
-import com.lrds.finner.data.local.entity.GoalEntity
-import com.lrds.finner.data.local.entity.InstallmentContractEntity
-import com.lrds.finner.data.local.entity.TransactionEntity
-import com.lrds.finner.data.local.entity.TransactionType
-import com.lrds.finner.data.remote.CloudSyncState
-import com.lrds.finner.ui.dashboard.InstallmentToggleFeedback
-import com.lrds.finner.ui.dashboard.MonthDetailsScreen
-import com.lrds.finner.ui.dashboard.MonthlyDashboardScreen
-import com.lrds.finner.ui.dashboard.MonthlyDashboardViewModel
-import com.lrds.finner.ui.dashboard.components.ExchangeRateChip
-import com.lrds.finner.ui.dashboard.components.FinnerFloatingScaffold
-import com.lrds.finner.ui.dashboard.components.FinnerTopBar
-import com.lrds.finner.ui.goals.GoalsScreen
-import com.lrds.finner.ui.history.HistoryScreen
-import com.lrds.finner.ui.profile.ProfileScreen
-import com.lrds.finner.ui.theme.FinnerTheme
-import com.lrds.finner.ui.transaction.BucketDialog
-import com.lrds.finner.ui.transaction.CategoryDialog
-import com.lrds.finner.ui.transaction.ConfirmDeleteBottomSheet
-import com.lrds.finner.ui.transaction.ConfirmInstallmentPaidBottomSheet
-import com.lrds.finner.ui.transaction.ExchangeRateDialog
-import com.lrds.finner.ui.transaction.GoalDialog
-import com.lrds.finner.ui.transaction.HouseholdSyncDialog
-import com.lrds.finner.ui.transaction.QuickTransactionModal
+import com.lrds.finner.core.model.BiometricAvailability
+import com.lrds.finner.core.model.Category
+import com.lrds.finner.core.model.CloudSyncState
+import com.lrds.finner.core.model.Goal
+import com.lrds.finner.core.model.InstallmentContract
+import com.lrds.finner.core.model.Transaction
+import com.lrds.finner.core.model.TransactionType
+import com.lrds.finner.core.sync.GoogleIdTokenFetcher
+import com.lrds.finner.core.ui.AppLocaleManager
+import com.lrds.finner.core.ui.ConfirmDeleteBottomSheet
+import com.lrds.finner.core.ui.ExchangeRateChip
+import com.lrds.finner.core.ui.FinnerTopBar
+import com.lrds.finner.core.ui.R as CoreUiR
+import com.lrds.finner.core.ui.currentAppLocale
+import com.lrds.finner.feature.dashboard.BucketDialog
+import com.lrds.finner.feature.dashboard.CategoryDialog
+import com.lrds.finner.feature.dashboard.ExchangeRateDialog
+import com.lrds.finner.feature.dashboard.InstallmentToggleFeedback
+import com.lrds.finner.feature.dashboard.MonthDetailsScreen
+import com.lrds.finner.feature.dashboard.MonthlyDashboardScreen
+import com.lrds.finner.feature.dashboard.MonthlyDashboardViewModel
+import com.lrds.finner.feature.dashboard.R as DashboardR
+import com.lrds.finner.feature.goals.GoalDialog
+import com.lrds.finner.feature.goals.GoalsScreen
+import com.lrds.finner.feature.household.HouseholdSyncDialog
+import com.lrds.finner.feature.household.ProfileScreen
+import com.lrds.finner.feature.transactions.ConfirmInstallmentPaidBottomSheet
+import com.lrds.finner.feature.transactions.HistoryScreen
+import com.lrds.finner.feature.transactions.QuickTransactionModal
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.map
 
 private data class PendingDeleteAction(
     val title: String,
@@ -73,7 +78,7 @@ private data class PendingDeleteAction(
     val confirmLabel: String? = null,
     val confirmAllLabel: String? = null,
     val onConfirm: () -> Unit,
-    val onConfirmAll: (() -> Unit)? = null
+    val onConfirmAll: (() -> Unit)? = null,
 )
 
 @Composable
@@ -120,22 +125,35 @@ fun FinnerAppHost(
 
     val navigationState = rememberNavigationState(
         startRoute = FinnerRoute.Dashboard,
-        topLevelRoutes = TOP_LEVEL_ROUTES
+        topLevelRoutes = TOP_LEVEL_ROUTES,
     )
     val navigator = remember(navigationState) { Navigator(navigationState) }
 
+    val dashboardReselectEvents = remember(navigator) {
+        navigator.reselectEvents.filter { it == FinnerRoute.Dashboard }.map { Unit }
+    }
+    val goalsReselectEvents = remember(navigator) {
+        navigator.reselectEvents.filter { it == FinnerRoute.Goals }.map { Unit }
+    }
+    val historyReselectEvents = remember(navigator) {
+        navigator.reselectEvents.filter { it == FinnerRoute.History }.map { Unit }
+    }
+    val profileReselectEvents = remember(navigator) {
+        navigator.reselectEvents.filter { it == FinnerRoute.Profile }.map { Unit }
+    }
+
     var showTransactionModal by remember { mutableStateOf(false) }
-    var preselectedCategoryForModal by remember { mutableStateOf<CategoryEntity?>(null) }
-    var editingTransaction by remember { mutableStateOf<TransactionEntity?>(null) }
-    var editingInstallmentContract by remember { mutableStateOf<InstallmentContractEntity?>(null) }
+    var preselectedCategoryForModal by remember { mutableStateOf<Category?>(null) }
+    var editingTransaction by remember { mutableStateOf<Transaction?>(null) }
+    var editingInstallmentContract by remember { mutableStateOf<InstallmentContract?>(null) }
     var showExchangeRateDialog by remember { mutableStateOf(false) }
     var showHouseholdSyncDialog by remember { mutableStateOf(false) }
     var showCategoryDialog by remember { mutableStateOf(false) }
-    var editingCategory by remember { mutableStateOf<CategoryEntity?>(null) }
+    var editingCategory by remember { mutableStateOf<Category?>(null) }
     var initialCategoryType by remember { mutableStateOf(TransactionType.EXPENSE_LOCAL) }
     var showBucketDialog by remember { mutableStateOf(false) }
     var showGoalDialog by remember { mutableStateOf(false) }
-    var editingGoal by remember { mutableStateOf<GoalEntity?>(null) }
+    var editingGoal by remember { mutableStateOf<Goal?>(null) }
     var pendingDelete by remember { mutableStateOf<PendingDeleteAction?>(null) }
     var modalTargetYear by remember { mutableIntStateOf(uiState.selectedYear) }
     var modalTargetMonth by remember { mutableIntStateOf(uiState.selectedMonth) }
@@ -144,7 +162,7 @@ fun FinnerAppHost(
     val isTopLevel = currentRoute.isTopLevelRoute()
     val activeMonthData = uiState.monthlyDataByMonth[uiState.selectedMonth]
 
-    val openTransactionModal: (Int, Int, CategoryEntity?, TransactionEntity?, InstallmentContractEntity?) -> Unit =
+    val openTransactionModal: (Int, Int, Category?, Transaction?, InstallmentContract?) -> Unit =
         { year, month, preselectedCat, tx, contract ->
             modalTargetYear = year
             modalTargetMonth = month
@@ -154,7 +172,7 @@ fun FinnerAppHost(
             showTransactionModal = true
         }
 
-    val openCategoryModal: (Int, Int, CategoryEntity?, TransactionType) -> Unit =
+    val openCategoryModal: (Int, Int, Category?, TransactionType) -> Unit =
         { year, month, existing, type ->
             modalTargetYear = year
             modalTargetMonth = month
@@ -169,7 +187,7 @@ fun FinnerAppHost(
         showExchangeRateDialog = true
     }
 
-    val requestDeleteCategory: (CategoryEntity, Int, Int) -> Unit = { category, year, month ->
+    val requestDeleteCategory: (Category, Int, Int) -> Unit = { category, year, month ->
         val monthFullName = LocaleFormatters.monthFullName(month, appLocale)
         pendingDelete = PendingDeleteAction(
             title = resources.getString(R.string.delete_category_title),
@@ -177,11 +195,11 @@ fun FinnerAppHost(
             confirmLabel = resources.getString(R.string.delete_only_month, monthFullName),
             confirmAllLabel = resources.getString(R.string.delete_all_months_years),
             onConfirm = { viewModel.deleteCategory(category.id, deleteFromAllMonthsAndYears = false) },
-            onConfirmAll = { viewModel.deleteCategory(category.id, deleteFromAllMonthsAndYears = true) }
+            onConfirmAll = { viewModel.deleteCategory(category.id, deleteFromAllMonthsAndYears = true) },
         )
     }
 
-    val requestDeleteTransaction: (TransactionEntity) -> Unit = { tx ->
+    val requestDeleteTransaction: (Transaction) -> Unit = { tx ->
         val txMonthName = LocaleFormatters.monthFullName(tx.month, appLocale)
         pendingDelete = PendingDeleteAction(
             title = resources.getString(R.string.delete_entry_title),
@@ -190,12 +208,12 @@ fun FinnerAppHost(
                 tx.description,
                 CurrencyConverter.formatCents(tx.amountCents, tx.currency, locale = appLocale),
                 txMonthName,
-                tx.year
+                tx.year,
             ),
             confirmLabel = resources.getString(R.string.delete_only_month, txMonthName),
             confirmAllLabel = resources.getString(R.string.delete_all_months_years),
             onConfirm = { viewModel.deleteTransaction(tx.id, deleteFromAllMonthsAndYears = false) },
-            onConfirmAll = { viewModel.deleteTransaction(tx.id, deleteFromAllMonthsAndYears = true) }
+            onConfirmAll = { viewModel.deleteTransaction(tx.id, deleteFromAllMonthsAndYears = true) },
         )
     }
 
@@ -203,7 +221,7 @@ fun FinnerAppHost(
         pendingDelete = PendingDeleteAction(
             title = resources.getString(R.string.delete_installment_title),
             message = resources.getString(R.string.delete_installment_message, contractName),
-            onConfirm = { viewModel.deleteInstallmentContract(contractId) }
+            onConfirm = { viewModel.deleteInstallmentContract(contractId) },
         )
     }
 
@@ -218,10 +236,10 @@ fun FinnerAppHost(
                 pendingDelete = PendingDeleteAction(
                     title = resources.getString(R.string.delete_year_title, yearToDelete),
                     message = resources.getString(R.string.delete_year_message, yearToDelete),
-                    onConfirm = { viewModel.deleteYear(yearToDelete) }
+                    onConfirm = { viewModel.deleteYear(yearToDelete) },
                 )
             },
-            subtitle = stringResource(R.string.app_subtitle_currency, uiState.session.householdName),
+            subtitle = stringResource(CoreUiR.string.app_subtitle_currency, uiState.session.householdName),
             trailingContent = if (showExchangeRate) {
                 {
                     val hideBalances = uiState.securityPreferences.hideBalancesOnDashboard
@@ -232,7 +250,7 @@ fun FinnerAppHost(
                         if (activeMonthData != null) {
                             ExchangeRateChip(
                                 rate = activeMonthData.eurToBrlRate,
-                                onClick = { openExchangeRateModal(uiState.selectedYear, uiState.selectedMonth) }
+                                onClick = { openExchangeRateModal(uiState.selectedYear, uiState.selectedMonth) },
                             )
                         }
                         IconButton(
@@ -266,13 +284,13 @@ fun FinnerAppHost(
                 }
             } else {
                 null
-            }
+            },
         )
     }
 
     val entryProvider = entryProvider<NavKey> {
         entry<FinnerRoute.Dashboard>(
-            metadata = FinnerTransitions.tabMetadata(tabIndex = 0)
+            metadata = FinnerTransitions.tabMetadata(tabIndex = 0),
         ) {
             val lifecycleOwner = LocalLifecycleOwner.current
             MonthlyDashboardScreen(
@@ -295,8 +313,8 @@ fun FinnerAppHost(
                                 year = year,
                                 month = month,
                                 initialType = filter.initialType,
-                                initialBucket = filter.initialBucket
-                            )
+                                initialBucket = filter.initialBucket,
+                            ),
                         )
                     }
                 },
@@ -307,16 +325,16 @@ fun FinnerAppHost(
                         item.projection.targetMonth,
                         null,
                         null,
-                        item.projection.contract
+                        item.projection.contract,
                     )
                 },
                 topBar = { SharedTopBar(showExchangeRate = true) },
-                reselectEvents = navigator.reselectEvents
+                reselectEvents = dashboardReselectEvents,
             )
         }
 
         entry<FinnerRoute.MonthDetails>(
-            metadata = FinnerTransitions.detailMetadata()
+            metadata = FinnerTransitions.detailMetadata(),
         ) { key ->
             val monthFullName = LocaleFormatters.monthFullName(key.month, appLocale)
             val monthData by remember(key.year, key.month) {
@@ -326,7 +344,7 @@ fun FinnerAppHost(
                     uiState.monthlyDataByMonth[key.month]
                 } else {
                     null
-                }
+                },
             )
 
             val resolvedData = monthData
@@ -359,24 +377,24 @@ fun FinnerAppHost(
                     onDeleteInstallment = { item ->
                         requestDeleteInstallment(item.projection.contract.id, item.projection.contract.name)
                     },
-                    onToggleInstallmentPaid = viewModel::requestToggleInstallmentPaid
+                    onToggleInstallmentPaid = viewModel::requestToggleInstallmentPaid,
                 )
             } else {
                 Box(
                     modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
+                    contentAlignment = Alignment.Center,
                 ) {
                     Text(
-                        text = stringResource(R.string.dashboard_loading_month_year, monthFullName, key.year),
+                        text = stringResource(DashboardR.string.dashboard_loading_month_year, monthFullName, key.year),
                         style = FinnerTheme.typography.bodyMedium,
-                        color = FinnerTheme.colors.onSurfaceVariant
+                        color = FinnerTheme.colors.onSurfaceVariant,
                     )
                 }
             }
         }
 
         entry<FinnerRoute.Goals>(
-            metadata = FinnerTransitions.tabMetadata(tabIndex = 1)
+            metadata = FinnerTransitions.tabMetadata(tabIndex = 1),
         ) {
             GoalsScreen(
                 goals = uiState.goals,
@@ -395,16 +413,16 @@ fun FinnerAppHost(
                     pendingDelete = PendingDeleteAction(
                         title = resources.getString(R.string.delete_goal_title),
                         message = resources.getString(R.string.delete_goal_message, goal.title),
-                        onConfirm = { viewModel.deleteGoal(goal.id) }
+                        onConfirm = { viewModel.deleteGoal(goal.id) },
                     )
                 },
                 topBar = { SharedTopBar(showExchangeRate = false) },
-                reselectEvents = navigator.reselectEvents
+                reselectEvents = goalsReselectEvents,
             )
         }
 
         entry<FinnerRoute.History>(
-            metadata = FinnerTransitions.tabMetadata(tabIndex = 2)
+            metadata = FinnerTransitions.tabMetadata(tabIndex = 2),
         ) {
             val sortedTransactions = remember(uiState.monthlyDataByMonth) {
                 uiState.monthlyDataByMonth.values
@@ -418,12 +436,12 @@ fun FinnerAppHost(
                 },
                 onDeleteTransaction = requestDeleteTransaction,
                 topBar = { SharedTopBar(showExchangeRate = false) },
-                reselectEvents = navigator.reselectEvents
+                reselectEvents = historyReselectEvents,
             )
         }
 
         entry<FinnerRoute.Profile>(
-            metadata = FinnerTransitions.tabMetadata(tabIndex = 3)
+            metadata = FinnerTransitions.tabMetadata(tabIndex = 3),
         ) {
             ProfileScreen(
                 selectedYear = uiState.selectedYear,
@@ -451,14 +469,15 @@ fun FinnerAppHost(
                 onAutoLockTimeoutSelected = viewModel::setAutoLockTimeout,
                 onOpenDeviceSecuritySettings = onOpenDeviceSecuritySettings,
                 topBar = { SharedTopBar(showExchangeRate = false) },
-                reselectEvents = navigator.reselectEvents
+                reselectEvents = profileReselectEvents,
             )
         }
     }
 
     FinnerFloatingScaffold(
         modifier = modifier,
-        selectedTopLevelRoute = navigationState.topLevelRoute,
+        navItems = TOP_LEVEL_NAV_ITEMS,
+        selectedKey = navigationState.topLevelRoute,
         onDestinationSelected = { target -> navigator.navigate(target) },
         showBottomBar = isTopLevel,
         fabLabel = null,
@@ -475,7 +494,7 @@ fun FinnerAppHost(
                     contentColor = FinnerTheme.colors.onSurface,
                 )
             }
-        }
+        },
     ) {
         NavDisplay(
             entries = navigationState.toEntries(entryProvider),
@@ -483,13 +502,9 @@ fun FinnerAppHost(
             transitionSpec = FinnerTransitions.forwardTransitionSpec,
             popTransitionSpec = FinnerTransitions.popTransitionSpec,
             predictivePopTransitionSpec = FinnerTransitions.predictivePopTransitionSpec,
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier.fillMaxSize(),
         )
     }
-
-    // -----------------------------------------------------------------------------------------
-    // Modals & Dialogs (100% preserved wiring)
-    // -----------------------------------------------------------------------------------------
 
     if (showHouseholdSyncDialog) {
         HouseholdSyncDialog(
@@ -503,8 +518,17 @@ fun FinnerAppHost(
             },
             onSaveProfileAndWorkspace = viewModel::updateProfileAndWorkspace,
             onSignInWithFirebaseEmail = viewModel::signInWithEmail,
-            onSignInWithGoogle = viewModel::signInWithGoogle,
-            onSignOut = viewModel::signOut
+            onSignInWithGoogle = { activityContext, webClientId, displayName, householdId ->
+                viewModel.signInWithGoogle(
+                    webClientId = webClientId,
+                    displayName = displayName,
+                    householdId = householdId,
+                    fetchGoogleIdToken = { resolvedClientId ->
+                        GoogleIdTokenFetcher.fetch(activityContext, resolvedClientId)
+                    },
+                )
+            },
+            onSignOut = viewModel::signOut,
         )
     }
 
@@ -520,16 +544,16 @@ fun FinnerAppHost(
                 viewModel.updateExchangeRate(
                     month = modalTargetMonth,
                     newRate = newRate,
-                    year = modalTargetYear
+                    year = modalTargetYear,
                 )
-            }
+            },
         )
     }
 
     if (showBucketDialog) {
         BucketDialog(
             onDismiss = { showBucketDialog = false },
-            onSaveBucket = viewModel::addBudgetBucket
+            onSaveBucket = viewModel::addBudgetBucket,
         )
     }
 
@@ -561,9 +585,9 @@ fun FinnerAppHost(
                     plannedPercentage = plannedPct,
                     currency = currency,
                     applyToSubsequentMonths = applyToSubsequent,
-                    year = modalTargetYear
+                    year = modalTargetYear,
                 )
-            }
+            },
         )
     }
 
@@ -585,9 +609,9 @@ fun FinnerAppHost(
                     currency = currency,
                     priority = priority,
                     bucketName = bucketName,
-                    notes = notes
+                    notes = notes,
                 )
-            }
+            },
         )
     }
 
@@ -625,7 +649,7 @@ fun FinnerAppHost(
                     userId = userId,
                     userDisplayName = userDisplayName,
                     applyToSubsequentMonths = applyToSubsequent,
-                    year = txYear
+                    year = txYear,
                 )
             },
             onSaveInstallmentContract = { desc, cents, currency, initInst, totalInst, catId, type, userId, userDisplayName ->
@@ -641,9 +665,9 @@ fun FinnerAppHost(
                     userId = userId,
                     userDisplayName = userDisplayName,
                     existingContract = editingInstallmentContract,
-                    startYear = txYear
+                    startYear = txYear,
                 )
-            }
+            },
         )
     }
 
@@ -651,11 +675,11 @@ fun FinnerAppHost(
         ConfirmDeleteBottomSheet(
             title = action.title,
             message = action.message,
-            confirmLabel = action.confirmLabel ?: stringResource(R.string.action_delete),
+            confirmLabel = action.confirmLabel ?: stringResource(CoreUiR.string.action_delete),
             confirmAllLabel = action.confirmAllLabel,
             onDismiss = { pendingDelete = null },
             onConfirmDelete = action.onConfirm,
-            onConfirmDeleteAll = action.onConfirmAll
+            onConfirmDeleteAll = action.onConfirmAll,
         )
     }
 

@@ -3,7 +3,7 @@ package com.lrds.finner
 import androidx.compose.runtime.mutableStateOf
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
-import com.lrds.finner.data.local.entity.TransactionType
+import com.lrds.finner.core.model.TransactionType
 import com.lrds.finner.ui.navigation.FinnerRoute
 import com.lrds.finner.ui.navigation.NavigationState
 import com.lrds.finner.ui.navigation.Navigator

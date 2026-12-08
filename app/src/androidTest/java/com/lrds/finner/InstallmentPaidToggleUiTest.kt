@@ -7,14 +7,15 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.platform.app.InstrumentationRegistry
-import com.lrds.finner.data.local.entity.CurrencyCode
-import com.lrds.finner.data.local.entity.InstallmentContractEntity
-import com.lrds.finner.data.local.entity.TransactionType
-import com.lrds.finner.domain.model.ActiveInstallmentItem
-import com.lrds.finner.domain.model.MonthlyDashboardData
-import com.lrds.finner.ui.dashboard.MonthlyDashboardScreen
-import com.lrds.finner.ui.theme.FinnerTheme
-import com.lrds.finner.ui.transaction.ConfirmInstallmentPaidSheetContent
+import com.lrds.finner.core.designsystem.theme.FinnerTheme
+import com.lrds.finner.core.model.ActiveInstallmentItem
+import com.lrds.finner.core.model.CurrencyCode
+import com.lrds.finner.core.model.InstallmentContract
+import com.lrds.finner.core.model.MonthlyDashboardData
+import com.lrds.finner.core.model.TransactionType
+import com.lrds.finner.feature.dashboard.MonthlyDashboardScreen
+import com.lrds.finner.feature.transactions.ConfirmInstallmentPaidSheetContent
+import com.lrds.finner.feature.transactions.R as TransactionsR
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -30,7 +31,7 @@ class InstallmentPaidToggleUiTest {
         month: Int,
         isPaid: Boolean,
     ): ActiveInstallmentItem {
-        val contract = InstallmentContractEntity(
+        val contract = InstallmentContract(
             id = "inst_ui",
             description = "Car Loan",
             monthlyAmountCents = 1450_00L,
@@ -41,7 +42,7 @@ class InstallmentPaidToggleUiTest {
             totalInstallments = 12,
             categoryId = "cat_br",
             type = TransactionType.EXPENSE_BRAZIL,
-            paidMonths = if (isPaid) InstallmentContractEntity.monthKey(year, month) else "",
+            paidMonths = if (isPaid) InstallmentContract.monthKey(year, month) else "",
         )
         return ActiveInstallmentItem(
             projection = contract.projectForMonth(year, month)!!,
@@ -72,7 +73,8 @@ class InstallmentPaidToggleUiTest {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         composeRule.onNodeWithText("Car Loan").assertIsDisplayed()
         composeRule.onNodeWithText("6/12").assertIsDisplayed()
-        composeRule.onNodeWithText(context.getString(R.string.installment_confirm_mark_paid_action)).assertIsDisplayed()
+        composeRule.onNodeWithText(context.getString(TransactionsR.string.installment_confirm_mark_paid_action))
+            .assertIsDisplayed()
 
         composeRule.onNodeWithTag("installment_confirm_action").performClick()
         assertEquals(1, confirmed)
@@ -96,7 +98,8 @@ class InstallmentPaidToggleUiTest {
         }
 
         val context = InstrumentationRegistry.getInstrumentation().targetContext
-        composeRule.onNodeWithText(context.getString(R.string.installment_confirm_unmark_paid_action)).assertIsDisplayed()
+        composeRule.onNodeWithText(context.getString(TransactionsR.string.installment_confirm_unmark_paid_action))
+            .assertIsDisplayed()
 
         composeRule.onNodeWithTag("installment_cancel_action").performClick()
         assertEquals(0, confirmed)

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- History -->
+    <string name="history_title">Histórico e registros</string>
+    <string name="history_search_placeholder">Buscar descrição ou membro…</string>
+    <string name="history_empty_year">Nenhum lançamento registrado neste ano ainda.</string>
+    <string name="history_empty_filter">Nenhum lançamento corresponde à sua busca ou filtro.</string>
+
+    <!-- Quick Transaction Modal -->
+    <string name="tx_modal_edit_title">Editar lançamento — %1$s %2$d</string>
+    <string name="tx_modal_new_title">Novo lançamento — %1$s %2$d</string>
+    <string name="tx_modal_mode_single">Avulso</string>
+    <string name="tx_modal_mode_installment">Parcelado (1/N)</string>
+    <string name="tx_modal_desc_installment_label">Descrição do contrato / parcela *</string>
+    <string name="tx_modal_desc_single_label">Descrição (ex.: Mercado, Salário) *</string>
+    <string name="tx_modal_desc_error">Informe uma descrição</string>
+    <string name="tx_modal_amount_installment_label">Valor da parcela (€) *</string>
+    <string name="tx_modal_amount_single_label">Valor (€) *</string>
+    <string name="tx_modal_amount_error">Informe um valor válido maior que zero</string>
+    <string name="tx_modal_initial_installment_edit_label">Parcela inicial *</string>
+    <string name="tx_modal_initial_installment_month_label">Parcela em %1$s *</string>
+    <string name="tx_modal_total_installments_label">Total de parcelas *</string>
+    <string name="tx_modal_installment_error">Informe parcelas válidas (ex.: 1 de 3)</string>
+    <string name="tx_modal_member_label">Responsável / Membro da família</string>
+    <string name="tx_modal_category_income_label">Categoria *</string>
+    <string name="tx_modal_category_expense_label">Categoria e envelope *</string>
+    <string name="tx_modal_category_error">Selecione uma categoria obrigatória</string>
+    <string name="tx_modal_new_category_chip">+ Nova categoria</string>
+    <string name="tx_modal_subsequent_edit_prompt">Deseja aplicar esta alteração aos meses seguintes (%1$s até %2$s) ou apenas em %1$s?</string>
+    <string name="tx_modal_subsequent_inflow_prompt">Deseja adicionar esta entrada nos meses seguintes (%1$s até %2$s) ou apenas em %1$s? (Cada mês permanece independente para edições futuras)</string>
+    <string name="tx_modal_save_installment">Salvar parcela (%1$d/%2$d)</string>
+    <string name="tx_modal_save_transaction">Salvar lançamento</string>
+
+    <!-- Installment paid toggle confirmation -->
+    <string name="installment_confirm_mark_paid_title">Marcar parcela como paga?</string>
+    <string name="installment_confirm_unmark_paid_title">Desmarcar parcela como paga?</string>
+    <string name="installment_confirm_mark_paid_message">Isso incluirá esta parcela nos seus gastos realizados do mês atual.</string>
+    <string name="installment_confirm_unmark_paid_message">Isso removerá esta parcela dos seus gastos realizados do mês atual.</string>
+    <string name="installment_confirm_mark_paid_action">Marcar como paga</string>
+    <string name="installment_confirm_unmark_paid_action">Desmarcar</string>
+    <string name="installment_confirm_cancel_action">Cancelar</string>
+</resources>

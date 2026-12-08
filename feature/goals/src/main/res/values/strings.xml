@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Goals -->
+    <string name="goals_title">Financial Goals</string>
+    <string name="goals_new_button">New Goal</string>
+    <string name="goals_total_saved_progress">TOTAL SAVED PROGRESS</string>
+    <string name="goals_empty_title">No goals registered yet.</string>
+    <string name="goals_empty_subtitle">Tap \'+ New Goal\' above to create financial targets and link them to a bucket for automatic pace forecasts.</string>
+    <string name="goals_reached">Goal reached!</string>
+    <string name="goals_log_contributions_hint">Log contributions in \'%1$s\' to forecast completion.</string>
+    <string name="goals_actions_cd">Goal actions</string>
+    <string name="goals_edit">Edit goal</string>
+    <string name="goals_delete">Delete goal</string>
+    <string name="goals_ratio_format">%1$s / %2$s</string>
+    <string name="goals_slash_target">/ %1$s</string>
+    <string name="goals_percent_format">%1$d%%</string>
+
+    <!-- Goal Dialog -->
+    <string name="goal_dialog_edit_title">Edit Goal / Target</string>
+    <string name="goal_dialog_new_title">New Goal / Target</string>
+    <string name="goal_dialog_title_label">Title (e.g., Emergency Fund, Trip) *</string>
+    <string name="goal_dialog_title_error">Please enter the goal title</string>
+    <string name="goal_dialog_target_label">Target (%1$s) *</string>
+    <string name="goal_dialog_target_error">Please enter a target greater than zero</string>
+    <string name="goal_dialog_saved_label">Initial / Extra Saved (%1$s)</string>
+    <string name="goal_dialog_bucket_label">Link to an Envelope / Bucket (calculates progress and completion date)</string>
+    <string name="goal_dialog_priority_label">Priority / Timeframe</string>
+    <string name="goal_dialog_notes_label">Notes (optional)</string>
+</resources>

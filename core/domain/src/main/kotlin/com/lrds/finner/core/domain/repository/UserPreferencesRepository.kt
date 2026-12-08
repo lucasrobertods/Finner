@@ -1,0 +1,24 @@
+package com.lrds.finner.core.domain.repository
+
+import com.lrds.finner.core.model.AutoLockTimeout
+import com.lrds.finner.core.model.PeriodPreferences
+import com.lrds.finner.core.model.SecurityPreferences
+import kotlinx.coroutines.flow.Flow
+
+interface UserPreferencesRepository {
+    val periodPreferences: Flow<PeriodPreferences>
+
+    val securityPreferences: Flow<SecurityPreferences>
+
+    suspend fun saveSelectedPeriod(year: Int, month: Int)
+
+    suspend fun clearVisitedMonthForYear(year: Int)
+
+    suspend fun setBiometricLockEnabled(enabled: Boolean)
+
+    suspend fun setHideBalancesInRecents(enabled: Boolean)
+
+    suspend fun setHideBalancesOnDashboard(enabled: Boolean)
+
+    suspend fun setAutoLockTimeout(timeout: AutoLockTimeout)
+}
