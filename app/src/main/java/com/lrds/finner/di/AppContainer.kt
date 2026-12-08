@@ -1,7 +1,9 @@
 package com.lrds.finner.di
 
 import android.content.Context
+import android.os.SystemClock
 import com.lrds.finner.core.model.HouseholdAuthManager
+import com.lrds.finner.core.security.AppLockController
 import com.lrds.finner.data.local.FinnerDatabase
 import com.lrds.finner.data.remote.FirestoreSyncDataSource
 import com.lrds.finner.data.repository.DataStoreUserPreferencesRepository
@@ -40,5 +42,9 @@ class AppContainer(context: Context) {
 
     val observeMonthlyDashboardUseCase: ObserveMonthlyDashboardUseCase by lazy {
         ObserveMonthlyDashboardUseCase(financeRepository)
+    }
+
+    val appLockController: AppLockController by lazy {
+        AppLockController(elapsedRealtimeProvider = { SystemClock.elapsedRealtime() })
     }
 }

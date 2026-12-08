@@ -281,4 +281,36 @@
     <string name="installment_status_paid_cd">Paid installment</string>
     <string name="installment_status_unpaid_cd">Mark installment as paid</string>
     <string name="installment_status_locked_cd">Installment payment locked outside current month</string>
+
+    <!-- Security, Biometric App Lock & Privacy -->
+    <string name="biometric_prompt_unlock_title">Unlock Finner</string>
+    <string name="biometric_prompt_unlock_subtitle">Verify your identity to access your household finances</string>
+    <string name="biometric_prompt_enable_title">Enable Biometric App Lock</string>
+    <string name="biometric_prompt_enable_subtitle">Confirm your biometrics or screen lock to protect Finner</string>
+    <string name="app_lock_title">Finner is locked</string>
+    <string name="app_lock_subtitle">Verify your identity to view balances, budgets, and household transactions.</string>
+    <string name="app_lock_unlock_button">Unlock</string>
+    <string name="app_lock_device_credential_hint">Supports biometrics and your device PIN, pattern, or password</string>
+    <string name="app_lock_error_cancelled">Authentication cancelled. Tap Unlock to try again.</string>
+    <string name="app_lock_error_not_recognized">Biometric not recognized. Please try again.</string>
+    <string name="app_lock_error_lockout">Too many attempts. Wait a moment or use your device screen lock.</string>
+    <string name="app_lock_error_generic">Unable to verify identity. Please try again.</string>
+    <string name="dashboard_hide_balances_cd">Hide balances</string>
+    <string name="dashboard_show_balances_cd">Show balances</string>
+    <string name="profile_section_security">SECURITY &amp; PRIVACY</string>
+    <string name="profile_security_biometric_title">Biometric App Lock</string>
+    <string name="profile_security_biometric_subtitle">Require biometrics or screen lock when returning to Finner</string>
+    <string name="profile_security_biometric_not_enrolled">No biometrics or screen lock enrolled on this device</string>
+    <string name="profile_security_biometric_hw_unavailable">Biometric hardware is currently unavailable</string>
+    <string name="profile_security_biometric_unsupported">Biometric or device credential lock is not supported on this device</string>
+    <string name="profile_security_setup_device_lock">Set up device lock</string>
+    <string name="profile_security_autolock_label">AUTO-LOCK TIMEOUT</string>
+    <string name="profile_security_autolock_immediately">Immediately</string>
+    <string name="profile_security_autolock_1m">1 min</string>
+    <string name="profile_security_autolock_5m">5 min</string>
+    <string name="profile_security_autolock_15m">15 min</string>
+    <string name="profile_security_recents_title">Recents &amp; Screenshot Privacy</string>
+    <string name="profile_security_recents_subtitle">Hide financial screens in Android Recents and block screenshots</string>
+    <string name="profile_security_hide_balances_title">Hide Balances</string>
+    <string name="profile_security_hide_balances_subtitle">Mask monetary amounts for private viewing in public</string>
 </resources>

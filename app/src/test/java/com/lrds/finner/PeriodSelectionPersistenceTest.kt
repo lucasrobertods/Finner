@@ -2,6 +2,8 @@ package com.lrds.finner
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.lifecycle.SavedStateHandle
+import com.lrds.finner.core.security.AutoLockTimeout
+import com.lrds.finner.core.security.SecurityPreferences
 import com.lrds.finner.data.repository.DataStoreUserPreferencesRepository
 import com.lrds.finner.data.repository.PeriodPreferences
 import com.lrds.finner.data.repository.UserPreferencesRepository
@@ -31,9 +33,12 @@ class PeriodSelectionPersistenceTest {
 
     private class FakeUserPreferencesRepository(
         initial: PeriodPreferences = PeriodPreferences(),
+        initialSecurity: SecurityPreferences = SecurityPreferences(),
     ) : UserPreferencesRepository {
         private val state = MutableStateFlow(initial)
+        private val securityState = MutableStateFlow(initialSecurity)
         override val periodPreferences: Flow<PeriodPreferences> = state.asStateFlow()
+        override val securityPreferences: Flow<SecurityPreferences> = securityState.asStateFlow()
 
         val current: PeriodPreferences
             get() = state.value
@@ -56,6 +61,22 @@ class PeriodSelectionPersistenceTest {
                 lastSelectedMonth = if (currentPrefs.lastSelectedYear == year) null else currentPrefs.lastSelectedMonth,
                 lastVisitedMonthByYear = updatedMap,
             )
+        }
+
+        override suspend fun setBiometricLockEnabled(enabled: Boolean) {
+            securityState.value = securityState.value.copy(biometricLockEnabled = enabled)
+        }
+
+        override suspend fun setHideBalancesInRecents(enabled: Boolean) {
+            securityState.value = securityState.value.copy(hideBalancesInRecents = enabled)
+        }
+
+        override suspend fun setHideBalancesOnDashboard(enabled: Boolean) {
+            securityState.value = securityState.value.copy(hideBalancesOnDashboard = enabled)
+        }
+
+        override suspend fun setAutoLockTimeout(timeout: AutoLockTimeout) {
+            securityState.value = securityState.value.copy(autoLockTimeout = timeout)
         }
     }
 

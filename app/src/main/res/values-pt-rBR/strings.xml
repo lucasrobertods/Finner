@@ -281,4 +281,36 @@
     <string name="installment_status_paid_cd">Parcela paga</string>
     <string name="installment_status_unpaid_cd">Marcar parcela como paga</string>
     <string name="installment_status_locked_cd">Pagamento de parcela bloqueado fora do mês atual</string>
+
+    <!-- Security, Biometric App Lock & Privacy -->
+    <string name="biometric_prompt_unlock_title">Desbloquear o Finner</string>
+    <string name="biometric_prompt_unlock_subtitle">Confirme sua identidade para acessar as finanças da casa</string>
+    <string name="biometric_prompt_enable_title">Ativar bloqueio biométrico</string>
+    <string name="biometric_prompt_enable_subtitle">Confirme sua biometria ou bloqueio de tela para proteger o Finner</string>
+    <string name="app_lock_title">Finner bloqueado</string>
+    <string name="app_lock_subtitle">Confirme sua identidade para visualizar saldos, orçamentos e lançamentos da família.</string>
+    <string name="app_lock_unlock_button">Desbloquear</string>
+    <string name="app_lock_device_credential_hint">Compatível com biometria e PIN, padrão ou senha do dispositivo</string>
+    <string name="app_lock_error_cancelled">Autenticação cancelada. Toque em Desbloquear para tentar novamente.</string>
+    <string name="app_lock_error_not_recognized">Biometria não reconhecida. Tente novamente.</string>
+    <string name="app_lock_error_lockout">Muitas tentativas. Aguarde um momento ou use o bloqueio de tela do dispositivo.</string>
+    <string name="app_lock_error_generic">Não foi possível verificar sua identidade. Tente novamente.</string>
+    <string name="dashboard_hide_balances_cd">Ocultar saldos</string>
+    <string name="dashboard_show_balances_cd">Mostrar saldos</string>
+    <string name="profile_section_security">SEGURANÇA E PRIVACIDADE</string>
+    <string name="profile_security_biometric_title">Bloqueio biométrico</string>
+    <string name="profile_security_biometric_subtitle">Exigir biometria ou bloqueio de tela ao retornar ao Finner</string>
+    <string name="profile_security_biometric_not_enrolled">Nenhuma biometria ou bloqueio de tela configurado neste dispositivo</string>
+    <string name="profile_security_biometric_hw_unavailable">Hardware biométrico indisponível no momento</string>
+    <string name="profile_security_biometric_unsupported">Bloqueio por biometria ou credencial do dispositivo não suportado</string>
+    <string name="profile_security_setup_device_lock">Configurar bloqueio do dispositivo</string>
+    <string name="profile_security_autolock_label">BLOQUEIO AUTOMÁTICO</string>
+    <string name="profile_security_autolock_immediately">Imediatamente</string>
+    <string name="profile_security_autolock_1m">1 min</string>
+    <string name="profile_security_autolock_5m">5 min</string>
+    <string name="profile_security_autolock_15m">15 min</string>
+    <string name="profile_security_recents_title">Privacidade nos Recentes e capturas</string>
+    <string name="profile_security_recents_subtitle">Ocultar telas financeiras nos apps recentes do Android e bloquear capturas</string>
+    <string name="profile_security_hide_balances_title">Ocultar saldos</string>
+    <string name="profile_security_hide_balances_subtitle">Mascarar valores monetários para visualização discreta em público</string>
 </resources>

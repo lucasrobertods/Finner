@@ -1,7 +1,15 @@
 package com.lrds.finner.ui.navigation
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
@@ -32,6 +40,7 @@ import com.lrds.finner.core.currency.CurrencyConverter
 import com.lrds.finner.core.i18n.AppLocaleManager
 import com.lrds.finner.core.i18n.LocaleFormatters
 import com.lrds.finner.core.i18n.currentAppLocale
+import com.lrds.finner.core.security.BiometricAvailability
 import com.lrds.finner.data.local.entity.CategoryEntity
 import com.lrds.finner.data.local.entity.GoalEntity
 import com.lrds.finner.data.local.entity.InstallmentContractEntity
@@ -70,7 +79,10 @@ private data class PendingDeleteAction(
 @Composable
 fun FinnerAppHost(
     viewModel: MonthlyDashboardViewModel,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    biometricAvailability: BiometricAvailability = BiometricAvailability.UNSUPPORTED,
+    onBiometricLockToggle: (Boolean) -> Unit = viewModel::setBiometricLockEnabled,
+    onOpenDeviceSecuritySettings: () -> Unit = {},
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val pendingInstallmentToggle by viewModel.pendingInstallmentToggle.collectAsStateWithLifecycle()
@@ -210,12 +222,47 @@ fun FinnerAppHost(
                 )
             },
             subtitle = stringResource(R.string.app_subtitle_currency, uiState.session.householdName),
-            trailingContent = if (showExchangeRate && activeMonthData != null) {
+            trailingContent = if (showExchangeRate) {
                 {
-                    ExchangeRateChip(
-                        rate = activeMonthData.eurToBrlRate,
-                        onClick = { openExchangeRateModal(uiState.selectedYear, uiState.selectedMonth) }
-                    )
+                    val hideBalances = uiState.securityPreferences.hideBalancesOnDashboard
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(FinnerTheme.spacing.xs),
+                    ) {
+                        if (activeMonthData != null) {
+                            ExchangeRateChip(
+                                rate = activeMonthData.eurToBrlRate,
+                                onClick = { openExchangeRateModal(uiState.selectedYear, uiState.selectedMonth) }
+                            )
+                        }
+                        IconButton(
+                            onClick = viewModel::toggleHideBalancesOnDashboard,
+                            modifier = Modifier
+                                .size(FinnerTheme.sizes.iconButtonMd)
+                                .testTag("btn_toggle_hide_balances"),
+                        ) {
+                            Icon(
+                                imageVector = if (hideBalances) {
+                                    Icons.Default.VisibilityOff
+                                } else {
+                                    Icons.Default.Visibility
+                                },
+                                contentDescription = stringResource(
+                                    if (hideBalances) {
+                                        R.string.dashboard_show_balances_cd
+                                    } else {
+                                        R.string.dashboard_hide_balances_cd
+                                    },
+                                ),
+                                tint = if (hideBalances) {
+                                    FinnerTheme.colors.primary
+                                } else {
+                                    FinnerTheme.colors.onSurfaceVariant
+                                },
+                                modifier = Modifier.size(FinnerTheme.sizes.iconLg),
+                            )
+                        }
+                    }
                 }
             } else {
                 null
@@ -396,6 +443,13 @@ fun FinnerAppHost(
                 onLanguageSelected = { option ->
                     AppLocaleManager.setApplicationLanguage(context, option)
                 },
+                securityPreferences = uiState.securityPreferences,
+                biometricAvailability = biometricAvailability,
+                onBiometricLockToggle = onBiometricLockToggle,
+                onHideBalancesInRecentsToggle = viewModel::setHideBalancesInRecents,
+                onHideBalancesOnDashboardToggle = viewModel::setHideBalancesOnDashboard,
+                onAutoLockTimeoutSelected = viewModel::setAutoLockTimeout,
+                onOpenDeviceSecuritySettings = onOpenDeviceSecuritySettings,
                 topBar = { SharedTopBar(showExchangeRate = false) },
                 reselectEvents = navigator.reselectEvents
             )

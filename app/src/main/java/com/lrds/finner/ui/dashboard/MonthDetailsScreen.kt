@@ -69,6 +69,7 @@ import com.lrds.finner.domain.model.MonthlyDashboardData
 import com.lrds.finner.ui.dashboard.components.ExchangeRateChip
 import com.lrds.finner.ui.dashboard.components.FinnerSectionCard
 import com.lrds.finner.ui.dashboard.components.bucketColorFor
+import com.lrds.finner.ui.security.formatDisplayAmount
 import com.lrds.finner.ui.theme.FinnerAlpha
 import com.lrds.finner.ui.theme.FinnerTheme
 import java.time.LocalDate
@@ -356,13 +357,13 @@ fun MonthDetailsScreen(
                     ) {
                         KpiMetricColumn(
                             label = stringResource(R.string.month_details_kpi_planned),
-                            amount = CurrencyConverter.formatCents(summaryPlannedEur, CurrencyCode.EUR, locale = appLocale),
+                            amount = formatDisplayAmount(summaryPlannedEur, CurrencyCode.EUR),
                             valueColor = colors.onSurface,
                             modifier = Modifier.weight(1f),
                         )
                         KpiMetricColumn(
                             label = stringResource(R.string.month_details_kpi_actual),
-                            amount = CurrencyConverter.formatCents(summaryActualEur, CurrencyCode.EUR, locale = appLocale),
+                            amount = formatDisplayAmount(summaryActualEur, CurrencyCode.EUR),
                             valueColor = colors.onSurface,
                             alignment = Alignment.CenterHorizontally,
                             modifier = Modifier.weight(1f),
@@ -374,7 +375,7 @@ fun MonthDetailsScreen(
                         }
                         KpiMetricColumn(
                             label = stringResource(R.string.month_details_kpi_available),
-                            amount = CurrencyConverter.formatCents(summaryAvailableEur, CurrencyCode.EUR, locale = appLocale),
+                            amount = formatDisplayAmount(summaryAvailableEur, CurrencyCode.EUR),
                             valueColor = availColor,
                             alignment = Alignment.End,
                             modifier = Modifier.weight(1f),
@@ -734,9 +735,9 @@ private fun DetailCategoryGroupCard(
                 Text(
                     text = stringResource(
                         R.string.month_details_reconciliation_line,
-                        CurrencyConverter.formatCents(row.realizadoCents, displayCurrency, locale = appLocale),
-                        CurrencyConverter.formatCents(row.previstoCents, displayCurrency, locale = appLocale),
-                        CurrencyConverter.formatCents(row.disponivelCents, displayCurrency, locale = appLocale),
+                        formatDisplayAmount(row.realizadoCents, displayCurrency),
+                        formatDisplayAmount(row.previstoCents, displayCurrency),
+                        formatDisplayAmount(row.disponivelCents, displayCurrency),
                     ),
                     style = typography.bodySmall,
                     color = remainingColor,
@@ -952,11 +953,10 @@ private fun DetailTransactionRow(
             verticalArrangement = Arrangement.spacedBy(spacing.xxs),
         ) {
             Text(
-                text = CurrencyConverter.formatCents(
+                text = formatDisplayAmount(
                     signedAmountCents,
                     transaction.currency,
                     includeSign = true,
-                    locale = appLocale,
                 ),
                 style = FinnerTheme.numericStyles.rowAmountBold,
                 color = amountColor,
@@ -966,7 +966,7 @@ private fun DetailTransactionRow(
                 Text(
                     text = stringResource(
                         R.string.dashboard_approx_amount,
-                        CurrencyConverter.formatCents(brlEquivalentCents, CurrencyCode.BRL, locale = appLocale),
+                        formatDisplayAmount(brlEquivalentCents, CurrencyCode.BRL),
                     ),
                     style = FinnerTheme.numericStyles.metaAmount,
                     color = colors.onSurfaceVariant,
@@ -1119,7 +1119,7 @@ private fun DetailInstallmentRow(
 
         Column(horizontalAlignment = Alignment.End) {
             Text(
-                text = CurrencyConverter.formatCents(-item.amountOriginalCents, item.currency, locale = appLocale),
+                text = formatDisplayAmount(-item.amountOriginalCents, item.currency),
                 style = FinnerTheme.numericStyles.rowAmountBold,
                 color = colors.onSurface,
             )
@@ -1127,7 +1127,7 @@ private fun DetailInstallmentRow(
                 Text(
                     text = stringResource(
                         R.string.dashboard_approx_amount,
-                        CurrencyConverter.formatCents(item.amountEurCents, CurrencyCode.EUR, locale = appLocale),
+                        formatDisplayAmount(item.amountEurCents, CurrencyCode.EUR),
                     ),
                     style = FinnerTheme.numericStyles.metaAmount,
                     color = colors.onSurfaceVariant,

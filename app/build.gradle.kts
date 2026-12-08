@@ -84,6 +84,9 @@ dependencies {
     // DataStore (User preferences persistence)
     implementation(libs.androidx.datastore.preferences)
 
+    // Biometric App Lock (BiometricPrompt + Device Credential fallback)
+    implementation(libs.androidx.biometric)
+
     // Firebase Auth & Firestore (Cloud sync & household sharing)
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.auth)

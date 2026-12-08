@@ -8,6 +8,7 @@ import kotlin.math.roundToLong
 
 object CurrencyConverter {
     const val DEFAULT_EUR_TO_BRL_RATE: Double = 5.50
+    const val MASKED_AMOUNT: String = "••••"
 
     /**
      * Converts BRL centavos to EUR cents using the monthly EUR->BRL exchange rate.
@@ -57,6 +58,27 @@ object CurrencyConverter {
             includeSign && amountCents > 0 -> "+${currencyFormat.format(absValue)}"
             else -> currencyFormat.format(absValue)
         }
+    }
+
+    /**
+     * Returns [MASKED_AMOUNT] when [masked] is true (privacy mode), otherwise formats the
+     * currency amount normally using [formatCents].
+     */
+    fun formatCentsOrMask(
+        amountCents: Long,
+        currency: CurrencyCode,
+        masked: Boolean,
+        includeSign: Boolean = false,
+        locale: Locale = Locale.getDefault(),
+    ): String = if (masked) {
+        MASKED_AMOUNT
+    } else {
+        formatCents(
+            amountCents = amountCents,
+            currency = currency,
+            includeSign = includeSign,
+            locale = locale,
+        )
     }
 
     /**
