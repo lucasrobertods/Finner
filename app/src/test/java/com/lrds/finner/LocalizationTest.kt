@@ -1,9 +1,9 @@
 package com.lrds.finner
 
 import com.lrds.finner.core.currency.CurrencyConverter
-import com.lrds.finner.core.i18n.AppLanguageOption
 import com.lrds.finner.core.i18n.LocaleFormatters
-import com.lrds.finner.data.local.entity.CurrencyCode
+import com.lrds.finner.core.model.AppLanguageOption
+import com.lrds.finner.core.model.CurrencyCode
 import java.io.File
 import java.time.LocalDate
 import java.util.Locale
@@ -17,6 +17,15 @@ class LocalizationTest {
 
     private val enUs = Locale.US
     private val ptBr = Locale.forLanguageTag("pt-BR")
+
+    private val localizedModuleDirs = listOf(
+        "app",
+        "core/ui",
+        "feature/dashboard",
+        "feature/goals",
+        "feature/transactions",
+        "feature/household",
+    )
 
     @Test
     fun `month full names and short labels adapt to active locale`() {
@@ -66,29 +75,84 @@ class LocalizationTest {
     }
 
     @Test
-    fun `default strings and plurals have complete pt-BR translation parity`() {
-        val resDir = resolveResDir()
-        val defaultStrings = parseResourceNames(File(resDir, "values/strings.xml"), "string")
-        val ptBrStrings = parseResourceNames(File(resDir, "values-pt-rBR/strings.xml"), "string")
+    fun `all modules have complete pt-BR translation parity and zero duplicate resource keys`() {
+        val repoRoot = resolveRepoRoot()
+        val seenStrings = mutableMapOf<String, String>()
+        val seenPlurals = mutableMapOf<String, String>()
 
-        val missingInPtBr = defaultStrings - ptBrStrings
-        val extraInPtBr = ptBrStrings - defaultStrings
-        assertEquals("Missing string keys in values-pt-rBR/strings.xml", emptySet<String>(), missingInPtBr)
-        assertEquals("Extra string keys in values-pt-rBR/strings.xml", emptySet<String>(), extraInPtBr)
+        localizedModuleDirs.forEach { modulePath ->
+            val resDir = File(repoRoot, "$modulePath/src/main/res")
+            assertTrue("Missing res directory for $modulePath at ${resDir.absolutePath}", resDir.isDirectory)
 
-        val defaultPlurals = parseResourceNames(File(resDir, "values/plurals.xml"), "plurals")
-        val ptBrPlurals = parseResourceNames(File(resDir, "values-pt-rBR/plurals.xml"), "plurals")
+            val defaultStringsFile = File(resDir, "values/strings.xml")
+            val ptBrStringsFile = File(resDir, "values-pt-rBR/strings.xml")
+            assertTrue("Missing $modulePath values/strings.xml", defaultStringsFile.isFile)
+            assertTrue("Missing $modulePath values-pt-rBR/strings.xml", ptBrStringsFile.isFile)
 
-        assertEquals("Missing plurals keys in values-pt-rBR/plurals.xml", emptySet<String>(), defaultPlurals - ptBrPlurals)
-        assertEquals("Extra plurals keys in values-pt-rBR/plurals.xml", emptySet<String>(), ptBrPlurals - defaultPlurals)
+            val defaultStrings = parseResourceNames(defaultStringsFile, "string")
+            val ptBrStrings = parseResourceNames(ptBrStringsFile, "string")
+
+            assertEquals(
+                "Missing string keys in $modulePath values-pt-rBR/strings.xml",
+                emptySet<String>(),
+                defaultStrings - ptBrStrings,
+            )
+            assertEquals(
+                "Extra string keys in $modulePath values-pt-rBR/strings.xml",
+                emptySet<String>(),
+                ptBrStrings - defaultStrings,
+            )
+
+            defaultStrings.forEach { key ->
+                val previousOwner = seenStrings.put(key, modulePath)
+                assertEquals(
+                    "Duplicate string key '$key' defined in both $previousOwner and $modulePath",
+                    null,
+                    previousOwner,
+                )
+            }
+
+            val defaultPluralsFile = File(resDir, "values/plurals.xml")
+            val ptBrPluralsFile = File(resDir, "values-pt-rBR/plurals.xml")
+            if (defaultPluralsFile.isFile || ptBrPluralsFile.isFile) {
+                assertTrue("Missing $modulePath values/plurals.xml", defaultPluralsFile.isFile)
+                assertTrue("Missing $modulePath values-pt-rBR/plurals.xml", ptBrPluralsFile.isFile)
+
+                val defaultPlurals = parseResourceNames(defaultPluralsFile, "plurals")
+                val ptBrPlurals = parseResourceNames(ptBrPluralsFile, "plurals")
+
+                assertEquals(
+                    "Missing plurals keys in $modulePath values-pt-rBR/plurals.xml",
+                    emptySet<String>(),
+                    defaultPlurals - ptBrPlurals,
+                )
+                assertEquals(
+                    "Extra plurals keys in $modulePath values-pt-rBR/plurals.xml",
+                    emptySet<String>(),
+                    ptBrPlurals - defaultPlurals,
+                )
+
+                defaultPlurals.forEach { key ->
+                    val previousOwner = seenPlurals.put(key, modulePath)
+                    assertEquals(
+                        "Duplicate plurals key '$key' defined in both $previousOwner and $modulePath",
+                        null,
+                        previousOwner,
+                    )
+                }
+            }
+        }
+
+        assertTrue("Expected localized strings across modules", seenStrings.isNotEmpty())
+        assertEquals("Expected all 5 plural keys across modules", 5, seenPlurals.size)
     }
 
-    private fun resolveResDir(): File {
+    private fun resolveRepoRoot(): File {
         val candidates = listOf(
-            File("src/main/res"),
-            File("app/src/main/res"),
-        )
-        return candidates.first { it.isDirectory }
+            File(".."),
+            File("."),
+        ).map { it.canonicalFile }
+        return candidates.first { File(it, "settings.gradle.kts").isFile }
     }
 
     private fun parseResourceNames(xmlFile: File, tagName: String): Set<String> {

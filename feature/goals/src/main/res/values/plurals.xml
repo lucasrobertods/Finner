@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="goals_active_summary">
+        <item quantity="one">%1$d active target · %2$d%% completed</item>
+        <item quantity="other">%1$d active targets · %2$d%% completed</item>
+    </plurals>
+
+    <plurals name="goals_forecast_estimate">
+        <item quantity="one">Est. %1$s %2$d (~%3$d mo at %4$s/mo)</item>
+        <item quantity="other">Est. %1$s %2$d (~%3$d mos at %4$s/mo)</item>
+    </plurals>
+</resources>

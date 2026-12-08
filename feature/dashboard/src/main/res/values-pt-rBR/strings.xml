@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Monthly Dashboard -->
+    <string name="dashboard_loading_month">Carregando %1$s…</string>
+    <string name="dashboard_loading_month_year">Carregando %1$s %2$d…</string>
+    <string name="dashboard_actual_spare_cash">SALDO LIVRE REAL · %1$s</string>
+    <string name="dashboard_planned_pill">Previsto %1$s</string>
+    <string name="dashboard_action_add">Adicionar</string>
+    <string name="dashboard_action_rate">Câmbio</string>
+    <string name="dashboard_action_bucket">Envelope</string>
+    <string name="dashboard_action_details">Detalhes</string>
+    <string name="dashboard_envelopes_title">Envelopes do orçamento</string>
+    <string name="dashboard_envelopes_subtitle">Realizado vs Previsto · Toque para detalhar</string>
+    <string name="dashboard_envelopes_empty">Nenhum envelope de orçamento configurado ainda.</string>
+    <string name="dashboard_amount_of">de %1$s</string>
+    <string name="dashboard_brazil_commitments_title">Compromissos no Brasil</string>
+    <string name="dashboard_brazil_commitments_empty">Nenhum contrato parcelado ativo previsto para este mês.</string>
+    <string name="dashboard_installment_fallback_category">Parcela</string>
+    <string name="dashboard_categories_summary_title">Resumo de categorias</string>
+    <string name="dashboard_categories_summary_subtitle">Previsto vs Realizado · Toque para ver lançamentos</string>
+    <string name="dashboard_open_category_cd">Abrir %1$s</string>
+
+    <!-- Month Details -->
+    <string name="month_details_title">%1$s %2$d</string>
+    <string name="month_details_kpi_planned">PREVISTO</string>
+    <string name="month_details_kpi_actual">REALIZADO</string>
+    <string name="month_details_kpi_available">DISPONÍVEL</string>
+    <string name="month_details_empty_title">Nenhuma categoria corresponde a este filtro</string>
+    <string name="month_details_empty_subtitle">Tente limpar um filtro ou criar uma nova categoria para %1$s.</string>
+    <string name="month_details_uncategorized_title">Lançamentos sem categoria</string>
+    <string name="month_details_new_category_button">Nova categoria de %1$s</string>
+    <string name="month_details_reconciliation_line">%1$s de %2$s · Restam %3$s</string>
+    <string name="month_details_add_entry_to_category_cd">Adicionar lançamento em %1$s</string>
+    <string name="month_details_category_options_cd">Opções da categoria</string>
+    <string name="month_details_edit_category">Editar categoria</string>
+    <string name="month_details_delete_category">Excluir categoria</string>
+    <string name="month_details_category_empty">Nenhum lançamento registrado neste mês. Toque em + para adicionar.</string>
+    <string name="month_details_installment_paid">Parcela paga</string>
+    <string name="month_details_installment_scheduled">Parcela agendada</string>
+    <string name="month_details_installment_actions_cd">Ações da parcela</string>
+    <string name="month_details_edit_contract">Editar contrato</string>
+    <string name="month_details_delete_contract">Excluir contrato</string>
+    <string name="installment_status_paid_cd">Parcela paga</string>
+    <string name="installment_status_unpaid_cd">Marcar parcela como paga</string>
+    <string name="installment_status_locked_cd">Pagamento de parcela bloqueado fora do mês atual</string>
+
+    <!-- Bucket Dialog -->
+    <string name="bucket_dialog_title">Novo envelope</string>
+    <string name="bucket_dialog_description">Adicione um envelope personalizado para agrupar categorias de despesas e acompanhar o progresso realizado vs. previsto.</string>
+    <string name="bucket_dialog_name_label">Nome do envelope (ex.: Investimentos, Lazer) *</string>
+
+    <!-- Category Dialog -->
+    <string name="category_dialog_edit_title">Editar categoria (%1$s) — %2$s %3$d</string>
+    <string name="category_dialog_new_title">Nova categoria (%1$s) — %2$s %3$d</string>
+    <string name="category_dialog_name_label">Nome da categoria *</string>
+    <string name="category_dialog_name_error">Informe o nome da categoria</string>
+    <string name="category_dialog_bucket_label">Envelope *</string>
+    <string name="category_dialog_bucket_error">Selecione um envelope obrigatório</string>
+    <string name="category_dialog_planned_inflows">Entradas previstas (%1$s): %2$s</string>
+    <string name="category_dialog_in_brl">Em BRL: %1$s</string>
+    <string name="category_dialog_value_mode_label">Modo do valor previsto</string>
+    <string name="category_dialog_mode_fixed">Valor fixo</string>
+    <string name="category_dialog_mode_percentage" formatted="false">% das entradas previstas</string>
+    <string name="category_dialog_percentage_label" formatted="false">Percentual das entradas (%) *</string>
+    <string name="category_dialog_percentage_error">Informe um percentual válido maior que 0</string>
+    <string name="category_dialog_planned_amount_label">Valor previsto (%1$s)</string>
+    <string name="category_dialog_calculated_amount">Valor a ser adicionado (%1$s das entradas): %2$s</string>
+    <string name="category_dialog_percentage_auto_note">Atualiza automaticamente sempre que as entradas previstas mudam.</string>
+    <string name="category_dialog_subsequent_edit_prompt">Deseja aplicar esta alteração aos meses seguintes (%1$s até %2$s) ou apenas em %1$s?</string>
+    <string name="category_dialog_subsequent_create_prompt">Deseja criar esta categoria nos meses seguintes (%1$s até %2$s) ou apenas em %1$s?</string>
+
+    <!-- Exchange Rate Dialog -->
+    <string name="exchange_rate_dialog_title">Taxa do Euro — %1$s %2$d</string>
+    <string name="exchange_rate_dialog_description">Defina a taxa manual do Euro (1 € em R$) para converter os compromissos no Brasil deste mês.</string>
+    <string name="exchange_rate_dialog_input_label">1 EUR (€) = BRL (R$) *</string>
+    <string name="exchange_rate_dialog_error">Informe uma taxa de câmbio válida maior que zero</string>
+</resources>

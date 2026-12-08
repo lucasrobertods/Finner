@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Goals -->
+    <string name="goals_title">Metas financeiras</string>
+    <string name="goals_new_button">Nova meta</string>
+    <string name="goals_total_saved_progress">PROGRESSO TOTAL GUARDADO</string>
+    <string name="goals_empty_title">Nenhuma meta cadastrada ainda.</string>
+    <string name="goals_empty_subtitle">Toque em \'+ Nova meta\' acima para criar objetivos financeiros e vinculá-los a um envelope para previsões automáticas.</string>
+    <string name="goals_reached">Meta atingida!</string>
+    <string name="goals_log_contributions_hint">Registre aportes em \'%1$s\' para prever a conclusão.</string>
+    <string name="goals_actions_cd">Ações da meta</string>
+    <string name="goals_edit">Editar meta</string>
+    <string name="goals_delete">Excluir meta</string>
+    <string name="goals_ratio_format">%1$s / %2$s</string>
+    <string name="goals_slash_target">/ %1$s</string>
+    <string name="goals_percent_format">%1$d%%</string>
+
+    <!-- Goal Dialog -->
+    <string name="goal_dialog_edit_title">Editar meta / objetivo</string>
+    <string name="goal_dialog_new_title">Nova meta / objetivo</string>
+    <string name="goal_dialog_title_label">Título (ex.: Reserva de emergência, Viagem) *</string>
+    <string name="goal_dialog_title_error">Informe o título da meta</string>
+    <string name="goal_dialog_target_label">Meta (%1$s) *</string>
+    <string name="goal_dialog_target_error">Informe um valor de meta maior que zero</string>
+    <string name="goal_dialog_saved_label">Valor inicial / extra (%1$s)</string>
+    <string name="goal_dialog_bucket_label">Vincular a um envelope (calcula progresso e data prevista)</string>
+    <string name="goal_dialog_priority_label">Prioridade / Prazo</string>
+    <string name="goal_dialog_notes_label">Observações (opcional)</string>
+</resources>

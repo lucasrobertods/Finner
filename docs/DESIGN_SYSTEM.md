@@ -1,6 +1,6 @@
 # Finner Design System & Token Conventions
 
-The **Finner Design System** (`com.lrds.finner.ui.theme`) is the single source of truth for all colors, spacing, component dimensions, corner radii, shapes, elevations, typography, and tabular numeric styles across the Android app.
+The **Finner Design System** (`:core:designsystem`, package `com.lrds.finner.core.designsystem.theme`) is the single source of truth for all colors, spacing, component dimensions, corner radii, shapes, elevations, typography, and tabular numeric styles across the Android app.
 
 Token definitions are aligned with the [Finner Stitch Design Project](https://stitch.google.com/projects/11478136884279065151) (OLED near-black dark mode + crisp neutral light mode, Revolut-inspired pills, 22dp soft cards, and tabular numeric figures).
 
@@ -12,15 +12,15 @@ All tokens are exposed through `FinnerTheme` using `CompositionLocalProvider` an
 
 | Accessor | File | Purpose |
 | :--- | :--- | :--- |
-| `FinnerTheme.colors` | [`Color.kt`](../app/src/main/java/com/lrds/finner/ui/theme/Color.kt) | Semantic Light/Dark surface, accent, status, chrome, and budget bucket tokens |
-| `FinnerTheme.spacing` | [`Spacing.kt`](../app/src/main/java/com/lrds/finner/ui/theme/Spacing.kt) | 4dp-base spacing scale (`xxs`..`xxxl`) and semantic layout spacing |
-| `FinnerTheme.sizes` | [`Size.kt`](../app/src/main/java/com/lrds/finner/ui/theme/Size.kt) | Icon scale, touch targets, button/pill dimensions, progress bars, borders |
-| `FinnerTheme.radius` | [`Shape.kt`](../app/src/main/java/com/lrds/finner/ui/theme/Shape.kt) | Corner radius scale (`xs`, `sm`, `md`, `lg`, `xl`, `dock`) |
-| `FinnerTheme.shapes` | [`Shape.kt`](../app/src/main/java/com/lrds/finner/ui/theme/Shape.kt) | Pre-built `RoundedCornerShape` tokens derived directly from `FinnerRadius` |
-| `FinnerTheme.elevation` | [`Size.kt`](../app/src/main/java/com/lrds/finner/ui/theme/Size.kt) | Surface & floating dock shadow elevations |
-| `FinnerTheme.typography` | [`Type.kt`](../app/src/main/java/com/lrds/finner/ui/theme/Type.kt) | Plus Jakarta Sans text hierarchy with tabular figures (`tnum, lnum`) |
-| `FinnerTheme.numericStyles` | [`Type.kt`](../app/src/main/java/com/lrds/finner/ui/theme/Type.kt) | Financial amount & stat callout styles with `tnum, lnum` |
-| `FinnerAlpha` | [`Color.kt`](../app/src/main/java/com/lrds/finner/ui/theme/Color.kt) | Standardized opacity constants for tinted badges, chip states, dividers, and auras |
+| `FinnerTheme.colors` | [`Color.kt`](../core/designsystem/src/main/kotlin/com/lrds/finner/core/designsystem/theme/Color.kt) | Semantic Light/Dark surface, accent, status, chrome, and budget bucket tokens |
+| `FinnerTheme.spacing` | [`Spacing.kt`](../core/designsystem/src/main/kotlin/com/lrds/finner/core/designsystem/theme/Spacing.kt) | 4dp-base spacing scale (`xxs`..`xxxl`) and semantic layout spacing |
+| `FinnerTheme.sizes` | [`Size.kt`](../core/designsystem/src/main/kotlin/com/lrds/finner/core/designsystem/theme/Size.kt) | Icon scale, touch targets, button/pill dimensions, progress bars, borders |
+| `FinnerTheme.radius` | [`Shape.kt`](../core/designsystem/src/main/kotlin/com/lrds/finner/core/designsystem/theme/Shape.kt) | Corner radius scale (`xs`, `sm`, `md`, `lg`, `xl`, `dock`) |
+| `FinnerTheme.shapes` | [`Shape.kt`](../core/designsystem/src/main/kotlin/com/lrds/finner/core/designsystem/theme/Shape.kt) | Pre-built `RoundedCornerShape` tokens derived directly from `FinnerRadius` |
+| `FinnerTheme.elevation` | [`Size.kt`](../core/designsystem/src/main/kotlin/com/lrds/finner/core/designsystem/theme/Size.kt) | Surface & floating dock shadow elevations |
+| `FinnerTheme.typography` | [`Type.kt`](../core/designsystem/src/main/kotlin/com/lrds/finner/core/designsystem/theme/Type.kt) | Plus Jakarta Sans text hierarchy with tabular figures (`tnum, lnum`) |
+| `FinnerTheme.numericStyles` | [`Type.kt`](../core/designsystem/src/main/kotlin/com/lrds/finner/core/designsystem/theme/Type.kt) | Financial amount & stat callout styles with `tnum, lnum` |
+| `FinnerAlpha` | [`Color.kt`](../core/designsystem/src/main/kotlin/com/lrds/finner/core/designsystem/theme/Color.kt) | Standardized opacity constants for tinted badges, chip states, dividers, and auras |
 
 `FinnerTheme` also bridges `FinnerColors.toMaterialColorScheme()`, `FinnerTypography.toMaterialTypography()`, and `FinnerShapeTokens.toMaterialShapes()` into `MaterialTheme` so standard Material 3 components (`OutlinedTextField`, `Button`, `FilterChip`, `SegmentedButton`, `ModalBottomSheet`) automatically inherit the exact same tokens without drift.
 
@@ -91,26 +91,31 @@ All `FinnerShapeTokens` are derived from `FinnerRadius`:
 
 ## 3. Automated Enforcement Conventions (M2 Konsist & Detekt)
 
-To prevent design drift, Milestone 2 (`M2`) Konsist architecture tests and Detekt custom/regex rules should enforce the following invariants for all Kotlin files under `com.lrds.finner.ui..` **excluding** `com.lrds.finner.ui.theme..`:
+To prevent design drift, Milestone 2 (`M2`) Konsist architecture tests and Detekt custom/regex rules should enforce the following invariants for all UI Kotlin files across `:feature:*`, `:core:ui`, and `:app` **excluding** `com.lrds.finner.core.designsystem.theme..`:
 
 | Rule ID | Scope | Forbidden Pattern | Allowed Alternative |
 | :--- | :--- | :--- | :--- |
-| `DS-01` | Outside `ui/theme/` | `Color(0x...)` or `Color(0x...)` literals | `FinnerTheme.colors.*` (`Color.Transparent` allowed for overlay/scaffold containers) |
-| `DS-02` | Outside `ui/theme/` | Raw `.dp` literals (`import androidx.compose.ui.unit.dp`) | `FinnerTheme.spacing.*`, `FinnerTheme.sizes.*`, `FinnerTheme.radius.*`, `FinnerTheme.elevation.*` |
-| `DS-03` | Outside `ui/theme/` | Raw `.sp` literals (`import androidx.compose.ui.unit.sp`) or `fontSize =` | `FinnerTheme.typography.*` or `FinnerTheme.numericStyles.*` |
-| `DS-04` | Outside `ui/theme/` | Inline `TextStyle(...)` construction or ad-hoc `FontWeight.*` overrides | Semantic style variants in `FinnerTheme.typography` / `FinnerTheme.numericStyles` |
-| `DS-05` | Outside `ui/theme/` | Inline `RoundedCornerShape(...)` construction | `FinnerTheme.shapes.*` |
-| `DS-06` | Outside `ui/theme/` | Magic alpha float literals (`alpha = 0.xxf`) | `FinnerAlpha.*` |
-| `DS-07` | Inside `ui/theme/` | Any `FinnerNumericStyles` or `FinnerTypography` style missing `fontFeatureSettings = "tnum, lnum"` | Always apply `TABULAR_NUMBERS` (`"tnum, lnum"`) |
-| `DS-08` | Inside `ui/theme/` | Public raw hex color `val`s in `Color.kt` | Keep hex primitives `private`; expose only semantic properties on `FinnerColors` |
+| `DS-01` | Outside `core/designsystem/theme/` | `Color(0x...)` literals | `FinnerTheme.colors.*` (`Color.Transparent` allowed for overlay/scaffold containers) |
+| `DS-02` | Outside `core/designsystem/theme/` | Raw `.dp` literals (`import androidx.compose.ui.unit.dp`) | `FinnerTheme.spacing.*`, `FinnerTheme.sizes.*`, `FinnerTheme.radius.*`, `FinnerTheme.elevation.*` |
+| `DS-03` | Outside `core/designsystem/theme/` | Raw `.sp` literals (`import androidx.compose.ui.unit.sp`) or `fontSize =` | `FinnerTheme.typography.*` or `FinnerTheme.numericStyles.*` |
+| `DS-04` | Outside `core/designsystem/theme/` | Inline `TextStyle(...)` construction or ad-hoc `FontWeight.*` overrides | Semantic style variants in `FinnerTheme.typography` / `FinnerTheme.numericStyles` |
+| `DS-05` | Outside `core/designsystem/theme/` | Inline `RoundedCornerShape(...)` construction | `FinnerTheme.shapes.*` |
+| `DS-06` | Outside `core/designsystem/theme/` | Magic alpha float literals (`alpha = 0.xxf`) | `FinnerAlpha.*` |
+| `DS-07` | Inside `core/designsystem/theme/` | Any `FinnerNumericStyles` or `FinnerTypography` style missing `fontFeatureSettings = "tnum, lnum"` | Always apply `TABULAR_NUMBERS` (`"tnum, lnum"`) |
+| `DS-08` | Inside `core/designsystem/theme/` | Public raw hex color `val`s in `Color.kt` | Keep hex primitives `private`; expose only semantic properties on `FinnerColors` |
 
 ### Reference Konsist Test Blueprint (for M2)
 
 ```kotlin
 // Example Konsist assertions ready to drop into M2 architecture tests:
-Konsist.scopeFromPackage("com.lrds.finner.ui..")
+Konsist.scopeFromProduction()
     .files
-    .filterNot { it.packagee?.name == "com.lrds.finner.ui.theme" }
+    .filter {
+        val pkg = it.packagee?.name.orEmpty()
+        pkg.startsWith("com.lrds.finner.feature.") ||
+            pkg.startsWith("com.lrds.finner.core.ui") ||
+            pkg.startsWith("com.lrds.finner.ui.")
+    }
     .assertFalse { file ->
         file.hasImport {
             it.name in setOf(
@@ -140,7 +145,7 @@ style:
       - value: 'androidx.compose.ui.text.TextStyle'
         reason: 'Use FinnerTheme.typography or FinnerTheme.numericStyles.'
     excludes:
-      - '**/ui/theme/**'
+      - '**/core/designsystem/**'
       - '**/test/**'
       - '**/androidTest/**'
 ```

@@ -1,6 +1,6 @@
 # Finner — Multi-Currency Annual & Monthly Financial Planner
 
-**Finner** (`com.lrds.finner`) is an Android personal and household financial planning application designed for multi-currency (`EUR` € and `BRL` R$) annual and monthly budget management. It combines an **offline-first** local Room database with real-time Firebase Cloud Firestore synchronization so household members can plan monthly budgets, track expenses across currencies, manage installment contracts, and forecast financial goals.
+**Finner** (`com.lrds.finner`) is an Android personal and household financial planning application designed for multi-currency (`EUR` € and `BRL` R$) annual and monthly budget management. It combines an **offline-first** local Room database with optional real-time Firebase Cloud Firestore synchronization so household members can plan monthly budgets, track expenses across currencies, manage installment contracts, protect sensitive financial screens with biometrics, and forecast financial goals.
 
 ---
 
@@ -8,7 +8,7 @@
 
 - **Annual & Monthly Planning (`JAN`–`DEC`)**:
   - Interactive year selector in the top bar that starts on the current year, supports creating new years (replicating December's categories, exchange rate, and recurring inflows across January–December of the new year), and deleting years with a confirmation bottom sheet.
-  - Capsule/pill monthly tabs with horizontal pager navigation, opening automatically on the current calendar month.
+  - Capsule/pill monthly tabs with horizontal pager navigation, opening automatically on the current calendar month and persisting per-year visited months via DataStore + `SavedStateHandle`.
 - **Multi-Currency (`EUR` € & `BRL` R$) & Per-Month Exchange Rate**:
   - Primary dashboard and all transaction/installment entries are tracked in Euro (`€`), with Brazilian Real (`R$`) used exclusively for Brazil category planned targets.
   - Inline editable exchange rate badge (`1 € = R$ 5,50` default) customizable per month.
@@ -26,63 +26,169 @@
   - One-tap `+` quick-entry action on any category card opens the entry sheet pre-filled with that category.
 - **Installment Contracts (`1/N`) with Per-Month Paid Tracking**:
   - Automatic projection of multi-month installment contracts (`1/3`, `2/3`, `3/3`, or ongoing loans like `53/360`) across months and years.
-  - Installment contracts track paid status per month (`paid_months`), can only be marked/unmarked as paid during the **current calendar month**, and are counted toward **Actual** values only once marked as paid.
+  - Installment contracts track paid status per month (`paid_months`), require confirmation to toggle during the **current calendar month**, and are counted toward **Actual** values only once marked as paid.
 - **Financial Objectives & Completion Forecast**:
-  - Short-, medium-, and long-term goals that can be linked to a budget bucket (e.g., `Reserve`), aggregating bucket balances and forecasting completion month/year.
+  - Short-, medium-, and long-term goals linked to a budget bucket (e.g., `Reserve`), aggregating bucket balances and forecasting completion month/year.
+- **Security, Biometric App Lock & Localization**:
+  - Optional biometric/device-credential app lock with configurable auto-lock timeout (`Immediately`, `1m`, `5m`, `15m`), Android Recents screenshot privacy (`FLAG_SECURE`), and instant dashboard balance masking.
+  - Full English (`en`) and Brazilian Portuguese (`pt-BR`) localization with per-app language selection and strict compile-time Lint + unit-test key parity enforcement.
 - **Household Cloud Sync & Authentication**:
   - Offline-first operation with optional real-time multi-device household sync powered by Firebase Authentication (Email/Password & Google Sign-In) and Cloud Firestore.
 - **Tokenized Finner Design System & Jetpack Navigation 3**:
-  - Revolut-inspired OLED dark and crisp neutral light themes aligned with the Stitch design system, exposed through `FinnerTheme` (`colors`, `spacing`, `sizes`, `radius`, `shapes`, `elevation`, `typography`, `numericStyles`), bundled **Plus Jakarta Sans** variable font with tabular numerals (`tnum, lnum`), contrast-tuned bucket palettes, ambient top gradient aura, frosted glass auto-hiding floating bottom navigation dock, and dedicated `MonthDetailsScreen` drill-down. See [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) for the full token catalog and M2 Konsist/Detekt enforcement conventions.
-  - **Jetpack Navigation 3** (`androidx.navigation3`) multi-stack architecture with `@Serializable` type-safe `NavKey` routes (`Dashboard`, `MonthDetails(year, month, initialType, initialBucket)`, `Goals`, `History`, `Profile`), directional Shared-Axis/Fade-Through tab switches, horizontal slide + parallax drill-down transitions, native Predictive Back support, and independent per-tab scroll/state restoration across tab switches and configuration changes.
+  - Revolut-inspired OLED dark and crisp neutral light themes aligned with the Stitch design system, exposed through `FinnerTheme` (`colors`, `spacing`, `sizes`, `radius`, `shapes`, `elevation`, `typography`, `numericStyles`), bundled **Plus Jakarta Sans** variable font with tabular numerals (`tnum, lnum`), contrast-tuned bucket palettes, ambient top gradient aura, auto-compacting floating bottom navigation dock, and dedicated `MonthDetailsScreen` drill-down. See [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md).
+  - **Jetpack Navigation 3** (`androidx.navigation3`) multi-stack architecture with `@Serializable` type-safe `NavKey` routes (`Dashboard`, `MonthDetails`, `Goals`, `History`, `Profile`), directional transitions, native Predictive Back support, and independent per-tab state restoration.
 
 ---
 
-## Architecture
+## Multi-Module Architecture
 
-Finner follows **Clean Architecture** principles combined with **Unidirectional Data Flow (UDF)** and **MVVM**, organized into four main layers:
+Finner uses a **strictly layered, acyclic multi-module Gradle architecture** backed by an included `build-logic` composite build, **Hilt (`2.61`) with KSP (`2.3.6`)**, and pure Kotlin JVM domain modules. See [ADR 0001](docs/adr/0001-multi-module-architecture-and-convention-plugins.md) for architectural rationale and trade-offs.
 
-```text
-app/src/main/java/com/lrds/finner/
-├── core/
-│   ├── currency/        # CurrencyConverter (integer cents/centavos arithmetic & formatting)
-│   └── model/           # HouseholdAuthManager, HouseholdSession (Firebase Auth + Credential Manager)
-├── data/
-│   ├── local/
-│   │   ├── converter/   # Room TypeConverters (LocalDate, enums)
-│   │   ├── dao/         # CategoryDao, TransactionDao, InstallmentContractDao, ExchangeRateDao, GoalDao, BudgetBucketDao
-│   │   ├── entity/      # Room @Entity models (CategoryEntity, TransactionEntity, InstallmentContractEntity, GoalEntity, etc.)
-│   │   ├── DemoBudgetSeeder.kt  # Deterministic multi-currency sample budget generator
-│   │   └── FinnerDatabase.kt    # Room DB v7 with incremental migrations (e.g., MIGRATION_6_7)
-│   ├── remote/
-│   │   └── FirestoreSyncDataSource.kt  # Real-time Firestore snapshot listeners & background push
-│   └── repository/
-│       ├── FinanceRepository.kt
-│       └── OfflineFirstFinanceRepository.kt
-├── domain/
-│   ├── model/           # MonthlyDashboardData, CategoryReconciliationRow, EnvelopeSummary, ActiveInstallmentItem
-│   └── usecase/
-│       └── ObserveMonthlyDashboardUseCase.kt
-└── ui/
-    ├── dashboard/
-    │   ├── components/  # FinnerTopBar, MonthPillTabs, ExchangeRateChip, FinnerSectionCard, CircularQuickActionButton, FinnerFloatingScaffold, finnerTopAura, bucketColorFor, bucketIconFor
-    │   ├── MonthDetailsScreen.kt
-    │   ├── MonthlyDashboardScreen.kt
-    │   └── MonthlyDashboardViewModel.kt
-    ├── goals/           # GoalsScreen
-    ├── history/         # HistoryScreen
-    ├── navigation/      # FinnerRoutes, NavigationState, Navigator, FinnerTransitions, FinnerAppHost (NavDisplay)
-    ├── profile/         # ProfileScreen
-    ├── theme/           # Tokenized Design System: Color.kt, Spacing.kt, Size.kt, Shape.kt, Type.kt, Theme.kt, ThemePreview.kt
-    └── transaction/     # ModalBottomSheets: QuickTransactionModal, CategoryDialog, GoalDialog, BucketDialog, ExchangeRateDialog, ConfirmDeleteBottomSheet, HouseholdSyncDialog
+### Module Dependency Graph
+
+```mermaid
+flowchart TD
+    app[":app<br/>(Navigation 3 shell, Hilt root,<br/>MainActivity, zero-config Firebase flag)"]
+
+    subgraph Features["Independent Feature Modules"]
+        feat_dash[":feature:dashboard"]
+        feat_goals[":feature:goals"]
+        feat_tx[":feature:transactions"]
+        feat_house[":feature:household"]
+    end
+
+    subgraph CoreUI["Core UI & Design System"]
+        core_ui[":core:ui"]
+        core_ds[":core:designsystem"]
+    end
+
+    subgraph CoreData["Core Data, Persistence & Security"]
+        core_data[":core:data"]
+        core_db[":core:database"]
+        core_sync[":core:sync"]
+        core_sec[":core:security"]
+    end
+
+    subgraph CoreJVM["Pure Kotlin JVM Core"]
+        core_domain[":core:domain"]
+        core_model[":core:model"]
+    end
+
+    app --> feat_dash
+    app --> feat_goals
+    app --> feat_tx
+    app --> feat_house
+    app --> core_data
+    app --> core_sync
+    app --> core_sec
+    app --> core_ui
+    app --> core_ds
+    app --> core_domain
+    app --> core_model
+
+    feat_dash --> core_ui
+    feat_dash --> core_ds
+    feat_dash --> core_domain
+    feat_dash --> core_model
+
+    feat_goals --> core_ui
+    feat_goals --> core_ds
+    feat_goals --> core_domain
+    feat_goals --> core_model
+
+    feat_tx --> core_ui
+    feat_tx --> core_ds
+    feat_tx --> core_domain
+    feat_tx --> core_model
+
+    feat_house --> core_ui
+    feat_house --> core_ds
+    feat_house --> core_domain
+    feat_house --> core_model
+
+    core_ui --> core_ds
+    core_ui --> core_model
+
+    core_data --> core_db
+    core_data --> core_sync
+    core_data --> core_domain
+    core_data --> core_model
+
+    core_db --> core_model
+    core_sync --> core_domain
+    core_sync --> core_model
+    core_sec --> core_model
+
+    core_domain --> core_model
 ```
 
+### Project Structure
+
+```text
+Finner/
+├── build-logic/convention/        # AGP 9 native Gradle convention plugins (finner.*)
+├── app/                           # Thin Android shell: @HiltAndroidApp, MainActivity, AppModule, Navigation 3 host
+├── core/
+│   ├── model/                     # Pure JVM: domain models, enums, CurrencyConverter, LocaleFormatters
+│   ├── domain/                    # Pure JVM: repository interfaces, ObserveMonthlyDashboardUseCase, DemoBudgetSeeder
+│   ├── database/                  # Room v7 (FinnerDatabase, MIGRATION_6_7, @Entity, DAOs, EntityMappers, DatabaseModule)
+│   ├── sync/                      # Firebase Auth, Credential Manager Google ID, FirestoreSyncDataSource, RemoteSyncSink
+│   ├── data/                      # OfflineFirstFinanceRepository, DataStoreUserPreferencesRepository, DataModule
+│   ├── security/                  # AppLockController, BiometricAuthenticator, SecurityModule
+│   ├── designsystem/              # FinnerTheme tokens, bundled variable fonts, FinnerPrimitives, FloatingBottomNav
+│   └── ui/                        # Shared UI: FinnerTopBar, ExchangeRateChip, ConfirmDeleteBottomSheet, AppLockOverlay, AppLocaleManager
+├── feature/
+│   ├── dashboard/                 # MonthlyDashboardViewModel (@HiltViewModel), MonthlyDashboardScreen, MonthDetailsScreen, controllers & dialogs
+│   ├── goals/                     # GoalsScreen, GoalDialog
+│   ├── transactions/              # HistoryScreen, QuickTransactionModal, ConfirmInstallmentPaidBottomSheet
+│   └── household/                 # ProfileScreen, HouseholdSyncDialog
+└── docs/
+    ├── DESIGN_SYSTEM.md           # Design token catalog & M2 Konsist/Detekt conventions
+    └── adr/                       # Architecture Decision Records
+```
+
+### Module Documentation Index
+
+Each module maintains its own `README.md` documenting responsibilities, allowed/forbidden dependencies, Hilt bindings, patterns, and verification commands:
+
+| Module | Layer | README |
+| :--- | :--- | :--- |
+| `build-logic` | Build / Convention Plugins | [build-logic/README.md](build-logic/README.md) |
+| `:app` | Application Shell & Navigation 3 | [app/README.md](app/README.md) |
+| `:core:model` | Pure JVM Models & Formatting | [core/model/README.md](core/model/README.md) |
+| `:core:domain` | Pure JVM Use Cases & Contracts | [core/domain/README.md](core/domain/README.md) |
+| `:core:database` | Room v7 Persistence & Mappers | [core/database/README.md](core/database/README.md) |
+| `:core:sync` | Optional Firebase Auth & Firestore | [core/sync/README.md](core/sync/README.md) |
+| `:core:data` | Repositories & DataStore | [core/data/README.md](core/data/README.md) |
+| `:core:security` | Biometric Lock & State Machine | [core/security/README.md](core/security/README.md) |
+| `:core:designsystem` | `FinnerTheme` Tokens & Primitives | [core/designsystem/README.md](core/designsystem/README.md) |
+| `:core:ui` | Shared Chrome, Privacy & i18n | [core/ui/README.md](core/ui/README.md) |
+| `:feature:dashboard` | Dashboard, Details & Budget Controls | [feature/dashboard/README.md](feature/dashboard/README.md) |
+| `:feature:goals` | Financial Goals & Forecasts | [feature/goals/README.md](feature/goals/README.md) |
+| `:feature:transactions` | History & Quick Transaction Entry | [feature/transactions/README.md](feature/transactions/README.md) |
+| `:feature:household` | Profile, Security Settings & Sync UI | [feature/household/README.md](feature/household/README.md) |
+
+### `build-logic` Convention Plugins
+
+| Convention Plugin | Purpose |
+| :--- | :--- |
+| `finner.jvm.library` | Pure Kotlin JVM library (Java 11, JUnit 4, `kotlinx-coroutines-test`). |
+| `finner.android.application` | AGP 9 application (`compileSdk = 37`, `minSdk = 26`, `targetSdk = 37`, Java 11, strict i18n lint checks). |
+| `finner.android.library` | AGP 9 Android library with shared SDK levels, Java 11, strict i18n lint checks, and test defaults. |
+| `finner.android.compose` | Compose compiler plugin, Compose BOM, Material 3, tooling previews, and test manifest. |
+| `finner.android.room` | Room runtime, Room KTX, and KSP annotation processor. |
+| `finner.hilt` | Hilt KSP setup (`hilt-core` on JVM modules, `dagger.hilt.android.plugin` + `hilt-android` on Android modules). |
+| `finner.android.feature` | Composes `android.library` + `android.compose` + `hilt` plus standard `:core:{model,domain,designsystem,ui}` and Compose ViewModel/Lifecycle deps. |
+
 ### Architectural Highlights
-1. **Single Source of Truth (Offline-First)**:
-   - All UI state streams originate from **Room** (`FinnerDatabase`, v7) via Kotlin `Flow`s. Writes persist immediately to Room with `SyncStatus.PENDING_UPLOAD` and push asynchronously to Cloud Firestore (`FirestoreSyncDataSource`). Incoming snapshot updates merge back into Room as `SyncStatus.SYNCED`.
-2. **Exact Monetary Arithmetic**:
+1. **Pure Domain & Persistence Isolation**:
+   - `:core:model` and `:core:domain` are pure Kotlin JVM modules with zero Android/Room/Firebase dependencies. Room `@Entity` models and bidirectional mappers stay encapsulated in `:core:database`.
+2. **Single Source of Truth (Offline-First)**:
+   - All UI streams originate from **Room** (`FinnerDatabase`, v7) via Kotlin `Flow`s. Writes persist immediately to Room with `SyncStatus.PENDING_UPLOAD` and push asynchronously to Cloud Firestore (`FirestoreSyncDataSource`) via the decoupled `RemoteSyncSink` contract.
+3. **Exact Monetary Arithmetic**:
    - All monetary values (`plannedAmountCents`, `amountCents`, `monthlyAmountCents`, `targetAmountCents`) are stored and calculated as 64-bit integers (`Long`) representing minor units (cents/centavos) to avoid floating-point rounding drift.
-3. **Reactive Domain Aggregation**:
-   - `ObserveMonthlyDashboardUseCase` combines reactive streams for categories, transactions, installment contracts, exchange rates, and budget buckets per `(year, month)` into an immutable `MonthlyDashboardData` snapshot consumed by `MonthlyDashboardViewModel`.
+4. **Feature Independence**:
+   - Every `:feature:*` module compiles independently and depends strictly on `:core:{model,domain,designsystem,ui}` — never on sibling features, Room, or Firebase.
 
 ---
 
@@ -91,15 +197,17 @@ app/src/main/java/com/lrds/finner/
 | Category | Technology / Library | Version / Details |
 | :--- | :--- | :--- |
 | **Language** | **Kotlin** | `2.2.10` (Coroutines, `Flow`, `StateFlow`) |
-| **Build System** | **Android Gradle Plugin (AGP)** & **KSP** | AGP `9.4.1`, KSP `2.3.6`, Gradle Version Catalog (`libs.versions.toml`) |
+| **Build System** | **AGP 9**, **Gradle 9**, **KSP** & **`build-logic`** | AGP `9.4.1` (built-in Kotlin), KSP `2.3.6`, Version Catalog (`libs.versions.toml`), Type-Safe Project Accessors, Configuration Cache & Parallel builds |
+| **Dependency Injection** | **Dagger Hilt (KSP)** | Hilt `2.61`, `androidx.hilt:hilt-lifecycle-viewmodel-compose:1.4.0` |
 | **SDK Levels** | **Android SDK** | `minSdk = 26` (Android 8.0), `targetSdk = 37`, `compileSdk = 37` |
 | **UI Toolkit** | **Jetpack Compose** & **Material Design 3** | Compose BOM `2026.02.01`, `activity-compose:1.10.1`, `HorizontalPager`, `ModalBottomSheet`, `NestedScrollConnection`, bundled variable fonts (`Plus Jakarta Sans`) |
 | **Navigation** | **Jetpack Navigation 3** & **Kotlinx Serialization** | `navigation3-runtime:1.0.1`, `navigation3-ui:1.0.1`, `lifecycle-viewmodel-navigation3:2.10.0`, `kotlinx-serialization-core:1.9.0` |
 | **Architecture & Lifecycle** | **AndroidX Lifecycle & ViewModel** | `2.10.0` (`lifecycle-viewmodel-compose`, `collectAsStateWithLifecycle`, `dropUnlessResumed`) |
-| **Local Persistence** | **Jetpack Room** | `2.7.0` (`room-runtime`, `room-ktx`, `room-compiler` via KSP) |
+| **Local Persistence** | **Jetpack Room** & **DataStore** | Room `2.7.0` (`room-runtime`, `room-ktx`, KSP `room-compiler`), `datastore-preferences:1.1.7` |
+| **Security & Biometrics** | **AndroidX Biometric** | `androidx.biometric:1.1.0` (`BiometricPrompt`, `BIOMETRIC_STRONG` + `DEVICE_CREDENTIAL`, `FLAG_SECURE`) |
 | **Backend & Cloud Sync** | **Firebase (BOM `33.10.0`)** | **Cloud Firestore** (real-time household sync & `firestore.rules`) and **Firebase Authentication** |
 | **Identity & Sign-In** | **AndroidX Credentials & Google ID** | `androidx.credentials:1.5.0`, `credentials-play-services-auth`, `com.google.android.libraries.identity.googleid:1.1.1` |
-| **Concurrency** | **Kotlinx Coroutines** | `1.10.1` (`kotlinx-coroutines-android`, `kotlinx-coroutines-play-services`) |
+| **Concurrency** | **Kotlinx Coroutines** | `1.10.1` (`kotlinx-coroutines-core`, `kotlinx-coroutines-android`, `kotlinx-coroutines-play-services`) |
 | **Testing** | **JUnit 4, Coroutines Test & Compose UI Test** | `junit:4.13.2`, `kotlinx-coroutines-test`, `androidx.test.ext:junit`, `espresso-core`, `ui-test-junit4` |
 | **Security & Tooling** | **Gitleaks** | Local `gitleaks` pre-commit hook scanning staged changes (`--staged --redact`) |
 
@@ -107,13 +215,13 @@ app/src/main/java/com/lrds/finner/
 
 ## Quick Start (Zero-Config Offline Mode)
 
-Finner builds and runs out of the box with **zero Firebase setup required**. When `app/google-services.json` is absent, the Google Services Gradle plugin is skipped automatically and the app runs cleanly in **Local Mode** backed by Room.
+Finner builds and runs out of the box with **zero Firebase setup required**. When `app/google-services.json` is absent, the Google Services Gradle plugin is skipped automatically, `@FirebaseConfigured` resolves to `false`, and the app runs cleanly in **Local Mode** backed by Room.
 
-1. **Clone & build**:
+1. **Clone, test & build**:
    ```bash
    git clone https://github.com/lucasrobertods/Finner.git
    cd Finner
-   ./gradlew testDebugUnitTest
+   ./gradlew test testDebugUnitTest
    ./gradlew assembleDebug
    ```
 2. **Explore with Sample Data (One Tap)**:
@@ -130,11 +238,15 @@ Finner builds and runs out of the box with **zero Firebase setup required**. Whe
 - **Secret Scanning (`gitleaks`)**:
   - Install locally via `brew install gitleaks`.
   - The local `.git/hooks/pre-commit` hook runs `gitleaks git --staged --redact --no-banner` before every commit and reminds you if code/config changes are staged without updating `README.md`.
-- **Run Unit Tests**:
+- **Run All Unit Tests (JVM + Android modules)**:
   ```bash
-  ./gradlew testDebugUnitTest
+  ./gradlew test testDebugUnitTest
   ```
-- **Assemble Debug APK**:
+- **Run Lint Across All Modules**:
   ```bash
-  ./gradlew assembleDebug
+  ./gradlew lintDebug
+  ```
+- **Assemble Debug & AndroidTest APKs**:
+  ```bash
+  ./gradlew assembleDebug assembleDebugAndroidTest
   ```

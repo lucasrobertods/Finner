@@ -22,12 +22,14 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.dp
+import androidx.navigation3.runtime.NavKey
 import androidx.test.platform.app.InstrumentationRegistry
-import com.lrds.finner.ui.dashboard.components.FinnerFloatingScaffold
-import com.lrds.finner.ui.dashboard.components.FloatingBottomNav
+import com.lrds.finner.core.designsystem.component.FinnerFloatingScaffold
+import com.lrds.finner.core.designsystem.component.FloatingBottomNav
+import com.lrds.finner.core.designsystem.theme.FinnerTheme
 import com.lrds.finner.ui.navigation.FinnerRoute
 import com.lrds.finner.ui.navigation.TOP_LEVEL_DESTINATIONS
-import com.lrds.finner.ui.theme.FinnerTheme
+import com.lrds.finner.ui.navigation.TOP_LEVEL_NAV_ITEMS
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -39,12 +41,13 @@ class FloatingBottomNavUiTest {
 
     @Test
     fun compactNav_preservesTouchTargetsContentDescriptionsSelectionAndClicks() {
-        var selected: FinnerRoute = FinnerRoute.Dashboard
+        var selected: NavKey = FinnerRoute.Dashboard
 
         composeRule.setContent {
             FinnerTheme {
                 FloatingBottomNav(
-                    selectedRoute = selected,
+                    items = TOP_LEVEL_NAV_ITEMS,
+                    selectedKey = selected,
                     onSelected = { selected = it },
                     visible = true,
                     isCompact = true,
@@ -56,7 +59,6 @@ class FloatingBottomNavUiTest {
 
         val context = InstrumentationRegistry.getInstrumentation().targetContext
 
-        // Labels are collapsed in compact state, but TalkBack contentDescriptions and 48dp touch targets remain.
         TOP_LEVEL_DESTINATIONS.forEach { destination ->
             val label = context.getString(destination.labelRes)
             composeRule.onNodeWithText(label).assertDoesNotExist()
@@ -78,7 +80,8 @@ class FloatingBottomNavUiTest {
         composeRule.setContent {
             FinnerTheme {
                 FinnerFloatingScaffold(
-                    selectedTopLevelRoute = FinnerRoute.Dashboard,
+                    navItems = TOP_LEVEL_NAV_ITEMS,
+                    selectedKey = FinnerRoute.Dashboard,
                     onDestinationSelected = {},
                     showBottomBar = true,
                     fabLabel = null,
@@ -107,12 +110,10 @@ class FloatingBottomNavUiTest {
         val monthsLabel = context.getString(R.string.nav_months)
         val goalsLabel = context.getString(R.string.nav_goals)
 
-        // Initially expanded: labels visible
         composeRule.onNodeWithTag("floating_bottom_nav").assertIsDisplayed()
         composeRule.onNodeWithText(monthsLabel).assertIsDisplayed()
         composeRule.onNodeWithText(goalsLabel).assertIsDisplayed()
 
-        // Scroll down (swipe up) -> compacts into icon-only pill bar without disappearing
         composeRule.onNodeWithTag("scrollable_content").performTouchInput {
             swipeUp()
         }
@@ -122,7 +123,6 @@ class FloatingBottomNavUiTest {
         composeRule.onNodeWithText(monthsLabel).assertDoesNotExist()
         composeRule.onNodeWithContentDescription(monthsLabel).assertIsDisplayed().assertIsSelected()
 
-        // Scroll up (swipe down) -> restores labels
         composeRule.onNodeWithTag("scrollable_content").performTouchInput {
             swipeDown()
         }

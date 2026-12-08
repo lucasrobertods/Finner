@@ -1,4 +1,5 @@
 pluginManagement {
+    includeBuild("build-logic")
     repositories {
         google {
             content {
@@ -22,5 +23,19 @@ dependencyResolutionManagement {
     }
 }
 
+enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
+
 rootProject.name = "Finner"
 include(":app")
+include(":core:model")
+include(":core:domain")
+include(":core:database")
+include(":core:sync")
+include(":core:data")
+include(":core:security")
+include(":core:designsystem")
+include(":core:ui")
+include(":feature:dashboard")
+include(":feature:goals")
+include(":feature:transactions")
+include(":feature:household")

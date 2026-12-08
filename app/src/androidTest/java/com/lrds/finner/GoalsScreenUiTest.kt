@@ -6,11 +6,12 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.platform.app.InstrumentationRegistry
-import com.lrds.finner.data.local.entity.CurrencyCode
-import com.lrds.finner.data.local.entity.GoalEntity
-import com.lrds.finner.data.local.entity.GoalPriority
-import com.lrds.finner.ui.goals.GoalsScreen
-import com.lrds.finner.ui.theme.FinnerTheme
+import com.lrds.finner.core.designsystem.theme.FinnerTheme
+import com.lrds.finner.core.model.CurrencyCode
+import com.lrds.finner.core.model.Goal
+import com.lrds.finner.core.model.GoalPriority
+import com.lrds.finner.feature.goals.GoalsScreen
+import com.lrds.finner.feature.goals.R as GoalsR
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -22,7 +23,7 @@ class GoalsScreenUiTest {
 
     @Test
     fun goalCard_omitsQuickIncrementButtonAndKeepsOverflowActions() {
-        val goal = GoalEntity(
+        val goal = Goal(
             id = "goal-1",
             title = "Emergency Reserve",
             targetAmountCents = 15_000_00L,
@@ -32,8 +33,8 @@ class GoalsScreenUiTest {
             bucketName = "Reserve",
             notes = "6 months of essential household expenses",
         )
-        var editedGoal: GoalEntity? = null
-        var deletedGoal: GoalEntity? = null
+        var editedGoal: Goal? = null
+        var deletedGoal: Goal? = null
 
         composeRule.setContent {
             FinnerTheme {
@@ -53,12 +54,12 @@ class GoalsScreenUiTest {
         composeRule.onNodeWithText("Emergency Reserve").assertIsDisplayed()
         composeRule.onNodeWithText("+100", substring = true).assertDoesNotExist()
 
-        composeRule.onNodeWithContentDescription(context.getString(R.string.goals_actions_cd)).performClick()
-        composeRule.onNodeWithText(context.getString(R.string.goals_edit)).performClick()
+        composeRule.onNodeWithContentDescription(context.getString(GoalsR.string.goals_actions_cd)).performClick()
+        composeRule.onNodeWithText(context.getString(GoalsR.string.goals_edit)).performClick()
         assertEquals(goal, editedGoal)
 
-        composeRule.onNodeWithContentDescription(context.getString(R.string.goals_actions_cd)).performClick()
-        composeRule.onNodeWithText(context.getString(R.string.goals_delete)).performClick()
+        composeRule.onNodeWithContentDescription(context.getString(GoalsR.string.goals_actions_cd)).performClick()
+        composeRule.onNodeWithText(context.getString(GoalsR.string.goals_delete)).performClick()
         assertEquals(goal, deletedGoal)
     }
 }

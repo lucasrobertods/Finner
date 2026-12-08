@@ -2,13 +2,11 @@ package com.lrds.finner
 
 import android.content.Context
 import android.content.Intent
-import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.view.WindowManager
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.biometric.BiometricManager
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -19,22 +17,31 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.fragment.app.FragmentActivity
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
-import com.lrds.finner.core.i18n.AppLocaleManager
+import com.lrds.finner.core.designsystem.theme.FinnerTheme
+import com.lrds.finner.core.domain.repository.UserPreferencesRepository
+import com.lrds.finner.core.model.BiometricAvailability
+import com.lrds.finner.core.model.SecurityPreferences
 import com.lrds.finner.core.security.AppLockController
 import com.lrds.finner.core.security.BiometricAuthenticator
-import com.lrds.finner.core.security.BiometricAvailability
-import com.lrds.finner.core.security.SecurityPreferences
-import com.lrds.finner.ui.dashboard.MonthlyDashboardViewModel
+import com.lrds.finner.core.ui.AppLocaleManager
+import com.lrds.finner.core.ui.AppLockOverlay
+import com.lrds.finner.core.ui.LocalHideBalances
+import com.lrds.finner.feature.dashboard.MonthlyDashboardViewModel
 import com.lrds.finner.ui.navigation.FinnerAppHost
-import com.lrds.finner.ui.security.AppLockOverlay
-import com.lrds.finner.ui.security.LocalHideBalances
-import com.lrds.finner.ui.theme.FinnerTheme
+import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
+@AndroidEntryPoint
 class MainActivity : FragmentActivity() {
 
-    private lateinit var appLockController: AppLockController
+    @Inject
+    lateinit var appLockController: AppLockController
+
+    @Inject
+    lateinit var userPreferencesRepository: UserPreferencesRepository
+
     private var biometricAvailability by mutableStateOf(BiometricAvailability.UNSUPPORTED)
 
     override fun attachBaseContext(newBase: Context) {
@@ -44,22 +51,13 @@ class MainActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        val appContainer = (application as FinnerApplication).appContainer
-        appLockController = appContainer.appLockController
         biometricAvailability = BiometricAuthenticator.checkAvailability(this)
 
         setContent {
             FinnerTheme {
-                val dashboardViewModel: MonthlyDashboardViewModel = viewModel(
-                    factory = MonthlyDashboardViewModel.provideFactory(
-                        repository = appContainer.financeRepository,
-                        observeMonthlyDashboardUseCase = appContainer.observeMonthlyDashboardUseCase,
-                        authManager = appContainer.authManager,
-                        userPreferencesRepository = appContainer.userPreferencesRepository,
-                    )
-                )
+                val dashboardViewModel: MonthlyDashboardViewModel = hiltViewModel()
 
-                val loadedSecurityPrefs by appContainer.userPreferencesRepository.securityPreferences
+                val loadedSecurityPrefs by userPreferencesRepository.securityPreferences
                     .collectAsStateWithLifecycle(initialValue = null)
                 val isLocked by appLockController.isLocked.collectAsStateWithLifecycle()
                 val authError by appLockController.authError.collectAsStateWithLifecycle()
@@ -117,18 +115,7 @@ class MainActivity : FragmentActivity() {
                 }
 
                 val openSecuritySettings: () -> Unit = {
-                    val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                        Intent(Settings.ACTION_BIOMETRIC_ENROLL).apply {
-                            putExtra(
-                                Settings.EXTRA_BIOMETRIC_AUTHENTICATORS_ALLOWED,
-                                BiometricManager.Authenticators.BIOMETRIC_STRONG or
-                                    BiometricManager.Authenticators.DEVICE_CREDENTIAL,
-                            )
-                        }
-                    } else {
-                        Intent(Settings.ACTION_SECURITY_SETTINGS)
-                    }
-                    runCatching { startActivity(intent) }
+                    runCatching { startActivity(BiometricAuthenticator.createSecuritySettingsIntent()) }
                         .onFailure {
                             runCatching { startActivity(Intent(Settings.ACTION_SECURITY_SETTINGS)) }
                         }

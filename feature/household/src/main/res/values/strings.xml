@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Profile & Settings -->
+    <string name="profile_title">Profile &amp; Settings</string>
+    <string name="profile_subtitle">Account &amp; Household Workspace</string>
+    <string name="profile_status_synced">Synced</string>
+    <string name="profile_status_offline">Offline</string>
+    <string name="profile_status_local_mode">Local Mode</string>
+    <string name="profile_stat_currency">CURRENCY</string>
+    <string name="profile_stat_member">MEMBER</string>
+    <string name="profile_stat_cycle">CYCLE</string>
+    <string name="profile_cycle_year">Year %1$d</string>
+    <string name="profile_section_data_sync">DATA &amp; SYNC</string>
+    <string name="profile_sync_cloud_title">Cloud Synchronization</string>
+    <string name="profile_sync_offline_title">Offline Mode</string>
+    <string name="profile_sync_local_title">Local Mode (Firebase not configured)</string>
+    <string name="profile_sync_local_subtitle">Offline-only Room storage · %1$s</string>
+    <string name="profile_sync_workspace_subtitle">Workspace: %1$s</string>
+    <string name="profile_section_view_entries">VIEW ENTRIES FROM</string>
+    <string name="profile_filter_all_members">All Members</string>
+    <string name="profile_section_language">LANGUAGE</string>
+    <string name="profile_language_system">System Default</string>
+    <string name="profile_language_english">English</string>
+    <string name="profile_language_pt_br">Português (Brasil)</string>
+    <string name="profile_section_demo">DEMO &amp; SAMPLE DATA</string>
+    <string name="profile_demo_title">Sample Multi-Currency Budget</string>
+    <string name="profile_demo_loaded_desc">Sample EUR/BRL budget is loaded. Reset anytime in one tap without removing your own entries.</string>
+    <string name="profile_demo_empty_desc">Populate the selected month with sample inflows, outflows, Brazil categories, active 1/N installments, and bucket-linked goals.</string>
+    <string name="profile_demo_reload">Reload Sample</string>
+    <string name="profile_demo_load">Load Sample Budget</string>
+    <string name="profile_demo_clear">Clear Sample</string>
+
+    <!-- Security & Privacy (Profile) -->
+    <string name="profile_section_security">SECURITY &amp; PRIVACY</string>
+    <string name="profile_security_biometric_title">Biometric App Lock</string>
+    <string name="profile_security_biometric_subtitle">Require biometrics or screen lock when returning to Finner</string>
+    <string name="profile_security_biometric_not_enrolled">No biometrics or screen lock enrolled on this device</string>
+    <string name="profile_security_biometric_hw_unavailable">Biometric hardware is currently unavailable</string>
+    <string name="profile_security_biometric_unsupported">Biometric or device credential lock is not supported on this device</string>
+    <string name="profile_security_setup_device_lock">Set up device lock</string>
+    <string name="profile_security_autolock_label">AUTO-LOCK TIMEOUT</string>
+    <string name="profile_security_autolock_immediately">Immediately</string>
+    <string name="profile_security_autolock_1m">1 min</string>
+    <string name="profile_security_autolock_5m">5 min</string>
+    <string name="profile_security_autolock_15m">15 min</string>
+    <string name="profile_security_recents_title">Recents &amp; Screenshot Privacy</string>
+    <string name="profile_security_recents_subtitle">Hide financial screens in Android Recents and block screenshots</string>
+    <string name="profile_security_hide_balances_title">Hide Balances</string>
+    <string name="profile_security_hide_balances_subtitle">Mask monetary amounts for private viewing in public</string>
+
+    <!-- Household Sync Dialog & Auth Feedback -->
+    <string name="sync_dialog_firebase_title">Firebase Auth &amp; Workspace</string>
+    <string name="sync_dialog_local_title">Local Workspace</string>
+    <string name="sync_dialog_firebase_desc">Share the same Workspace Code (Household ID) across devices to synchronize in real time via Cloud Firestore.</string>
+    <string name="sync_dialog_local_desc">Customize your local profile and budget workspace. All data is stored privately on this device.</string>
+    <string name="sync_dialog_your_name_label">Your Name</string>
+    <string name="sync_dialog_budget_name_label">Budget Name</string>
+    <string name="sync_dialog_workspace_code_label">Workspace Code (Household ID)</string>
+    <string name="sync_dialog_local_card_title">Local Mode (Firebase not configured)</string>
+    <string name="sync_dialog_local_card_desc">Finner is running fully offline with local Room storage. To enable optional cloud sync and sign-in, copy app/google-services.json.example to app/google-services.json with your Firebase project config and rebuild.</string>
+    <string name="sync_dialog_signed_in_as">Signed in to Firebase: %1$s</string>
+    <string name="sync_dialog_sign_out">Sign Out of Firebase</string>
+    <string name="sync_dialog_google_section">1. Google Sign-In</string>
+    <string name="sync_dialog_web_client_id_label">Web Client ID (Firebase OAuth 2.0)</string>
+    <string name="sync_dialog_sign_in_google">Sign in with Google</string>
+    <string name="sync_dialog_email_section">2. Email &amp; Password (Firebase Auth)</string>
+    <string name="sync_dialog_email_label">Email</string>
+    <string name="sync_dialog_password_label">Password (min. 6 characters)</string>
+    <string name="sync_dialog_sign_in_email">Sign In / Create Account with Email</string>
+    <string name="sync_dialog_save_workspace">Save Workspace</string>
+    <string name="auth_feedback_signed_in_email">Signed in as %1$s</string>
+    <string name="auth_feedback_email_failed">Email authentication failed</string>
+    <string name="auth_feedback_signed_in_google">Signed in with Google (%1$s)</string>
+    <string name="auth_feedback_google_failed">Google Sign-In failed</string>
+    <string name="auth_feedback_signed_out">Firebase session signed out.</string>
+    <string name="auth_feedback_firebase_not_configured">Local Mode: Firebase is not configured in this build.</string>
+    <string name="auth_feedback_missing_web_client_id">Enable the Google provider in Firebase Console (Authentication &gt; Sign-in method) and enter the Web Client ID or update google-services.json.</string>
+    <string name="auth_feedback_invalid_google_credential">Invalid Google credential returned by the system.</string>
+</resources>

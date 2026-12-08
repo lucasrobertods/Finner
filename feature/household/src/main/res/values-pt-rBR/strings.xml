@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Profile & Settings -->
+    <string name="profile_title">Perfil e configurações</string>
+    <string name="profile_subtitle">Conta e espaço familiar</string>
+    <string name="profile_status_synced">Sincronizado</string>
+    <string name="profile_status_offline">Offline</string>
+    <string name="profile_status_local_mode">Modo local</string>
+    <string name="profile_stat_currency">MOEDA</string>
+    <string name="profile_stat_member">MEMBRO</string>
+    <string name="profile_stat_cycle">CICLO</string>
+    <string name="profile_cycle_year">Ano %1$d</string>
+    <string name="profile_section_data_sync">DADOS E SINCRONIZAÇÃO</string>
+    <string name="profile_sync_cloud_title">Sincronização na nuvem</string>
+    <string name="profile_sync_offline_title">Modo offline</string>
+    <string name="profile_sync_local_title">Modo local (Firebase não configurado)</string>
+    <string name="profile_sync_local_subtitle">Armazenamento local Room · %1$s</string>
+    <string name="profile_sync_workspace_subtitle">Espaço: %1$s</string>
+    <string name="profile_section_view_entries">VER LANÇAMENTOS DE</string>
+    <string name="profile_filter_all_members">Todos os membros</string>
+    <string name="profile_section_language">IDIOMA</string>
+    <string name="profile_language_system">Padrão do sistema</string>
+    <string name="profile_language_english">English</string>
+    <string name="profile_language_pt_br">Português (Brasil)</string>
+    <string name="profile_section_demo">DADOS DE EXEMPLO</string>
+    <string name="profile_demo_title">Orçamento de exemplo multimoeda</string>
+    <string name="profile_demo_loaded_desc">O orçamento de exemplo EUR/BRL está carregado. Redefina quando quiser com um toque sem remover seus próprios lançamentos.</string>
+    <string name="profile_demo_empty_desc">Preencha o mês selecionado com entradas, saídas, categorias do Brasil, parcelas 1/N ativas e metas vinculadas a envelopes.</string>
+    <string name="profile_demo_reload">Recarregar exemplo</string>
+    <string name="profile_demo_load">Carregar exemplo</string>
+    <string name="profile_demo_clear">Limpar exemplo</string>
+
+    <!-- Security & Privacy (Profile) -->
+    <string name="profile_section_security">SEGURANÇA E PRIVACIDADE</string>
+    <string name="profile_security_biometric_title">Bloqueio biométrico</string>
+    <string name="profile_security_biometric_subtitle">Exigir biometria ou bloqueio de tela ao retornar ao Finner</string>
+    <string name="profile_security_biometric_not_enrolled">Nenhuma biometria ou bloqueio de tela configurado neste dispositivo</string>
+    <string name="profile_security_biometric_hw_unavailable">Hardware biométrico indisponível no momento</string>
+    <string name="profile_security_biometric_unsupported">Bloqueio por biometria ou credencial do dispositivo não suportado</string>
+    <string name="profile_security_setup_device_lock">Configurar bloqueio do dispositivo</string>
+    <string name="profile_security_autolock_label">BLOQUEIO AUTOMÁTICO</string>
+    <string name="profile_security_autolock_immediately">Imediatamente</string>
+    <string name="profile_security_autolock_1m">1 min</string>
+    <string name="profile_security_autolock_5m">5 min</string>
+    <string name="profile_security_autolock_15m">15 min</string>
+    <string name="profile_security_recents_title">Privacidade nos Recentes e capturas</string>
+    <string name="profile_security_recents_subtitle">Ocultar telas financeiras nos apps recentes do Android e bloquear capturas</string>
+    <string name="profile_security_hide_balances_title">Ocultar saldos</string>
+    <string name="profile_security_hide_balances_subtitle">Mascarar valores monetários para visualização discreta em público</string>
+
+    <!-- Household Sync Dialog & Auth Feedback -->
+    <string name="sync_dialog_firebase_title">Autenticação Firebase e espaço</string>
+    <string name="sync_dialog_local_title">Espaço local</string>
+    <string name="sync_dialog_firebase_desc">Compartilhe o mesmo código do espaço (ID da família) entre dispositivos para sincronizar em tempo real via Cloud Firestore.</string>
+    <string name="sync_dialog_local_desc">Personalize seu perfil local e espaço do orçamento. Todos os dados ficam armazenados com privacidade neste dispositivo.</string>
+    <string name="sync_dialog_your_name_label">Seu nome</string>
+    <string name="sync_dialog_budget_name_label">Nome do orçamento</string>
+    <string name="sync_dialog_workspace_code_label">Código do espaço (ID da família)</string>
+    <string name="sync_dialog_local_card_title">Modo local (Firebase não configurado)</string>
+    <string name="sync_dialog_local_card_desc">O Finner está rodando totalmente offline com armazenamento local Room. Para ativar sincronização opcional na nuvem e login, copie app/google-services.json.example para app/google-services.json com sua configuração Firebase e recompile.</string>
+    <string name="sync_dialog_signed_in_as">Conectado ao Firebase: %1$s</string>
+    <string name="sync_dialog_sign_out">Sair do Firebase</string>
+    <string name="sync_dialog_google_section">1. Login com Google</string>
+    <string name="sync_dialog_web_client_id_label">Web Client ID (Firebase OAuth 2.0)</string>
+    <string name="sync_dialog_sign_in_google">Entrar com Google</string>
+    <string name="sync_dialog_email_section">2. E-mail e senha (Firebase Auth)</string>
+    <string name="sync_dialog_email_label">E-mail</string>
+    <string name="sync_dialog_password_label">Senha (mín. 6 caracteres)</string>
+    <string name="sync_dialog_sign_in_email">Entrar / Criar conta com e-mail</string>
+    <string name="sync_dialog_save_workspace">Salvar espaço</string>
+    <string name="auth_feedback_signed_in_email">Conectado como %1$s</string>
+    <string name="auth_feedback_email_failed">Falha na autenticação por e-mail</string>
+    <string name="auth_feedback_signed_in_google">Conectado com Google (%1$s)</string>
+    <string name="auth_feedback_google_failed">Falha no login com Google</string>
+    <string name="auth_feedback_signed_out">Sessão do Firebase encerrada.</string>
+    <string name="auth_feedback_firebase_not_configured">Modo local: o Firebase não está configurado nesta compilação.</string>
+    <string name="auth_feedback_missing_web_client_id">Ative o provedor Google no Firebase Console (Authentication &gt; Sign-in method) e informe o Web Client ID ou atualize o google-services.json.</string>
+    <string name="auth_feedback_invalid_google_credential">Credencial Google inválida retornada pelo sistema.</string>
+</resources>
