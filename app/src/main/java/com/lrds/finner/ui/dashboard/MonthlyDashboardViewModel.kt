@@ -1,9 +1,13 @@
 package com.lrds.finner.ui.dashboard
 
 import android.content.Context
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import com.lrds.finner.core.model.HouseholdAuthManager
 import com.lrds.finner.core.model.HouseholdSession
 import com.lrds.finner.data.local.DemoBudgetSeeder
@@ -18,6 +22,7 @@ import com.lrds.finner.data.local.entity.TransactionEntity
 import com.lrds.finner.data.local.entity.TransactionType
 import com.lrds.finner.data.remote.CloudSyncState
 import com.lrds.finner.data.repository.FinanceRepository
+import com.lrds.finner.data.repository.UserPreferencesRepository
 import com.lrds.finner.domain.model.ActiveInstallmentItem
 import com.lrds.finner.domain.model.MonthlyDashboardData
 import com.lrds.finner.domain.usecase.ObserveMonthlyDashboardUseCase
@@ -72,12 +77,25 @@ private data class DomainBundle(
 class MonthlyDashboardViewModel(
     private val repository: FinanceRepository,
     private val observeMonthlyDashboardUseCase: ObserveMonthlyDashboardUseCase,
-    private val authManager: HouseholdAuthManager
+    private val authManager: HouseholdAuthManager,
+    private val userPreferencesRepository: UserPreferencesRepository,
+    private val savedStateHandle: SavedStateHandle,
+    private val currentDateProvider: () -> LocalDate = { LocalDate.now() },
 ) : ViewModel() {
 
-    private val availableYears = MutableStateFlow(authManager.loadAvailableYears())
-    private val selectedYear = MutableStateFlow(LocalDate.now().year)
-    private val selectedMonth = MutableStateFlow(LocalDate.now().monthValue)
+    private val periodController = PeriodSelectionController(
+        savedStateHandle = savedStateHandle,
+        userPreferencesRepository = userPreferencesRepository,
+        scope = viewModelScope,
+        initialAvailableYears = authManager.loadAvailableYears(),
+        getStartMonthForYear = authManager::getStartMonthForYear,
+        onAvailableYearsChanged = authManager::saveAvailableYears,
+        currentDateProvider = currentDateProvider,
+    )
+
+    private val availableYears: StateFlow<List<Int>> = periodController.availableYears
+    private val selectedYear: StateFlow<Int> = periodController.selectedYear
+    private val selectedMonth: StateFlow<Int> = periodController.selectedMonth
     private val selectedUserFilter = MutableStateFlow<String?>(null)
     private val authFeedbackMessage = MutableStateFlow<String?>(null)
     private val installmentToggleController = InstallmentPaidToggleController(
@@ -90,11 +108,6 @@ class MonthlyDashboardViewModel(
         installmentToggleController.feedbackEvents
 
     init {
-        if (selectedYear.value !in availableYears.value) {
-            val updated = (availableYears.value + selectedYear.value).distinct().sorted()
-            availableYears.value = updated
-            authManager.saveAvailableYears(updated)
-        }
         viewModelScope.launch {
             authManager.session.collect { session ->
                 repository.startRealtimeSync(session.householdId)
@@ -191,6 +204,7 @@ class MonthlyDashboardViewModel(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
         initialValue = DashboardUiState(
+            selectedYear = selectedYear.value,
             availableYears = availableYears.value,
             availableMonths = (authManager.getStartMonthForYear(selectedYear.value)..12).toList(),
             selectedMonth = selectedMonth.value.coerceAtLeast(authManager.getStartMonthForYear(selectedYear.value)),
@@ -200,56 +214,31 @@ class MonthlyDashboardViewModel(
     )
 
     fun selectYear(year: Int) {
-        val startMonth = authManager.getStartMonthForYear(year)
-        selectedYear.value = year
-        if (selectedMonth.value < startMonth) {
-            selectedMonth.value = startMonth
-        }
+        periodController.selectYear(year)
     }
 
     fun addNextYear() {
         val sourceYear = availableYears.value.maxOrNull() ?: selectedYear.value
         val nextYear = sourceYear + 1
-        val updated = (availableYears.value + nextYear).distinct().sorted()
-        availableYears.value = updated
-        authManager.saveAvailableYears(updated)
+        periodController.addYear(nextYear)
         viewModelScope.launch {
             repository.initializeYearFromPreviousDecember(
                 sourceYear = sourceYear,
                 targetYear = nextYear
             )
-            selectedYear.value = nextYear
-            selectedMonth.value = 1
+            periodController.selectPeriod(year = nextYear, month = 1)
         }
     }
 
     fun deleteYear(year: Int) {
         viewModelScope.launch {
             repository.deleteYear(year)
-            val currentCalendarYear = LocalDate.now().year
-            val remaining = availableYears.value.filter { it != year }.sorted()
-            val updated = if (remaining.isEmpty()) listOf(currentCalendarYear) else remaining
-            availableYears.value = updated
-            authManager.saveAvailableYears(updated)
-
-            val nextSelectedYear = if (selectedYear.value == year || selectedYear.value !in updated) {
-                updated.last()
-            } else {
-                selectedYear.value
-            }
-            val startMonth = authManager.getStartMonthForYear(nextSelectedYear)
-            selectedYear.value = nextSelectedYear
-            if (selectedMonth.value < startMonth) {
-                selectedMonth.value = startMonth
-            }
+            periodController.onYearDeleted(year)
         }
     }
 
     fun selectMonth(month: Int) {
-        val startMonth = authManager.getStartMonthForYear(selectedYear.value)
-        if (month in startMonth..12) {
-            selectedMonth.value = month
-        }
+        periodController.selectMonth(month)
     }
 
     fun selectUserFilter(userId: String?) {
@@ -600,15 +589,17 @@ class MonthlyDashboardViewModel(
         fun provideFactory(
             repository: FinanceRepository,
             observeMonthlyDashboardUseCase: ObserveMonthlyDashboardUseCase,
-            authManager: HouseholdAuthManager
-        ): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
-            @Suppress("UNCHECKED_CAST")
-            override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                return MonthlyDashboardViewModel(
+            authManager: HouseholdAuthManager,
+            userPreferencesRepository: UserPreferencesRepository,
+        ): ViewModelProvider.Factory = viewModelFactory {
+            initializer {
+                MonthlyDashboardViewModel(
                     repository = repository,
                     observeMonthlyDashboardUseCase = observeMonthlyDashboardUseCase,
-                    authManager = authManager
-                ) as T
+                    authManager = authManager,
+                    userPreferencesRepository = userPreferencesRepository,
+                    savedStateHandle = createSavedStateHandle(),
+                )
             }
         }
     }
