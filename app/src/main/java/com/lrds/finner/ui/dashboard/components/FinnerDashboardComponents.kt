@@ -1,9 +1,16 @@
 package com.lrds.finner.ui.dashboard.components
 
+import android.content.res.Configuration
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.BorderStroke
@@ -64,8 +71,17 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavKey
 import com.lrds.finner.ui.navigation.FinnerRoute
 import com.lrds.finner.ui.navigation.TOP_LEVEL_DESTINATIONS
@@ -468,40 +484,127 @@ fun ExchangeRateChip(
 }
 
 // ---------------------------------------------------------------------------------------------
-// 4. Floating Auto-Hide Glass Bottom Navigation Dock (Navigation 3 backed)
+// 4. Floating Compact-on-Scroll Glass Bottom Navigation Dock (Revolut Style, Navigation 3)
 // ---------------------------------------------------------------------------------------------
 
 @Stable
-class AutoHideBarState(private val thresholdPx: Float) {
-    var isVisible by mutableStateOf(true)
+class FloatingNavBarState(
+    private val collapseThresholdPx: Float,
+    private val expandThresholdPx: Float = collapseThresholdPx,
+) {
+    var isCompact by mutableStateOf(false)
         private set
 
+    private var accumulatedDeltaPx: Float = 0f
+
     val connection = object : NestedScrollConnection {
-        override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-            when {
-                available.y < -thresholdPx -> isVisible = false
-                available.y > thresholdPx -> isVisible = true
+        override fun onPostScroll(
+            consumed: Offset,
+            available: Offset,
+            source: NestedScrollSource,
+        ): Offset {
+            // Compact only when scrollable content actually consumes downward scroll;
+            // expand on upward consumed scroll (or overscroll pull-down when already at top).
+            val deltaY = when {
+                consumed.y != 0f -> consumed.y
+                isCompact && available.y > 0f -> available.y
+                else -> 0f
             }
+            onScrollDelta(deltaY)
             return Offset.Zero
         }
     }
 
-    fun show() {
-        isVisible = true
+    internal fun onScrollDelta(deltaY: Float) {
+        if (deltaY == 0f) return
+
+        if (!isCompact && deltaY > 0f) {
+            accumulatedDeltaPx = 0f
+            return
+        }
+        if (isCompact && deltaY < 0f) {
+            accumulatedDeltaPx = 0f
+            return
+        }
+
+        if ((deltaY > 0f && accumulatedDeltaPx < 0f) || (deltaY < 0f && accumulatedDeltaPx > 0f)) {
+            accumulatedDeltaPx = 0f
+        }
+
+        accumulatedDeltaPx += deltaY
+
+        when {
+            !isCompact && accumulatedDeltaPx <= -collapseThresholdPx -> {
+                isCompact = true
+                accumulatedDeltaPx = 0f
+            }
+            isCompact && accumulatedDeltaPx >= expandThresholdPx -> {
+                isCompact = false
+                accumulatedDeltaPx = 0f
+            }
+        }
+    }
+
+    fun expand() {
+        isCompact = false
+        accumulatedDeltaPx = 0f
+    }
+
+    fun compact() {
+        isCompact = true
+        accumulatedDeltaPx = 0f
     }
 }
 
 @Composable
-fun rememberAutoHideBarState(thresholdPx: Float = 6f): AutoHideBarState =
-    remember(thresholdPx) { AutoHideBarState(thresholdPx) }
+fun rememberFloatingNavBarState(
+    collapseThreshold: Dp = 24.dp,
+    expandThreshold: Dp = 24.dp,
+): FloatingNavBarState {
+    val density = LocalDensity.current
+    val collapsePx = with(density) { collapseThreshold.toPx() }
+    val expandPx = with(density) { expandThreshold.toPx() }
+    return remember(collapsePx, expandPx) {
+        FloatingNavBarState(
+            collapseThresholdPx = collapsePx,
+            expandThresholdPx = expandPx,
+        )
+    }
+}
 
 @Composable
 fun FloatingBottomNav(
     selectedRoute: NavKey,
     onSelected: (FinnerRoute) -> Unit,
     visible: Boolean,
+    isCompact: Boolean,
     modifier: Modifier = Modifier,
 ) {
+    val dockHorizontalInset by animateDpAsState(
+        targetValue = if (isCompact) {
+            FinnerTheme.spacing.xxxl
+        } else {
+            FinnerTheme.spacing.screenHorizontal
+        },
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioNoBouncy,
+            stiffness = Spring.StiffnessMedium,
+        ),
+        label = "navDockHorizontalInset",
+    )
+    val dockVerticalPadding by animateDpAsState(
+        targetValue = if (isCompact) {
+            FinnerTheme.spacing.xs
+        } else {
+            FinnerTheme.spacing.compactPillVertical
+        },
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioNoBouncy,
+            stiffness = Spring.StiffnessMedium,
+        ),
+        label = "navDockVerticalPadding",
+    )
+
     AnimatedVisibility(
         visible = visible,
         modifier = modifier,
@@ -515,13 +618,14 @@ fun FloatingBottomNav(
             shadowElevation = FinnerTheme.elevation.floatingDock,
             modifier = Modifier
                 .navigationBarsPadding()
-                .padding(horizontal = FinnerTheme.spacing.screenHorizontal)
-                .fillMaxWidth(),
+                .padding(horizontal = dockHorizontalInset)
+                .fillMaxWidth()
+                .testTag("floating_bottom_nav"),
         ) {
             Row(
                 modifier = Modifier.padding(
                     horizontal = FinnerTheme.spacing.compactPillVertical,
-                    vertical = FinnerTheme.spacing.compactPillVertical,
+                    vertical = dockVerticalPadding,
                 ),
                 horizontalArrangement = Arrangement.SpaceEvenly,
                 verticalAlignment = Alignment.CenterVertically,
@@ -530,6 +634,7 @@ fun FloatingBottomNav(
                     FloatingNavItem(
                         destination = destination,
                         selected = destination.route == selectedRoute,
+                        isCompact = isCompact,
                         onClick = { onSelected(destination.route) },
                         modifier = Modifier
                             .weight(1f)
@@ -545,43 +650,94 @@ fun FloatingBottomNav(
 private fun FloatingNavItem(
     destination: TopLevelDestination,
     selected: Boolean,
+    isCompact: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val activeBg = FinnerTheme.colors.primary.copy(alpha = FinnerAlpha.tintedContainer)
-    val contentColor = if (selected) {
-        FinnerTheme.colors.primary
-    } else {
-        FinnerTheme.colors.onSurfaceVariant
-    }
+    val containerColor by animateColorAsState(
+        targetValue = if (selected) activeBg else Color.Transparent,
+        animationSpec = tween(durationMillis = 180),
+        label = "navItemContainerColor",
+    )
+    val contentColor by animateColorAsState(
+        targetValue = if (selected) {
+            FinnerTheme.colors.primary
+        } else {
+            FinnerTheme.colors.onSurfaceVariant
+        },
+        animationSpec = tween(durationMillis = 180),
+        label = "navItemContentColor",
+    )
+    val itemVerticalPadding by animateDpAsState(
+        targetValue = if (isCompact) {
+            FinnerTheme.spacing.xs
+        } else {
+            FinnerTheme.spacing.sm
+        },
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioNoBouncy,
+            stiffness = Spring.StiffnessMedium,
+        ),
+        label = "navItemVerticalPadding",
+    )
 
     Surface(
         onClick = onClick,
         shape = FinnerTheme.shapes.navDockItem,
-        color = if (selected) activeBg else Color.Transparent,
-        modifier = modifier,
+        color = containerColor,
+        modifier = modifier
+            .heightIn(min = FinnerTheme.sizes.minTouchTarget)
+            .widthIn(min = FinnerTheme.sizes.minTouchTarget)
+            .semantics {
+                role = Role.Tab
+                this.selected = selected
+                contentDescription = destination.label
+            },
     ) {
         Column(
-            modifier = Modifier.padding(vertical = FinnerTheme.spacing.sm),
+            modifier = Modifier.padding(vertical = itemVerticalPadding),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(FinnerTheme.spacing.xxs),
+            verticalArrangement = Arrangement.Center,
         ) {
             Icon(
                 imageVector = destination.icon,
-                contentDescription = destination.label,
+                contentDescription = null,
                 modifier = Modifier.size(FinnerTheme.sizes.iconXl),
                 tint = contentColor,
             )
-            Text(
-                text = destination.label,
-                style = if (selected) {
-                    FinnerTheme.typography.labelSmallBold
-                } else {
-                    FinnerTheme.typography.labelSmallMedium
-                },
-                color = contentColor,
-                maxLines = 1,
-            )
+            AnimatedVisibility(
+                visible = !isCompact,
+                enter = fadeIn(animationSpec = tween(durationMillis = 180, delayMillis = 40)) +
+                    expandVertically(
+                        animationSpec = spring(
+                            dampingRatio = Spring.DampingRatioNoBouncy,
+                            stiffness = Spring.StiffnessMedium,
+                        ),
+                        expandFrom = Alignment.Top,
+                    ),
+                exit = fadeOut(animationSpec = tween(durationMillis = 120)) +
+                    shrinkVertically(
+                        animationSpec = spring(
+                            dampingRatio = Spring.DampingRatioNoBouncy,
+                            stiffness = Spring.StiffnessMedium,
+                        ),
+                        shrinkTowards = Alignment.Top,
+                    ),
+            ) {
+                Text(
+                    text = destination.label,
+                    style = if (selected) {
+                        FinnerTheme.typography.labelSmallBold
+                    } else {
+                        FinnerTheme.typography.labelSmallMedium
+                    },
+                    color = contentColor,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(top = FinnerTheme.spacing.xxs),
+                )
+            }
         }
     }
 }
@@ -621,7 +777,7 @@ fun FinnerFloatingScaffold(
     fabLabel: String?,
     onFabClick: () -> Unit,
     modifier: Modifier = Modifier,
-    barState: AutoHideBarState = rememberAutoHideBarState(),
+    barState: FloatingNavBarState = rememberFloatingNavBarState(),
     snackbarHost: @Composable () -> Unit = {},
     content: @Composable () -> Unit,
 ) {
@@ -631,17 +787,20 @@ fun FinnerFloatingScaffold(
 
     LaunchedEffect(selectedTopLevelRoute, showBottomBar) {
         if (showBottomBar) {
-            barState.show()
+            barState.expand()
         }
     }
 
-    val effectiveBottomBarVisible = showBottomBar && barState.isVisible
     val fabBottomPadding by animateDpAsState(
-        targetValue = if (effectiveBottomBarVisible) {
-            sizes.floatingNavSlotHeight + spacing.fabGap
-        } else {
-            spacing.screenHorizontal
+        targetValue = when {
+            !showBottomBar -> spacing.screenHorizontal
+            barState.isCompact -> sizes.floatingNavCompactSlotHeight + spacing.fabGap
+            else -> sizes.floatingNavSlotHeight + spacing.fabGap
         },
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioNoBouncy,
+            stiffness = Spring.StiffnessMedium,
+        ),
         label = "fabBottomPadding",
     )
 
@@ -675,8 +834,12 @@ fun FinnerFloatingScaffold(
 
         FloatingBottomNav(
             selectedRoute = selectedTopLevelRoute,
-            onSelected = onDestinationSelected,
-            visible = effectiveBottomBarVisible,
+            onSelected = { route ->
+                barState.expand()
+                onDestinationSelected(route)
+            },
+            visible = showBottomBar,
+            isCompact = barState.isCompact,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .padding(bottom = spacing.floatingNavBottomMargin),
@@ -693,6 +856,63 @@ fun FinnerFloatingScaffold(
                 ),
         ) {
             snackbarHost()
+        }
+    }
+}
+
+@Preview(name = "Floating Nav Expanded (Dark)", uiMode = Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Composable
+private fun FloatingBottomNavExpandedDarkPreview() {
+    FinnerTheme(darkTheme = true) {
+        Box(
+            modifier = Modifier
+                .background(FinnerTheme.colors.background)
+                .padding(vertical = FinnerTheme.spacing.lg),
+        ) {
+            FloatingBottomNav(
+                selectedRoute = FinnerRoute.Dashboard,
+                onSelected = {},
+                visible = true,
+                isCompact = false,
+            )
+        }
+    }
+}
+
+@Preview(name = "Floating Nav Compact (Dark)", uiMode = Configuration.UI_MODE_NIGHT_YES, showBackground = true)
+@Composable
+private fun FloatingBottomNavCompactDarkPreview() {
+    FinnerTheme(darkTheme = true) {
+        Box(
+            modifier = Modifier
+                .background(FinnerTheme.colors.background)
+                .padding(vertical = FinnerTheme.spacing.lg),
+        ) {
+            FloatingBottomNav(
+                selectedRoute = FinnerRoute.Dashboard,
+                onSelected = {},
+                visible = true,
+                isCompact = true,
+            )
+        }
+    }
+}
+
+@Preview(name = "Floating Nav Compact (Light)", uiMode = Configuration.UI_MODE_NIGHT_NO, showBackground = true)
+@Composable
+private fun FloatingBottomNavCompactLightPreview() {
+    FinnerTheme(darkTheme = false) {
+        Box(
+            modifier = Modifier
+                .background(FinnerTheme.colors.background)
+                .padding(vertical = FinnerTheme.spacing.lg),
+        ) {
+            FloatingBottomNav(
+                selectedRoute = FinnerRoute.Goals,
+                onSelected = {},
+                visible = true,
+                isCompact = true,
+            )
         }
     }
 }
