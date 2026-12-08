@@ -326,7 +326,6 @@ fun FinnerAppHost(
                     editingGoal = null
                     showGoalDialog = true
                 },
-                onIncrementGoal = { goal -> viewModel.addSavingsToGoal(goal, 100_00L) },
                 onEditGoal = { goal ->
                     editingGoal = goal
                     showGoalDialog = true
