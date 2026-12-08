@@ -38,8 +38,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -68,6 +71,7 @@ import com.lrds.finner.ui.theme.FinnerAlpha
 import com.lrds.finner.ui.theme.FinnerTheme
 import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.launch
 
@@ -109,17 +113,29 @@ fun MonthlyDashboardScreen(
         pageCount = { safeAvailableMonths.size },
     )
     val coroutineScope = rememberCoroutineScope()
+    val currentSelectedMonth by rememberUpdatedState(selectedMonth)
+    val currentOnSelectMonth by rememberUpdatedState(onSelectMonth)
 
     LaunchedEffect(selectedYear, safeAvailableMonths) {
+        val targetIndex = safeAvailableMonths.indexOf(currentSelectedMonth).coerceAtLeast(0)
+        if (pagerState.currentPage != targetIndex && targetIndex < safeAvailableMonths.size) {
+            pagerState.scrollToPage(targetIndex)
+        }
+        snapshotFlow { pagerState.settledPage }
+            .distinctUntilChanged()
+            .collect { page ->
+                val monthNumber = safeAvailableMonths.getOrElse(page) { safeAvailableMonths.first() }
+                if (monthNumber != currentSelectedMonth) {
+                    currentOnSelectMonth(monthNumber)
+                }
+            }
+    }
+
+    LaunchedEffect(selectedMonth) {
         val targetIndex = safeAvailableMonths.indexOf(selectedMonth).coerceAtLeast(0)
         if (pagerState.currentPage != targetIndex && targetIndex < safeAvailableMonths.size) {
             pagerState.scrollToPage(targetIndex)
         }
-    }
-
-    LaunchedEffect(pagerState.currentPage, safeAvailableMonths) {
-        val monthNumber = safeAvailableMonths.getOrElse(pagerState.currentPage) { safeAvailableMonths.first() }
-        onSelectMonth(monthNumber)
     }
 
     val activePageIndex = pagerState.currentPage.coerceIn(0, (safeAvailableMonths.size - 1).coerceAtLeast(0))

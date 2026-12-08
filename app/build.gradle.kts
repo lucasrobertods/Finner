@@ -67,6 +67,9 @@ dependencies {
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
 
+    // DataStore (User preferences persistence)
+    implementation(libs.androidx.datastore.preferences)
+
     // Firebase Auth & Firestore (Cloud sync & household sharing)
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.auth)

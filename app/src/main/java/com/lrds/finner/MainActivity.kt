@@ -21,7 +21,8 @@ class MainActivity : ComponentActivity() {
                     factory = MonthlyDashboardViewModel.provideFactory(
                         repository = appContainer.financeRepository,
                         observeMonthlyDashboardUseCase = appContainer.observeMonthlyDashboardUseCase,
-                        authManager = appContainer.authManager
+                        authManager = appContainer.authManager,
+                        userPreferencesRepository = appContainer.userPreferencesRepository
                     )
                 )
                 FinnerAppHost(viewModel = dashboardViewModel)

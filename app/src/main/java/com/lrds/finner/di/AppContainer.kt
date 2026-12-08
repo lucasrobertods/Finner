@@ -4,8 +4,11 @@ import android.content.Context
 import com.lrds.finner.core.model.HouseholdAuthManager
 import com.lrds.finner.data.local.FinnerDatabase
 import com.lrds.finner.data.remote.FirestoreSyncDataSource
+import com.lrds.finner.data.repository.DataStoreUserPreferencesRepository
 import com.lrds.finner.data.repository.FinanceRepository
 import com.lrds.finner.data.repository.OfflineFirstFinanceRepository
+import com.lrds.finner.data.repository.UserPreferencesRepository
+import com.lrds.finner.data.repository.userPreferencesDataStore
 import com.lrds.finner.domain.usecase.ObserveMonthlyDashboardUseCase
 
 class AppContainer(context: Context) {
@@ -29,6 +32,10 @@ class AppContainer(context: Context) {
             database = database,
             remoteSync = firestoreSyncDataSource
         )
+    }
+
+    val userPreferencesRepository: UserPreferencesRepository by lazy {
+        DataStoreUserPreferencesRepository(context.applicationContext.userPreferencesDataStore)
     }
 
     val observeMonthlyDashboardUseCase: ObserveMonthlyDashboardUseCase by lazy {
