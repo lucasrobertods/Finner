@@ -454,13 +454,6 @@ class MonthlyDashboardViewModel(
         }
     }
 
-    fun addSavingsToGoal(goal: GoalEntity, incrementCents: Long) {
-        viewModelScope.launch {
-            val updated = (goal.currentSavedCents + incrementCents).coerceAtLeast(0L)
-            repository.saveGoal(goal.copy(currentSavedCents = updated))
-        }
-    }
-
     fun saveCategory(
         existingCategory: CategoryEntity?,
         month: Int,

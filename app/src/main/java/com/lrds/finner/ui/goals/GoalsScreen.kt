@@ -1,7 +1,6 @@
 package com.lrds.finner.ui.goals
 
 import android.content.res.Configuration
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -68,7 +67,6 @@ fun GoalsScreen(
     selectedMonth: Int,
     monthlyDataByMonth: Map<Int, MonthlyDashboardData>,
     onAddGoal: () -> Unit,
-    onIncrementGoal: (GoalEntity) -> Unit,
     onEditGoal: (GoalEntity) -> Unit,
     onDeleteGoal: (GoalEntity) -> Unit,
     modifier: Modifier = Modifier,
@@ -399,23 +397,6 @@ fun GoalsScreen(
                                 }
                             }
 
-                            Surface(
-                                onClick = { onIncrementGoal(goal) },
-                                shape = shapes.pill,
-                                color = colors.surfaceContainerHigh,
-                                border = BorderStroke(sizes.borderThin, colors.cardBorder),
-                            ) {
-                                Text(
-                                    text = "+100 ${goal.currency.symbol}",
-                                    style = typography.labelSmall,
-                                    color = colors.primary,
-                                    modifier = Modifier.padding(
-                                        horizontal = spacing.compactPillHorizontal,
-                                        vertical = spacing.compactPillVertical,
-                                    ),
-                                )
-                            }
-
                             Box {
                                 IconButton(
                                     onClick = { menuExpanded = true },
@@ -540,7 +521,6 @@ private fun GoalsScreenPreview() {
             selectedMonth = 11,
             monthlyDataByMonth = emptyMap(),
             onAddGoal = {},
-            onIncrementGoal = {},
             onEditGoal = {},
             onDeleteGoal = {},
         )
