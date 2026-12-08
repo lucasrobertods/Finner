@@ -622,6 +622,7 @@ fun FinnerFloatingScaffold(
     onFabClick: () -> Unit,
     modifier: Modifier = Modifier,
     barState: AutoHideBarState = rememberAutoHideBarState(),
+    snackbarHost: @Composable () -> Unit = {},
     content: @Composable () -> Unit,
 ) {
     val spacing = FinnerTheme.spacing
@@ -680,5 +681,18 @@ fun FinnerFloatingScaffold(
                 .align(Alignment.BottomCenter)
                 .padding(bottom = spacing.floatingNavBottomMargin),
         )
+
+        Box(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .navigationBarsPadding()
+                .padding(
+                    start = spacing.screenHorizontal,
+                    end = spacing.screenHorizontal,
+                    bottom = fabBottomPadding,
+                ),
+        ) {
+            snackbarHost()
+        }
     }
 }
