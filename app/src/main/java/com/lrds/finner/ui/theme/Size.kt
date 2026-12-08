@@ -40,6 +40,7 @@ data class FinnerSizes(
 
     // Chrome & borders
     val floatingNavSlotHeight: Dp = 84.dp,
+    val floatingNavCompactSlotHeight: Dp = 68.dp,
     val borderThin: Dp = 1.dp,
     val borderSelected: Dp = 1.5.dp,
 )

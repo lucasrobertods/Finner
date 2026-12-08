@@ -45,6 +45,8 @@ class DesignSystemTokensTest {
         assertTrue(sizes.minTouchTarget >= 48.dp)
         assertTrue(sizes.primaryButtonHeight >= sizes.minTouchTarget)
         assertTrue(sizes.quickActionButton >= sizes.minTouchTarget)
+        assertTrue(sizes.floatingNavCompactSlotHeight >= sizes.minTouchTarget)
+        assertTrue(sizes.floatingNavCompactSlotHeight < sizes.floatingNavSlotHeight)
     }
 
     @Test
