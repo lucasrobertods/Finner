@@ -34,8 +34,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
+import com.lrds.finner.R
 import com.lrds.finner.core.currency.CurrencyConverter
+import com.lrds.finner.core.i18n.LocaleFormatters
+import com.lrds.finner.core.i18n.currentAppLocale
+import com.lrds.finner.core.i18n.localizedBucketName
 import com.lrds.finner.core.model.HouseholdSession
 import com.lrds.finner.data.local.entity.CategoryEntity
 import com.lrds.finner.data.local.entity.CurrencyCode
@@ -83,6 +89,9 @@ fun QuickTransactionModal(
     ) -> Unit,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val resources = LocalResources.current
+    val appLocale = currentAppLocale()
+    val decemberLabel = remember(appLocale) { LocaleFormatters.monthShortLabel(12, appLocale) }
     val isEditingTransaction = existingTransaction != null
     val isEditingInstallment = existingInstallmentContract != null
     val isEditing = isEditingTransaction || isEditingInstallment
@@ -178,18 +187,18 @@ fun QuickTransactionModal(
 
     fun validateForm(): Boolean {
         val cleanDesc = description.trim()
-        descriptionError = if (cleanDesc.isEmpty()) "Please enter a description" else null
+        descriptionError = if (cleanDesc.isEmpty()) resources.getString(R.string.tx_modal_desc_error) else null
 
         val cents = CurrencyConverter.parseToCents(amountText)
-        amountError = if (cents == null || cents <= 0L) "Please enter a valid amount greater than zero" else null
+        amountError = if (cents == null || cents <= 0L) resources.getString(R.string.tx_modal_amount_error) else null
 
-        categoryError = if (selectedCategoryId == null) "Please select a required category" else null
+        categoryError = if (selectedCategoryId == null) resources.getString(R.string.tx_modal_category_error) else null
 
         if (isInstallment) {
             val initNum = initialInstallmentText.toIntOrNull()
             val totalNum = totalInstallmentsText.toIntOrNull()
             installmentError = if (initNum == null || totalNum == null || initNum < 1 || totalNum < initNum) {
-                "Please enter valid installments (e.g., 1 of 3)"
+                resources.getString(R.string.tx_modal_installment_error)
             } else {
                 null
             }
@@ -258,11 +267,11 @@ fun QuickTransactionModal(
             verticalArrangement = Arrangement.spacedBy(spacing.md),
         ) {
             Text(
-                text = if (isEditing) {
-                    "Edit Entry — $monthLabel $selectedYear"
-                } else {
-                    "New Entry — $monthLabel $selectedYear"
-                },
+                text = stringResource(
+                    if (isEditing) R.string.tx_modal_edit_title else R.string.tx_modal_new_title,
+                    monthLabel,
+                    selectedYear,
+                ),
                 style = typography.titleLarge,
                 color = colors.onSurface,
             )
@@ -278,7 +287,7 @@ fun QuickTransactionModal(
                         },
                         shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
                     ) {
-                        Text("Single")
+                        Text(stringResource(R.string.tx_modal_mode_single))
                     }
                     SegmentedButton(
                         selected = isInstallment,
@@ -291,7 +300,7 @@ fun QuickTransactionModal(
                         },
                         shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
                     ) {
-                        Text("Installment (1/N)")
+                        Text(stringResource(R.string.tx_modal_mode_installment))
                     }
                 }
             }
@@ -316,7 +325,7 @@ fun QuickTransactionModal(
                             count = availableTypes.size,
                         ),
                     ) {
-                        Text(type.label)
+                        Text(stringResource(type.labelRes))
                     }
                 }
             }
@@ -330,8 +339,9 @@ fun QuickTransactionModal(
                 },
                 label = {
                     Text(
-                        if (isInstallment) "Contract / Installment Description *"
-                        else "Description (e.g., Groceries, Salary) *",
+                        stringResource(
+                            if (isInstallment) R.string.tx_modal_desc_installment_label else R.string.tx_modal_desc_single_label,
+                        ),
                     )
                 },
                 isError = descriptionError != null,
@@ -348,8 +358,9 @@ fun QuickTransactionModal(
                 },
                 label = {
                     Text(
-                        if (isInstallment) "Installment Amount (€) *"
-                        else "Amount (€) *",
+                        stringResource(
+                            if (isInstallment) R.string.tx_modal_amount_installment_label else R.string.tx_modal_amount_single_label,
+                        ),
                     )
                 },
                 isError = amountError != null,
@@ -372,8 +383,11 @@ fun QuickTransactionModal(
                         },
                         label = {
                             Text(
-                                if (isEditingInstallment) "Initial Installment *"
-                                else "Installment in $monthLabel *",
+                                if (isEditingInstallment) {
+                                    stringResource(R.string.tx_modal_initial_installment_edit_label)
+                                } else {
+                                    stringResource(R.string.tx_modal_initial_installment_month_label, monthLabel)
+                                },
                             )
                         },
                         isError = installmentError != null,
@@ -387,7 +401,7 @@ fun QuickTransactionModal(
                             totalInstallmentsText = it.filter(Char::isDigit)
                             installmentError = null
                         },
-                        label = { Text("Total Installments *") },
+                        label = { Text(stringResource(R.string.tx_modal_total_installments_label)) },
                         isError = installmentError != null,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         singleLine = true,
@@ -407,14 +421,20 @@ fun QuickTransactionModal(
             OutlinedTextField(
                 value = authorDisplayName,
                 onValueChange = { authorDisplayName = it },
-                label = { Text("Responsible / Family Member") },
+                label = { Text(stringResource(R.string.tx_modal_member_label)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
 
             // Category selector with bucket colors
             Text(
-                text = if (selectedType == TransactionType.INCOME) "Category *" else "Category & Envelope *",
+                text = stringResource(
+                    if (selectedType == TransactionType.INCOME) {
+                        R.string.tx_modal_category_income_label
+                    } else {
+                        R.string.tx_modal_category_expense_label
+                    },
+                ),
                 style = typography.labelLarge,
                 color = colors.onSurface,
             )
@@ -429,7 +449,7 @@ fun QuickTransactionModal(
                     val chipLabel = if (!hasBucket) {
                         category.name
                     } else {
-                        "${category.name} (${category.envelopeName})"
+                        "${category.name} (${localizedBucketName(category.envelopeName!!)})"
                     }
                     FilterChip(
                         selected = isSelected,
@@ -468,7 +488,7 @@ fun QuickTransactionModal(
                 FilterChip(
                     selected = false,
                     onClick = { onRequestCreateCategory(selectedType) },
-                    label = { Text("+ New Category") },
+                    label = { Text(stringResource(R.string.tx_modal_new_category_chip)) },
                 )
             }
             if (categoryError != null) {
@@ -493,11 +513,15 @@ fun QuickTransactionModal(
                         verticalArrangement = Arrangement.spacedBy(spacing.md),
                     ) {
                         Text(
-                            text = if (isEditing) {
-                                "Do you want to apply this change to subsequent months ($monthLabel to DEC) or only in $monthLabel?"
-                            } else {
-                                "Do you want to add this inflow to subsequent months ($monthLabel to DEC) or only in $monthLabel? (Each month remains independent for later edits)"
-                            },
+                            text = stringResource(
+                                if (isEditing) {
+                                    R.string.tx_modal_subsequent_edit_prompt
+                                } else {
+                                    R.string.tx_modal_subsequent_inflow_prompt
+                                },
+                                monthLabel,
+                                decemberLabel,
+                            ),
                             style = typography.bodyMediumSemiBold,
                             color = colors.onSecondaryContainer,
                         )
@@ -509,13 +533,13 @@ fun QuickTransactionModal(
                                 onClick = { commitSave(applyToSubsequentMonths = false) },
                                 modifier = Modifier.weight(1f),
                             ) {
-                                Text("Only $monthLabel")
+                                Text(stringResource(R.string.dialog_only_month, monthLabel))
                             }
                             Button(
                                 onClick = { commitSave(applyToSubsequentMonths = true) },
                                 modifier = Modifier.weight(1f),
                             ) {
-                                Text("$monthLabel and following")
+                                Text(stringResource(R.string.dialog_month_and_following, monthLabel))
                             }
                         }
                     }
@@ -545,9 +569,9 @@ fun QuickTransactionModal(
                 ) {
                     Text(
                         text = when {
-                            isEditing -> "Save Changes"
-                            isInstallment -> "Save Installment ($selectedMonth/$selectedYear)"
-                            else -> "Save Transaction"
+                            isEditing -> stringResource(R.string.action_save_changes)
+                            isInstallment -> stringResource(R.string.tx_modal_save_installment, selectedMonth, selectedYear)
+                            else -> stringResource(R.string.tx_modal_save_transaction)
                         },
                         style = typography.titleSmallBold,
                     )

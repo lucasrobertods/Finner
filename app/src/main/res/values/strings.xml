@@ -1,5 +1,272 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Finner</string>
+    <string name="app_title_year">Finner %1$d</string>
+    <string name="app_subtitle_currency">%1$s · EUR / BRL</string>
+    <string name="currency_pair_eur_brl">EUR / BRL</string>
+
+    <!-- Common actions -->
+    <string name="action_add">Add</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_close">Close</string>
+    <string name="action_create">Create</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_manage">Manage</string>
+    <string name="action_new_plus">+ New</string>
+    <string name="action_save">Save</string>
+    <string name="action_save_changes">Save Changes</string>
+    <string name="action_see_all">See all</string>
+    <string name="action_back_cd">Back</string>
+    <string name="action_all">All</string>
+
+    <!-- Navigation tabs -->
+    <string name="nav_months">Months</string>
+    <string name="nav_goals">Goals</string>
+    <string name="nav_history">History</string>
+    <string name="nav_profile">Profile</string>
+
+    <!-- Transaction types & default buckets -->
+    <string name="tx_type_income">Inflows (€)</string>
+    <string name="tx_type_expense_local">Outflows (€)</string>
+    <string name="tx_type_expense_brazil">Brazil (R$)</string>
+    <string name="tx_type_income_short">Inflows</string>
+    <string name="tx_type_expense_local_short">Outflows</string>
+    <string name="tx_type_expense_brazil_short">Brazil</string>
+    <string name="tx_type_all_categories">All Categories</string>
+    <string name="tx_type_count_label">%1$s (%2$d)</string>
+
+    <string name="bucket_bills">Bills</string>
+    <string name="bucket_reserve">Reserve</string>
+    <string name="bucket_joint">Joint</string>
+    <string name="bucket_personal">Personal</string>
+    <string name="bucket_all">All Buckets</string>
+    <string name="bucket_none">No Bucket</string>
+    <string name="bucket_new_plus">+ New Bucket</string>
+
+    <!-- Goal priorities -->
+    <string name="goal_priority_long_term">Long-Term Milestone</string>
+    <string name="goal_priority_medium_term">Medium-Term Target</string>
+    <string name="goal_priority_short_term">Wishlist / Short-Term</string>
+
+    <!-- Top bar & year selector -->
+    <string name="year_select_cd">Select year</string>
+    <string name="year_delete_cd">Delete year %1$d</string>
+    <string name="year_add_next">Add new (%1$d)</string>
+    <string name="exchange_rate_edit_cd">Edit exchange rate</string>
+    <string name="exchange_rate_chip_format">1 € = R$ %1$s</string>
+
+    <!-- Monthly Dashboard -->
+    <string name="dashboard_loading_month">Loading %1$s…</string>
+    <string name="dashboard_loading_month_year">Loading %1$s %2$d…</string>
+    <string name="dashboard_actual_spare_cash">ACTUAL SPARE CASH · %1$s</string>
+    <string name="dashboard_planned_pill">Planned %1$s</string>
+    <string name="dashboard_action_add">Add</string>
+    <string name="dashboard_action_rate">Rate</string>
+    <string name="dashboard_action_bucket">Bucket</string>
+    <string name="dashboard_action_details">Details</string>
+    <string name="dashboard_envelopes_title">Budget Envelopes</string>
+    <string name="dashboard_envelopes_subtitle">Actual vs Planned · Tap to inspect</string>
+    <string name="dashboard_envelopes_empty">No budget envelopes configured yet.</string>
+    <string name="dashboard_amount_of">of %1$s</string>
+    <string name="dashboard_brazil_commitments_title">Brazil Commitments</string>
+    <string name="dashboard_brazil_commitments_empty">No active installment contracts scheduled for this month.</string>
+    <string name="dashboard_installment_fallback_category">Installment</string>
+    <string name="dashboard_approx_amount">≈ %1$s</string>
+    <string name="dashboard_categories_summary_title">Categories Summary</string>
+    <string name="dashboard_categories_summary_subtitle">Planned vs Actual · Tap to view entries</string>
+    <string name="dashboard_open_category_cd">Open %1$s</string>
+
+    <!-- Month Details -->
+    <string name="month_details_title">%1$s %2$d</string>
+    <string name="month_details_kpi_planned">PLANNED</string>
+    <string name="month_details_kpi_actual">ACTUAL</string>
+    <string name="month_details_kpi_available">AVAILABLE</string>
+    <string name="month_details_empty_title">No categories match this filter</string>
+    <string name="month_details_empty_subtitle">Try clearing a filter or create a new category for %1$s.</string>
+    <string name="month_details_uncategorized_title">Uncategorized Entries</string>
+    <string name="month_details_new_category_button">New %1$s Category</string>
+    <string name="month_details_reconciliation_line">%1$s of %2$s · Left %3$s</string>
+    <string name="month_details_add_entry_to_category_cd">Add entry to %1$s</string>
+    <string name="month_details_category_options_cd">Category options</string>
+    <string name="month_details_edit_category">Edit category</string>
+    <string name="month_details_delete_category">Delete category</string>
+    <string name="month_details_category_empty">No entries recorded this month. Tap + to add one.</string>
+    <string name="month_details_entry_actions_cd">Entry actions</string>
+    <string name="month_details_edit_entry">Edit entry</string>
+    <string name="month_details_delete_entry">Delete entry</string>
+    <string name="month_details_installment_paid">Paid installment</string>
+    <string name="month_details_installment_scheduled">Scheduled installment</string>
+    <string name="month_details_installment_actions_cd">Installment actions</string>
+    <string name="month_details_edit_contract">Edit contract</string>
+    <string name="month_details_delete_contract">Delete contract</string>
+    <string name="member_shared_fallback">Shared</string>
+
+    <!-- Goals -->
+    <string name="goals_title">Financial Goals</string>
+    <string name="goals_new_button">New Goal</string>
+    <string name="goals_total_saved_progress">TOTAL SAVED PROGRESS</string>
+    <string name="goals_empty_title">No goals registered yet.</string>
+    <string name="goals_empty_subtitle">Tap \'+ New Goal\' above to create financial targets and link them to a bucket for automatic pace forecasts.</string>
+    <string name="goals_reached">Goal reached!</string>
+    <string name="goals_log_contributions_hint">Log contributions in \'%1$s\' to forecast completion.</string>
+    <string name="goals_actions_cd">Goal actions</string>
+    <string name="goals_edit">Edit goal</string>
+    <string name="goals_delete">Delete goal</string>
+    <string name="goals_ratio_format">%1$s / %2$s</string>
+    <string name="goals_slash_target">/ %1$s</string>
+    <string name="goals_percent_format">%1$d%%</string>
+
+    <!-- History -->
+    <string name="history_title">History &amp; Logs</string>
+    <string name="history_search_placeholder">Search description or member…</string>
+    <string name="history_empty_year">No entries recorded in this year yet.</string>
+    <string name="history_empty_filter">No transactions match your search or filter.</string>
+    <string name="history_row_meta">%1$s · %2$s</string>
+
+    <!-- Profile & Settings -->
+    <string name="profile_title">Profile &amp; Settings</string>
+    <string name="profile_subtitle">Account &amp; Household Workspace</string>
+    <string name="profile_status_synced">Synced</string>
+    <string name="profile_status_offline">Offline</string>
+    <string name="profile_status_local_mode">Local Mode</string>
+    <string name="profile_stat_currency">CURRENCY</string>
+    <string name="profile_stat_member">MEMBER</string>
+    <string name="profile_stat_cycle">CYCLE</string>
+    <string name="profile_cycle_year">Year %1$d</string>
+    <string name="profile_section_data_sync">DATA &amp; SYNC</string>
+    <string name="profile_sync_cloud_title">Cloud Synchronization</string>
+    <string name="profile_sync_offline_title">Offline Mode</string>
+    <string name="profile_sync_local_title">Local Mode (Firebase not configured)</string>
+    <string name="profile_sync_local_subtitle">Offline-only Room storage · %1$s</string>
+    <string name="profile_sync_workspace_subtitle">Workspace: %1$s</string>
+    <string name="profile_section_view_entries">VIEW ENTRIES FROM</string>
+    <string name="profile_filter_all_members">All Members</string>
+    <string name="profile_section_language">LANGUAGE</string>
+    <string name="profile_language_system">System Default</string>
+    <string name="profile_language_english">English</string>
+    <string name="profile_language_pt_br">Português (Brasil)</string>
+    <string name="profile_section_demo">DEMO &amp; SAMPLE DATA</string>
+    <string name="profile_demo_title">Sample Multi-Currency Budget</string>
+    <string name="profile_demo_loaded_desc">Sample EUR/BRL budget is loaded. Reset anytime in one tap without removing your own entries.</string>
+    <string name="profile_demo_empty_desc">Populate the selected month with sample inflows, outflows, Brazil categories, active 1/N installments, and bucket-linked goals.</string>
+    <string name="profile_demo_reload">Reload Sample</string>
+    <string name="profile_demo_load">Load Sample Budget</string>
+    <string name="profile_demo_clear">Clear Sample</string>
+
+    <!-- Delete confirmations -->
+    <string name="delete_category_title">Delete Category</string>
+    <string name="delete_category_message">Do you want to delete the category \"%1$s\" only in %2$s %3$d, or from all months and years?\nAll entries in this category will also be deleted.</string>
+    <string name="delete_entry_title">Delete Entry</string>
+    <string name="delete_entry_message">Do you want to delete the entry \"%1$s\" (%2$s) only in %3$s %4$d, or from all months and years?</string>
+    <string name="delete_only_month">Only %1$s</string>
+    <string name="delete_all_months_years">All months &amp; years</string>
+    <string name="delete_installment_title">Delete Installment Contract</string>
+    <string name="delete_installment_message">Are you sure you want to delete the installment contract \"%1$s\"?</string>
+    <string name="delete_year_title">Delete Year %1$d</string>
+    <string name="delete_year_message">Are you sure you want to delete all data (categories, entries, and exchange rates) for year %1$d?</string>
+    <string name="delete_goal_title">Delete Goal</string>
+    <string name="delete_goal_message">Are you sure you want to delete the goal \"%1$s\"?</string>
+
+    <!-- Bucket Dialog -->
+    <string name="bucket_dialog_title">New Bucket / Envelope</string>
+    <string name="bucket_dialog_description">Add a custom bucket to group expense categories and track actual vs. planned budget progress.</string>
+    <string name="bucket_dialog_name_label">Bucket Name (e.g., Investments, Leisure) *</string>
+    <string name="bucket_dialog_new_name_label">New bucket name *</string>
+    <string name="bucket_dialog_name_error">Please enter the bucket name</string>
+
+    <!-- Category Dialog -->
+    <string name="category_dialog_edit_title">Edit Category (%1$s) — %2$s %3$d</string>
+    <string name="category_dialog_new_title">New Category (%1$s) — %2$s %3$d</string>
+    <string name="category_dialog_name_label">Category Name *</string>
+    <string name="category_dialog_name_error">Please enter the category name</string>
+    <string name="category_dialog_bucket_label">Envelope / Bucket *</string>
+    <string name="category_dialog_bucket_error">Please select a required bucket</string>
+    <string name="category_dialog_planned_inflows">Planned Inflows (%1$s): %2$s</string>
+    <string name="category_dialog_in_brl">In BRL: %1$s</string>
+    <string name="category_dialog_value_mode_label">Planned Value Mode</string>
+    <string name="category_dialog_mode_fixed">Fixed Value</string>
+    <string name="category_dialog_mode_percentage" formatted="false">% of Planned Inflows</string>
+    <string name="category_dialog_percentage_label" formatted="false">Percentage of Inflows (%) *</string>
+    <string name="category_dialog_percentage_error">Please enter a valid percentage greater than 0</string>
+    <string name="category_dialog_planned_amount_label">Planned Amount (%1$s)</string>
+    <string name="category_dialog_calculated_amount">Amount to be added (%1$s of Inflows): %2$s</string>
+    <string name="category_dialog_percentage_auto_note">Automatically updates whenever Planned Inflows change.</string>
+    <string name="category_dialog_subsequent_edit_prompt">Do you want to apply this change to subsequent months (%1$s to %2$s) or only in %1$s?</string>
+    <string name="category_dialog_subsequent_create_prompt">Do you want to create this category in subsequent months (%1$s to %2$s) or only in %1$s?</string>
+    <string name="dialog_only_month">Only %1$s</string>
+    <string name="dialog_month_and_following">%1$s and following</string>
+
+    <!-- Exchange Rate Dialog -->
+    <string name="exchange_rate_dialog_title">Euro Exchange Rate — %1$s %2$d</string>
+    <string name="exchange_rate_dialog_description">Set the manual Euro exchange rate (1 € in R$) to convert Brazil commitments for this month.</string>
+    <string name="exchange_rate_dialog_input_label">1 EUR (€) = BRL (R$) *</string>
+    <string name="exchange_rate_dialog_error">Please enter a valid exchange rate greater than zero</string>
+
+    <!-- Goal Dialog -->
+    <string name="goal_dialog_edit_title">Edit Goal / Target</string>
+    <string name="goal_dialog_new_title">New Goal / Target</string>
+    <string name="goal_dialog_title_label">Title (e.g., Emergency Fund, Trip) *</string>
+    <string name="goal_dialog_title_error">Please enter the goal title</string>
+    <string name="goal_dialog_target_label">Target (%1$s) *</string>
+    <string name="goal_dialog_target_error">Please enter a target greater than zero</string>
+    <string name="goal_dialog_saved_label">Initial / Extra Saved (%1$s)</string>
+    <string name="goal_dialog_bucket_label">Link to an Envelope / Bucket (calculates progress and completion date)</string>
+    <string name="goal_dialog_priority_label">Priority / Timeframe</string>
+    <string name="goal_dialog_notes_label">Notes (optional)</string>
+
+    <!-- Household Sync Dialog & Auth Feedback -->
+    <string name="sync_dialog_firebase_title">Firebase Auth &amp; Workspace</string>
+    <string name="sync_dialog_local_title">Local Workspace</string>
+    <string name="sync_dialog_firebase_desc">Share the same Workspace Code (Household ID) across devices to synchronize in real time via Cloud Firestore.</string>
+    <string name="sync_dialog_local_desc">Customize your local profile and budget workspace. All data is stored privately on this device.</string>
+    <string name="sync_dialog_your_name_label">Your Name</string>
+    <string name="sync_dialog_budget_name_label">Budget Name</string>
+    <string name="sync_dialog_workspace_code_label">Workspace Code (Household ID)</string>
+    <string name="sync_dialog_local_card_title">Local Mode (Firebase not configured)</string>
+    <string name="sync_dialog_local_card_desc">Finner is running fully offline with local Room storage. To enable optional cloud sync and sign-in, copy app/google-services.json.example to app/google-services.json with your Firebase project config and rebuild.</string>
+    <string name="sync_dialog_signed_in_as">Signed in to Firebase: %1$s</string>
+    <string name="sync_dialog_sign_out">Sign Out of Firebase</string>
+    <string name="sync_dialog_google_section">1. Google Sign-In</string>
+    <string name="sync_dialog_web_client_id_label">Web Client ID (Firebase OAuth 2.0)</string>
+    <string name="sync_dialog_sign_in_google">Sign in with Google</string>
+    <string name="sync_dialog_email_section">2. Email &amp; Password (Firebase Auth)</string>
+    <string name="sync_dialog_email_label">Email</string>
+    <string name="sync_dialog_password_label">Password (min. 6 characters)</string>
+    <string name="sync_dialog_sign_in_email">Sign In / Create Account with Email</string>
+    <string name="sync_dialog_save_workspace">Save Workspace</string>
+    <string name="auth_feedback_signed_in_email">Signed in as %1$s</string>
+    <string name="auth_feedback_email_failed">Email authentication failed</string>
+    <string name="auth_feedback_signed_in_google">Signed in with Google (%1$s)</string>
+    <string name="auth_feedback_google_failed">Google Sign-In failed</string>
+    <string name="auth_feedback_signed_out">Firebase session signed out.</string>
+    <string name="auth_feedback_firebase_not_configured">Local Mode: Firebase is not configured in this build.</string>
+    <string name="auth_feedback_missing_web_client_id">Enable the Google provider in Firebase Console (Authentication &gt; Sign-in method) and enter the Web Client ID or update google-services.json.</string>
+    <string name="auth_feedback_invalid_google_credential">Invalid Google credential returned by the system.</string>
+
+    <!-- Quick Transaction Modal -->
+    <string name="tx_modal_edit_title">Edit Entry — %1$s %2$d</string>
+    <string name="tx_modal_new_title">New Entry — %1$s %2$d</string>
+    <string name="tx_modal_mode_single">Single</string>
+    <string name="tx_modal_mode_installment">Installment (1/N)</string>
+    <string name="tx_modal_desc_installment_label">Contract / Installment Description *</string>
+    <string name="tx_modal_desc_single_label">Description (e.g., Groceries, Salary) *</string>
+    <string name="tx_modal_desc_error">Please enter a description</string>
+    <string name="tx_modal_amount_installment_label">Installment Amount (€) *</string>
+    <string name="tx_modal_amount_single_label">Amount (€) *</string>
+    <string name="tx_modal_amount_error">Please enter a valid amount greater than zero</string>
+    <string name="tx_modal_initial_installment_edit_label">Initial Installment *</string>
+    <string name="tx_modal_initial_installment_month_label">Installment in %1$s *</string>
+    <string name="tx_modal_total_installments_label">Total Installments *</string>
+    <string name="tx_modal_installment_error">Please enter valid installments (e.g., 1 of 3)</string>
+    <string name="tx_modal_member_label">Responsible / Family Member</string>
+    <string name="tx_modal_category_income_label">Category *</string>
+    <string name="tx_modal_category_expense_label">Category &amp; Envelope *</string>
+    <string name="tx_modal_category_error">Please select a required category</string>
+    <string name="tx_modal_new_category_chip">+ New Category</string>
+    <string name="tx_modal_subsequent_edit_prompt">Do you want to apply this change to subsequent months (%1$s to %2$s) or only in %1$s?</string>
+    <string name="tx_modal_subsequent_inflow_prompt">Do you want to add this inflow to subsequent months (%1$s to %2$s) or only in %1$s? (Each month remains independent for later edits)</string>
+    <string name="tx_modal_save_installment">Save Installment (%1$d/%2$d)</string>
+    <string name="tx_modal_save_transaction">Save Transaction</string>
 
     <!-- Installment paid toggle confirmation & date-restriction feedback -->
     <string name="installment_toggle_restricted_past">Installments can only be marked or unmarked as paid during the current calendar month. Past months are locked.</string>

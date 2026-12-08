@@ -20,6 +20,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
+import com.lrds.finner.R
 import com.lrds.finner.ui.theme.FinnerTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -29,6 +32,7 @@ fun BucketDialog(
     onSaveBucket: (bucketName: String) -> Unit,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val resources = LocalResources.current
     var bucketName by remember { mutableStateOf("") }
     var bucketError by remember { mutableStateOf<String?>(null) }
 
@@ -50,12 +54,12 @@ fun BucketDialog(
             verticalArrangement = Arrangement.spacedBy(spacing.md),
         ) {
             Text(
-                text = "New Bucket / Envelope",
+                text = stringResource(R.string.bucket_dialog_title),
                 style = typography.titleLarge,
                 color = colors.onSurface,
             )
             Text(
-                text = "Add a custom bucket to group expense categories and track actual vs. planned budget progress.",
+                text = stringResource(R.string.bucket_dialog_description),
                 style = typography.bodyMedium,
                 color = colors.onSurfaceVariant,
             )
@@ -65,7 +69,7 @@ fun BucketDialog(
                     bucketName = it
                     bucketError = null
                 },
-                label = { Text("Bucket Name (e.g., Investments, Leisure) *") },
+                label = { Text(stringResource(R.string.bucket_dialog_name_label)) },
                 isError = bucketError != null,
                 supportingText = bucketError?.let { err -> { Text(err) } },
                 singleLine = true,
@@ -80,13 +84,13 @@ fun BucketDialog(
                     onClick = onDismiss,
                     modifier = Modifier.weight(1f),
                 ) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.action_cancel))
                 }
                 Button(
                     onClick = {
                         val clean = bucketName.trim()
                         if (clean.isEmpty()) {
-                            bucketError = "Please enter the bucket name"
+                            bucketError = resources.getString(R.string.bucket_dialog_name_error)
                         } else {
                             onSaveBucket(clean)
                             onDismiss()
@@ -94,7 +98,7 @@ fun BucketDialog(
                     },
                     modifier = Modifier.weight(1f),
                 ) {
-                    Text("Add")
+                    Text(stringResource(R.string.action_add))
                 }
             }
 

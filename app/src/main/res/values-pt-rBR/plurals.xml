@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="categories_count">
+        <item quantity="one">%1$d categoria</item>
+        <item quantity="many">%1$d categorias</item>
+        <item quantity="other">%1$d categorias</item>
+    </plurals>
+
+    <plurals name="installments_active_badge">
+        <item quantity="one">%1$d ativa</item>
+        <item quantity="many">%1$d ativas</item>
+        <item quantity="other">%1$d ativas</item>
+    </plurals>
+
+    <plurals name="goals_active_summary">
+        <item quantity="one">%1$d meta ativa · %2$d%% concluído</item>
+        <item quantity="many">%1$d metas ativas · %2$d%% concluído</item>
+        <item quantity="other">%1$d metas ativas · %2$d%% concluído</item>
+    </plurals>
+
+    <plurals name="goals_forecast_estimate">
+        <item quantity="one">Prev. %1$s %2$d (~%3$d mês a %4$s/mês)</item>
+        <item quantity="many">Prev. %1$s %2$d (~%3$d meses a %4$s/mês)</item>
+        <item quantity="other">Prev. %1$s %2$d (~%3$d meses a %4$s/mês)</item>
+    </plurals>
+
+    <plurals name="history_transactions_count">
+        <item quantity="one">%1$d lançamento registrado</item>
+        <item quantity="many">%1$d lançamentos registrados</item>
+        <item quantity="other">%1$d lançamentos registrados</item>
+    </plurals>
+</resources>

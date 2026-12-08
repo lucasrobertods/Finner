@@ -45,10 +45,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation3.runtime.NavKey
+import com.lrds.finner.R
 import com.lrds.finner.core.currency.CurrencyConverter
+import com.lrds.finner.core.i18n.LocaleFormatters
+import com.lrds.finner.core.i18n.currentAppLocale
 import com.lrds.finner.data.local.entity.CurrencyCode
 import com.lrds.finner.data.local.entity.TransactionEntity
 import com.lrds.finner.data.local.entity.TransactionType
@@ -96,6 +101,7 @@ fun HistoryScreen(
         filteredTransactions.groupBy { it.date }
     }
 
+    val appLocale = currentAppLocale()
     val colors = FinnerTheme.colors
     val spacing = FinnerTheme.spacing
     val shapes = FinnerTheme.shapes
@@ -125,12 +131,16 @@ fun HistoryScreen(
             item(key = "history_header") {
                 Column(verticalArrangement = Arrangement.spacedBy(spacing.xxs)) {
                     Text(
-                        text = "History & Logs",
+                        text = stringResource(R.string.history_title),
                         style = typography.titleLarge,
                         color = colors.onSurface,
                     )
                     Text(
-                        text = "${filteredTransactions.size} ${if (filteredTransactions.size == 1) "transaction" else "transactions"} recorded",
+                        text = pluralStringResource(
+                            R.plurals.history_transactions_count,
+                            filteredTransactions.size,
+                            filteredTransactions.size,
+                        ),
                         style = typography.bodySmall,
                         color = colors.onSurfaceVariant,
                     )
@@ -144,7 +154,7 @@ fun HistoryScreen(
                     onValueChange = { searchQuery = it },
                     placeholder = {
                         Text(
-                            text = "Search description or member...",
+                            text = stringResource(R.string.history_search_placeholder),
                             style = typography.bodyMedium,
                             color = colors.onSurfaceVariant,
                         )
@@ -173,28 +183,28 @@ fun HistoryScreen(
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(spacing.sm)) {
                     item {
                         FinnerFilterPill(
-                            label = "All",
+                            label = stringResource(R.string.action_all),
                             selected = selectedType == null,
                             onClick = { selectedType = null },
                         )
                     }
                     item {
                         FinnerFilterPill(
-                            label = "Inflows",
+                            label = stringResource(TransactionType.INCOME.shortLabelRes),
                             selected = selectedType == TransactionType.INCOME,
                             onClick = { selectedType = TransactionType.INCOME },
                         )
                     }
                     item {
                         FinnerFilterPill(
-                            label = "Outflows",
+                            label = stringResource(TransactionType.EXPENSE_LOCAL.shortLabelRes),
                             selected = selectedType == TransactionType.EXPENSE_LOCAL,
                             onClick = { selectedType = TransactionType.EXPENSE_LOCAL },
                         )
                     }
                     item {
                         FinnerFilterPill(
-                            label = "Brazil",
+                            label = stringResource(TransactionType.EXPENSE_BRAZIL.shortLabelRes),
                             selected = selectedType == TransactionType.EXPENSE_BRAZIL,
                             onClick = { selectedType = TransactionType.EXPENSE_BRAZIL },
                         )
@@ -206,11 +216,9 @@ fun HistoryScreen(
                 item(key = "history_empty") {
                     FinnerSectionCard {
                         Text(
-                            text = if (transactions.isEmpty()) {
-                                "No entries recorded in this year yet."
-                            } else {
-                                "No transactions match your search or filter."
-                            },
+                            text = stringResource(
+                                if (transactions.isEmpty()) R.string.history_empty_year else R.string.history_empty_filter,
+                            ),
                             style = typography.bodyMedium,
                             color = colors.onSurfaceVariant,
                         )
@@ -220,7 +228,7 @@ fun HistoryScreen(
                 groupedByDate.forEach { (date, dayTransactions) ->
                     item(key = "header_$date") {
                         Text(
-                            text = date.toString(),
+                            text = LocaleFormatters.formatLocalDate(date, appLocale),
                             style = typography.labelSmall,
                             color = colors.onSurfaceVariant,
                             modifier = Modifier.padding(top = spacing.xs, start = spacing.xs),
@@ -292,6 +300,7 @@ private fun HistoryTransactionRow(
     onEdit: () -> Unit,
     onDelete: () -> Unit,
 ) {
+    val appLocale = currentAppLocale()
     val colors = FinnerTheme.colors
     val spacing = FinnerTheme.spacing
     val sizes = FinnerTheme.sizes
@@ -344,7 +353,11 @@ private fun HistoryTransactionRow(
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = "${transaction.type.label} · ${transaction.userDisplayName.ifBlank { "Shared" }}",
+                text = stringResource(
+                    R.string.history_row_meta,
+                    stringResource(transaction.type.labelRes),
+                    transaction.userDisplayName.ifBlank { stringResource(R.string.member_shared_fallback) },
+                ),
                 style = typography.bodySmall,
                 color = colors.onSurfaceVariant,
                 maxLines = 1,
@@ -352,8 +365,14 @@ private fun HistoryTransactionRow(
             )
         }
 
+        val signedAmountCents = if (isIncome) transaction.amountCents else -transaction.amountCents
         Text(
-            text = (if (isIncome) "+ " else "- ") + CurrencyConverter.formatCents(transaction.amountCents, transaction.currency),
+            text = CurrencyConverter.formatCents(
+                signedAmountCents,
+                transaction.currency,
+                includeSign = true,
+                locale = appLocale,
+            ),
             style = FinnerTheme.numericStyles.rowAmountBold,
             color = if (isIncome) colors.inflow else colors.onSurface,
         )
@@ -365,7 +384,7 @@ private fun HistoryTransactionRow(
             ) {
                 Icon(
                     imageVector = Icons.Default.MoreHoriz,
-                    contentDescription = "Entry actions",
+                    contentDescription = stringResource(R.string.month_details_entry_actions_cd),
                     tint = colors.onSurfaceVariant,
                     modifier = Modifier.size(sizes.iconMd),
                 )
@@ -382,7 +401,7 @@ private fun HistoryTransactionRow(
                             modifier = Modifier.size(sizes.iconMd),
                         )
                     },
-                    text = { Text("Edit entry") },
+                    text = { Text(stringResource(R.string.month_details_edit_entry)) },
                     onClick = {
                         menuExpanded = false
                         onEdit()
@@ -397,7 +416,7 @@ private fun HistoryTransactionRow(
                             modifier = Modifier.size(sizes.iconMd),
                         )
                     },
-                    text = { Text("Delete entry", color = colors.error) },
+                    text = { Text(stringResource(R.string.month_details_delete_entry), color = colors.error) },
                     onClick = {
                         menuExpanded = false
                         onDelete()

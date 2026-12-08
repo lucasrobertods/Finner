@@ -49,12 +49,16 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation3.runtime.NavKey
 import com.lrds.finner.R
 import com.lrds.finner.core.currency.CurrencyConverter
+import com.lrds.finner.core.i18n.LocaleFormatters
+import com.lrds.finner.core.i18n.currentAppLocale
+import com.lrds.finner.core.i18n.localizedBucketName
 import com.lrds.finner.data.local.entity.CurrencyCode
 import com.lrds.finner.data.local.entity.TransactionType
 import com.lrds.finner.domain.model.ActiveInstallmentItem
@@ -74,16 +78,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.launch
-
-val MONTH_SHORT_LABELS = listOf(
-    "JAN", "FEB", "MAR", "APR", "MAY", "JUN",
-    "JUL", "AUG", "SEP", "OCT", "NOV", "DEC",
-)
-
-val MONTH_FULL_NAMES = listOf(
-    "January", "February", "March", "April", "May", "June",
-    "July", "August", "September", "October", "November", "December",
-)
 
 @Composable
 fun MonthlyDashboardScreen(
@@ -138,10 +132,11 @@ fun MonthlyDashboardScreen(
         }
     }
 
+    val appLocale = currentAppLocale()
     val activePageIndex = pagerState.currentPage.coerceIn(0, (safeAvailableMonths.size - 1).coerceAtLeast(0))
     val activeMonthNumber = safeAvailableMonths.getOrElse(activePageIndex) { selectedMonth }
-    val visibleMonthLabels = remember(safeAvailableMonths) {
-        safeAvailableMonths.map { m -> MONTH_SHORT_LABELS[(m - 1).coerceIn(0, 11)] }
+    val visibleMonthLabels = remember(safeAvailableMonths, appLocale) {
+        safeAvailableMonths.map { m -> LocaleFormatters.monthShortLabel(m, appLocale) }
     }
 
     Column(
@@ -166,9 +161,8 @@ fun MonthlyDashboardScreen(
             modifier = Modifier.fillMaxSize(),
         ) { pageIndex ->
             val pageMonthNumber = safeAvailableMonths.getOrElse(pageIndex) { activeMonthNumber }
-            val pageMonthZeroBased = (pageMonthNumber - 1).coerceIn(0, 11)
             val monthData = monthlyDataByMonth[pageMonthNumber]
-            val pageMonthFullName = MONTH_FULL_NAMES[pageMonthZeroBased]
+            val pageMonthFullName = LocaleFormatters.monthFullName(pageMonthNumber, appLocale)
             if (monthData != null) {
                 MonthlySummaryHomePage(
                     monthFullName = pageMonthFullName,
@@ -188,7 +182,7 @@ fun MonthlyDashboardScreen(
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
-                        text = "Loading $pageMonthFullName...",
+                        text = stringResource(R.string.dashboard_loading_month, pageMonthFullName),
                         style = FinnerTheme.typography.bodyMedium,
                         color = FinnerTheme.colors.onSurfaceVariant,
                     )
@@ -248,6 +242,7 @@ private fun MonthlySummaryHomePage(
     val brazilPlannedBrl = remember(brazilCategories) { brazilCategories.sumOf { it.previstoCents } }
     val brazilActualBrl = remember(brazilCategories) { brazilCategories.sumOf { it.realizadoCents } }
 
+    val appLocale = currentAppLocale()
     val colors = FinnerTheme.colors
     val spacing = FinnerTheme.spacing
     val shapes = FinnerTheme.shapes
@@ -275,13 +270,13 @@ private fun MonthlySummaryHomePage(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(
-                    text = "ACTUAL SPARE CASH · ${monthFullName.uppercase()}",
+                    text = stringResource(R.string.dashboard_actual_spare_cash, monthFullName.uppercase(appLocale)),
                     style = typography.labelSmall,
                     color = colors.onSurfaceVariant,
                 )
                 Spacer(modifier = Modifier.height(spacing.compactPillVertical))
                 Text(
-                    text = CurrencyConverter.formatCents(data.faltaSobraEurCents, CurrencyCode.EUR),
+                    text = CurrencyConverter.formatCents(data.faltaSobraEurCents, CurrencyCode.EUR, locale = appLocale),
                     style = FinnerTheme.numericStyles.heroAmount,
                     color = colors.onSurface,
                 )
@@ -296,7 +291,10 @@ private fun MonthlySummaryHomePage(
                     color = plannedContainer,
                 ) {
                     Text(
-                        text = "Planned ${CurrencyConverter.formatCents(data.plannedSpareCashEurCents, CurrencyCode.EUR)}",
+                        text = stringResource(
+                            R.string.dashboard_planned_pill,
+                            CurrencyConverter.formatCents(data.plannedSpareCashEurCents, CurrencyCode.EUR, locale = appLocale),
+                        ),
                         style = typography.labelMedium,
                         color = plannedColor,
                         modifier = Modifier.padding(
@@ -316,23 +314,23 @@ private fun MonthlySummaryHomePage(
                 ) {
                     CircularQuickActionButton(
                         icon = Icons.Default.Add,
-                        label = "Add",
+                        label = stringResource(R.string.dashboard_action_add),
                         onClick = onAddTransaction,
                         emphasized = true,
                     )
                     CircularQuickActionButton(
                         icon = Icons.Default.CurrencyExchange,
-                        label = "Rate",
+                        label = stringResource(R.string.dashboard_action_rate),
                         onClick = onEditExchangeRate,
                     )
                     CircularQuickActionButton(
                         icon = Icons.Default.AccountBalanceWallet,
-                        label = "Bucket",
+                        label = stringResource(R.string.dashboard_action_bucket),
                         onClick = onAddBucket,
                     )
                     CircularQuickActionButton(
                         icon = Icons.AutoMirrored.Filled.FormatListBulleted,
-                        label = "Details",
+                        label = stringResource(R.string.dashboard_action_details),
                         onClick = { onOpenDetails(MonthDetailsFilter()) },
                     )
                 }
@@ -373,12 +371,12 @@ private fun MonthlySummaryHomePage(
                 ) {
                     Column {
                         Text(
-                            text = "Categories Summary",
+                            text = stringResource(R.string.dashboard_categories_summary_title),
                             style = typography.titleMediumBold,
                             color = colors.onSurface,
                         )
                         Text(
-                            text = "Planned vs Actual · Tap to view entries",
+                            text = stringResource(R.string.dashboard_categories_summary_subtitle),
                             style = typography.bodySmall,
                             color = colors.onSurfaceVariant,
                         )
@@ -388,10 +386,10 @@ private fun MonthlySummaryHomePage(
                 Spacer(modifier = Modifier.height(spacing.md))
 
                 CategorySummaryRow(
-                    title = "Inflows (€)",
+                    title = stringResource(TransactionType.INCOME.labelRes),
                     count = incomeCategories.size,
-                    actualFormatted = CurrencyConverter.formatCents(incomeActualEur, CurrencyCode.EUR),
-                    plannedFormatted = CurrencyConverter.formatCents(incomePlannedEur, CurrencyCode.EUR),
+                    actualFormatted = CurrencyConverter.formatCents(incomeActualEur, CurrencyCode.EUR, locale = appLocale),
+                    plannedFormatted = CurrencyConverter.formatCents(incomePlannedEur, CurrencyCode.EUR, locale = appLocale),
                     icon = Icons.Default.ArrowDownward,
                     accentColor = colors.inflow,
                     onClick = { onOpenDetails(MonthDetailsFilter(initialType = TransactionType.INCOME)) },
@@ -403,10 +401,10 @@ private fun MonthlySummaryHomePage(
                 )
 
                 CategorySummaryRow(
-                    title = "Outflows (€)",
+                    title = stringResource(TransactionType.EXPENSE_LOCAL.labelRes),
                     count = localExpenseCategories.size,
-                    actualFormatted = CurrencyConverter.formatCents(localActualEur, CurrencyCode.EUR),
-                    plannedFormatted = CurrencyConverter.formatCents(localPlannedEur, CurrencyCode.EUR),
+                    actualFormatted = CurrencyConverter.formatCents(localActualEur, CurrencyCode.EUR, locale = appLocale),
+                    plannedFormatted = CurrencyConverter.formatCents(localPlannedEur, CurrencyCode.EUR, locale = appLocale),
                     icon = Icons.Default.ArrowUpward,
                     accentColor = colors.outflow,
                     onClick = { onOpenDetails(MonthDetailsFilter(initialType = TransactionType.EXPENSE_LOCAL)) },
@@ -418,10 +416,10 @@ private fun MonthlySummaryHomePage(
                 )
 
                 CategorySummaryRow(
-                    title = "Brazil (R$)",
+                    title = stringResource(TransactionType.EXPENSE_BRAZIL.labelRes),
                     count = brazilCategories.size,
-                    actualFormatted = CurrencyConverter.formatCents(brazilActualBrl, CurrencyCode.BRL),
-                    plannedFormatted = CurrencyConverter.formatCents(brazilPlannedBrl, CurrencyCode.BRL),
+                    actualFormatted = CurrencyConverter.formatCents(brazilActualBrl, CurrencyCode.BRL, locale = appLocale),
+                    plannedFormatted = CurrencyConverter.formatCents(brazilPlannedBrl, CurrencyCode.BRL, locale = appLocale),
                     icon = Icons.Default.Public,
                     accentColor = colors.brazilAccent,
                     onClick = { onOpenDetails(MonthDetailsFilter(initialType = TransactionType.EXPENSE_BRAZIL)) },
@@ -437,6 +435,7 @@ private fun RevolutEnvelopeBucketsCard(
     onAddBucket: () -> Unit,
     onBucketClick: (String) -> Unit,
 ) {
+    val appLocale = currentAppLocale()
     val colors = FinnerTheme.colors
     val spacing = FinnerTheme.spacing
     val sizes = FinnerTheme.sizes
@@ -451,18 +450,18 @@ private fun RevolutEnvelopeBucketsCard(
         ) {
             Column {
                 Text(
-                    text = "Budget Envelopes",
+                    text = stringResource(R.string.dashboard_envelopes_title),
                     style = typography.titleMediumBold,
                     color = colors.onSurface,
                 )
                 Text(
-                    text = "Actual vs Planned · Tap to inspect",
+                    text = stringResource(R.string.dashboard_envelopes_subtitle),
                     style = typography.bodySmall,
                     color = colors.onSurfaceVariant,
                 )
             }
             Text(
-                text = "+ New",
+                text = stringResource(R.string.action_new_plus),
                 style = typography.labelLarge,
                 color = colors.primary,
                 modifier = Modifier
@@ -475,7 +474,7 @@ private fun RevolutEnvelopeBucketsCard(
         if (envelopes.isEmpty()) {
             Spacer(modifier = Modifier.height(spacing.md))
             Text(
-                text = "No budget envelopes configured yet.",
+                text = stringResource(R.string.dashboard_envelopes_empty),
                 style = typography.bodySmall,
                 color = colors.onSurfaceVariant,
             )
@@ -518,14 +517,14 @@ private fun RevolutEnvelopeBucketsCard(
                                     horizontalArrangement = Arrangement.spacedBy(spacing.compactPillVertical),
                                 ) {
                                     Text(
-                                        text = envelope.bucketName,
+                                        text = localizedBucketName(envelope.bucketName),
                                         style = typography.bodyMediumSemiBold,
                                         color = colors.onSurface,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis,
                                     )
                                     Text(
-                                        text = envelope.formattedPercentage,
+                                        text = envelope.formattedPercentage(appLocale),
                                         style = typography.labelSmall,
                                         color = colors.onSurfaceVariant,
                                     )
@@ -534,12 +533,15 @@ private fun RevolutEnvelopeBucketsCard(
 
                             Column(horizontalAlignment = Alignment.End) {
                                 Text(
-                                    text = CurrencyConverter.formatCents(envelope.actualEurCents, CurrencyCode.EUR),
+                                    text = CurrencyConverter.formatCents(envelope.actualEurCents, CurrencyCode.EUR, locale = appLocale),
                                     style = FinnerTheme.numericStyles.rowAmountBold,
                                     color = colors.onSurface,
                                 )
                                 Text(
-                                    text = "of ${CurrencyConverter.formatCents(envelope.plannedEurCents, CurrencyCode.EUR)}",
+                                    text = stringResource(
+                                        R.string.dashboard_amount_of,
+                                        CurrencyConverter.formatCents(envelope.plannedEurCents, CurrencyCode.EUR, locale = appLocale),
+                                    ),
                                     style = FinnerTheme.numericStyles.metaAmount,
                                     color = if (envelope.plannedEurCents < 0L) {
                                         colors.outflow
@@ -574,6 +576,7 @@ private fun RevolutBrazilCommitmentsPreviewCard(
     onTogglePaid: (ActiveInstallmentItem) -> Unit,
     onEditInstallment: (ActiveInstallmentItem) -> Unit,
 ) {
+    val appLocale = currentAppLocale()
     val colors = FinnerTheme.colors
     val spacing = FinnerTheme.spacing
     val sizes = FinnerTheme.sizes
@@ -591,7 +594,7 @@ private fun RevolutBrazilCommitmentsPreviewCard(
                 horizontalArrangement = Arrangement.spacedBy(spacing.sm),
             ) {
                 Text(
-                    text = "Brazil Commitments",
+                    text = stringResource(R.string.dashboard_brazil_commitments_title),
                     style = typography.titleMediumBold,
                     color = colors.onSurface,
                 )
@@ -601,7 +604,11 @@ private fun RevolutBrazilCommitmentsPreviewCard(
                         color = colors.inflowContainer,
                     ) {
                         Text(
-                            text = "${installments.size} Active",
+                            text = pluralStringResource(
+                                R.plurals.installments_active_badge,
+                                installments.size,
+                                installments.size,
+                            ),
                             style = typography.labelSmall,
                             color = colors.inflow,
                             modifier = Modifier.padding(
@@ -621,7 +628,7 @@ private fun RevolutBrazilCommitmentsPreviewCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "See all",
+                    text = stringResource(R.string.action_see_all),
                     style = typography.labelMedium,
                     color = colors.onSurfaceVariant,
                 )
@@ -637,7 +644,7 @@ private fun RevolutBrazilCommitmentsPreviewCard(
         if (installments.isEmpty()) {
             Spacer(modifier = Modifier.height(spacing.md))
             Text(
-                text = "No active installment contracts scheduled for this month.",
+                text = stringResource(R.string.dashboard_brazil_commitments_empty),
                 style = typography.bodySmall,
                 color = colors.onSurfaceVariant,
             )
@@ -713,7 +720,7 @@ private fun RevolutBrazilCommitmentsPreviewCard(
                             }
                         }
                         Text(
-                            text = item.categoryName.ifBlank { "Installment" },
+                            text = item.categoryName.ifBlank { stringResource(R.string.dashboard_installment_fallback_category) },
                             style = typography.bodySmall,
                             color = colors.onSurfaceVariant,
                             maxLines = 1,
@@ -722,13 +729,16 @@ private fun RevolutBrazilCommitmentsPreviewCard(
                     }
                     Column(horizontalAlignment = Alignment.End) {
                         Text(
-                            text = CurrencyConverter.formatCents(item.amountOriginalCents, item.currency),
+                            text = CurrencyConverter.formatCents(item.amountOriginalCents, item.currency, locale = appLocale),
                             style = FinnerTheme.numericStyles.rowAmountBold,
                             color = colors.onSurface,
                         )
                         if (item.currency == CurrencyCode.BRL) {
                             Text(
-                                text = "≈ ${CurrencyConverter.formatCents(item.amountEurCents, CurrencyCode.EUR)}",
+                                text = stringResource(
+                                    R.string.dashboard_approx_amount,
+                                    CurrencyConverter.formatCents(item.amountEurCents, CurrencyCode.EUR, locale = appLocale),
+                                ),
                                 style = FinnerTheme.numericStyles.metaAmount,
                                 color = colors.onSurfaceVariant,
                             )
@@ -787,7 +797,7 @@ private fun CategorySummaryRow(
                 color = colors.onSurface,
             )
             Text(
-                text = "$count ${if (count == 1) "category" else "categories"}",
+                text = pluralStringResource(R.plurals.categories_count, count, count),
                 style = typography.bodySmall,
                 color = colors.onSurfaceVariant,
             )
@@ -800,7 +810,7 @@ private fun CategorySummaryRow(
                 color = colors.onSurface,
             )
             Text(
-                text = "of $plannedFormatted",
+                text = stringResource(R.string.dashboard_amount_of, plannedFormatted),
                 style = FinnerTheme.numericStyles.metaAmount,
                 color = colors.onSurfaceVariant,
             )
@@ -808,7 +818,7 @@ private fun CategorySummaryRow(
 
         Icon(
             imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-            contentDescription = "Open $title",
+            contentDescription = stringResource(R.string.dashboard_open_category_cd, title),
             tint = colors.onSurfaceVariant,
             modifier = Modifier.size(sizes.iconLg),
         )

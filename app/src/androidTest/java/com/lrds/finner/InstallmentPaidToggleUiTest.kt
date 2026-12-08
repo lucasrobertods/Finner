@@ -6,6 +6,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.test.platform.app.InstrumentationRegistry
 import com.lrds.finner.data.local.entity.CurrencyCode
 import com.lrds.finner.data.local.entity.InstallmentContractEntity
 import com.lrds.finner.data.local.entity.TransactionType
@@ -68,9 +69,10 @@ class InstallmentPaidToggleUiTest {
             }
         }
 
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
         composeRule.onNodeWithText("Car Loan").assertIsDisplayed()
         composeRule.onNodeWithText("6/12").assertIsDisplayed()
-        composeRule.onNodeWithText("Mark as Paid").assertIsDisplayed()
+        composeRule.onNodeWithText(context.getString(R.string.installment_confirm_mark_paid_action)).assertIsDisplayed()
 
         composeRule.onNodeWithTag("installment_confirm_action").performClick()
         assertEquals(1, confirmed)
@@ -93,7 +95,8 @@ class InstallmentPaidToggleUiTest {
             }
         }
 
-        composeRule.onNodeWithText("Unmark as Paid").assertIsDisplayed()
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        composeRule.onNodeWithText(context.getString(R.string.installment_confirm_unmark_paid_action)).assertIsDisplayed()
 
         composeRule.onNodeWithTag("installment_cancel_action").performClick()
         assertEquals(0, confirmed)

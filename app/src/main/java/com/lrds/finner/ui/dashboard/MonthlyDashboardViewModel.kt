@@ -8,6 +8,8 @@ import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.lrds.finner.core.model.AuthFailureReason
+import com.lrds.finner.core.model.HouseholdAuthException
 import com.lrds.finner.core.model.HouseholdAuthManager
 import com.lrds.finner.core.model.HouseholdSession
 import com.lrds.finner.data.local.DemoBudgetSeeder
@@ -38,6 +40,15 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
+sealed interface AuthFeedback {
+    data class SignedInWithEmail(val email: String) : AuthFeedback
+    data class EmailAuthFailed(val errorDetail: String? = null) : AuthFeedback
+    data class SignedInWithGoogle(val identity: String) : AuthFeedback
+    data class GoogleSignInFailed(val errorDetail: String? = null) : AuthFeedback
+    data object SignedOut : AuthFeedback
+    data class KnownFailure(val reason: AuthFailureReason) : AuthFeedback
+}
+
 data class DashboardUiState(
     val selectedYear: Int = LocalDate.now().year,
     val availableYears: List<Int> = listOf(LocalDate.now().year),
@@ -50,7 +61,7 @@ data class DashboardUiState(
         householdId = HouseholdAuthManager.DEFAULT_HOUSEHOLD_ID,
         householdName = HouseholdAuthManager.DEFAULT_HOUSEHOLD_NAME
     ),
-    val authFeedbackMessage: String? = null,
+    val authFeedback: AuthFeedback? = null,
     val cloudSyncState: CloudSyncState = CloudSyncState.LOCAL_ONLY_UNCONFIGURED,
     val hasDemoData: Boolean = false,
     val monthlyDataByMonth: Map<Int, MonthlyDashboardData> = emptyMap(),
@@ -97,7 +108,7 @@ class MonthlyDashboardViewModel(
     private val selectedYear: StateFlow<Int> = periodController.selectedYear
     private val selectedMonth: StateFlow<Int> = periodController.selectedMonth
     private val selectedUserFilter = MutableStateFlow<String?>(null)
-    private val authFeedbackMessage = MutableStateFlow<String?>(null)
+    private val authFeedback = MutableStateFlow<AuthFeedback?>(null)
     private val installmentToggleController = InstallmentPaidToggleController(
         onSaveContract = repository::saveInstallmentContract,
     )
@@ -153,7 +164,7 @@ class MonthlyDashboardViewModel(
     val uiState: StateFlow<DashboardUiState> = combine(
         filterStateFlow,
         authManager.session,
-        authFeedbackMessage,
+        authFeedback,
         domainDataFlow
     ) { filter, session, feedback, bundle ->
         val mergedBucketNames = buildList {
@@ -192,7 +203,7 @@ class MonthlyDashboardViewModel(
             selectedMonth = safeSelectedMonth,
             selectedUserFilter = filter.userFilter,
             session = session,
-            authFeedbackMessage = feedback,
+            authFeedback = feedback,
             cloudSyncState = repository.cloudSyncState,
             hasDemoData = hasDemoData,
             monthlyDataByMonth = bundle.monthsMap,
@@ -251,7 +262,7 @@ class MonthlyDashboardViewModel(
         householdName: String
     ) {
         authManager.updateProfileAndWorkspace(displayName, householdId, householdName)
-        authFeedbackMessage.value = null
+        authFeedback.value = null
     }
 
     fun signInWithEmail(
@@ -267,9 +278,15 @@ class MonthlyDashboardViewModel(
                 displayName = displayName,
                 householdId = householdId
             )
-            authFeedbackMessage.value = result.fold(
-                onSuccess = { "Signed in as ${it.userEmail}" },
-                onFailure = { it.message ?: "Email authentication failed" }
+            authFeedback.value = result.fold(
+                onSuccess = { AuthFeedback.SignedInWithEmail(it.userEmail ?: email) },
+                onFailure = { error ->
+                    if (error is HouseholdAuthException) {
+                        AuthFeedback.KnownFailure(error.reason)
+                    } else {
+                        AuthFeedback.EmailAuthFailed(error.message)
+                    }
+                }
             )
         }
     }
@@ -287,22 +304,28 @@ class MonthlyDashboardViewModel(
                 displayName = displayName,
                 householdId = householdId
             )
-            authFeedbackMessage.value = result.fold(
-                onSuccess = { "Signed in with Google (${it.userEmail ?: it.userDisplayName})" },
-                onFailure = { it.message ?: "Google Sign-In failed" }
+            authFeedback.value = result.fold(
+                onSuccess = { AuthFeedback.SignedInWithGoogle(it.userEmail ?: it.userDisplayName) },
+                onFailure = { error ->
+                    if (error is HouseholdAuthException) {
+                        AuthFeedback.KnownFailure(error.reason)
+                    } else {
+                        AuthFeedback.GoogleSignInFailed(error.message)
+                    }
+                }
             )
         }
     }
 
     fun signOut() {
         authManager.signOut()
-        authFeedbackMessage.value = "Firebase session signed out."
+        authFeedback.value = AuthFeedback.SignedOut
     }
 
     fun getConfiguredWebClientId(): String? = authManager.getConfiguredWebClientId()
 
     fun clearAuthFeedback() {
-        authFeedbackMessage.value = null
+        authFeedback.value = null
     }
 
     fun updateExchangeRate(month: Int, newRate: Double, year: Int = selectedYear.value) {

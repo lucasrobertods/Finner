@@ -5,6 +5,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -33,9 +35,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation3.runtime.NavKey
+import com.lrds.finner.R
+import com.lrds.finner.core.i18n.AppLanguageOption
 import com.lrds.finner.data.remote.CloudSyncState
 import com.lrds.finner.ui.dashboard.components.FinnerSectionCard
 import com.lrds.finner.ui.history.FinnerFilterPill
@@ -45,6 +50,7 @@ import com.lrds.finner.ui.theme.FinnerTheme
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ProfileScreen(
     selectedYear: Int,
@@ -60,6 +66,8 @@ fun ProfileScreen(
     hasDemoData: Boolean = false,
     onLoadSampleBudget: () -> Unit = {},
     onClearSampleBudget: () -> Unit = {},
+    selectedLanguageOption: AppLanguageOption = AppLanguageOption.SYSTEM,
+    onLanguageSelected: (AppLanguageOption) -> Unit = {},
     modifier: Modifier = Modifier,
     topBar: @Composable () -> Unit = {},
     reselectEvents: Flow<NavKey> = emptyFlow(),
@@ -114,12 +122,12 @@ fun ProfileScreen(
             item(key = "profile_header") {
                 Column(verticalArrangement = Arrangement.spacedBy(spacing.xxs)) {
                     Text(
-                        text = "Profile & Settings",
+                        text = stringResource(R.string.profile_title),
                         style = typography.titleLarge,
                         color = colors.onSurface,
                     )
                     Text(
-                        text = "Account & Household Workspace",
+                        text = stringResource(R.string.profile_subtitle),
                         style = typography.bodySmall,
                         color = colors.onSurfaceVariant,
                     )
@@ -172,11 +180,13 @@ fun ProfileScreen(
                             },
                         ) {
                             Text(
-                                text = when (cloudSyncState) {
-                                    CloudSyncState.CLOUD_CONNECTED -> "Synced"
-                                    CloudSyncState.OFFLINE_LOCAL_ONLY -> "Offline"
-                                    CloudSyncState.LOCAL_ONLY_UNCONFIGURED -> "Local Mode"
-                                },
+                                text = stringResource(
+                                    when (cloudSyncState) {
+                                        CloudSyncState.CLOUD_CONNECTED -> R.string.profile_status_synced
+                                        CloudSyncState.OFFLINE_LOCAL_ONLY -> R.string.profile_status_offline
+                                        CloudSyncState.LOCAL_ONLY_UNCONFIGURED -> R.string.profile_status_local_mode
+                                    },
+                                ),
                                 style = typography.labelSmallBold,
                                 color = if (isCloudConnected) {
                                     colors.inflow
@@ -199,9 +209,18 @@ fun ProfileScreen(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
-                        ProfileStatItem(label = "CURRENCY", value = "EUR / BRL")
-                        ProfileStatItem(label = "MEMBER", value = userDisplayName)
-                        ProfileStatItem(label = "CYCLE", value = "Year $selectedYear")
+                        ProfileStatItem(
+                            label = stringResource(R.string.profile_stat_currency),
+                            value = stringResource(R.string.currency_pair_eur_brl),
+                        )
+                        ProfileStatItem(
+                            label = stringResource(R.string.profile_stat_member),
+                            value = userDisplayName,
+                        )
+                        ProfileStatItem(
+                            label = stringResource(R.string.profile_stat_cycle),
+                            value = stringResource(R.string.profile_cycle_year, selectedYear),
+                        )
                     }
                 }
             }
@@ -209,7 +228,7 @@ fun ProfileScreen(
             // Data & Sync Card
             item(key = "profile_sync_label") {
                 Text(
-                    text = "DATA & SYNC",
+                    text = stringResource(R.string.profile_section_data_sync),
                     style = typography.labelSmall,
                     color = colors.onSurfaceVariant,
                     modifier = Modifier.padding(start = spacing.xs),
@@ -238,19 +257,21 @@ fun ProfileScreen(
                         }
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = when (cloudSyncState) {
-                                    CloudSyncState.CLOUD_CONNECTED -> "Cloud Synchronization"
-                                    CloudSyncState.OFFLINE_LOCAL_ONLY -> "Offline Mode"
-                                    CloudSyncState.LOCAL_ONLY_UNCONFIGURED -> "Local Mode (Firebase not configured)"
-                                },
+                                text = stringResource(
+                                    when (cloudSyncState) {
+                                        CloudSyncState.CLOUD_CONNECTED -> R.string.profile_sync_cloud_title
+                                        CloudSyncState.OFFLINE_LOCAL_ONLY -> R.string.profile_sync_offline_title
+                                        CloudSyncState.LOCAL_ONLY_UNCONFIGURED -> R.string.profile_sync_local_title
+                                    },
+                                ),
                                 style = typography.titleSmall,
                                 color = colors.onSurface,
                             )
                             Text(
                                 text = if (isFirebaseUnconfigured) {
-                                    "Offline-only Room storage · $householdId"
+                                    stringResource(R.string.profile_sync_local_subtitle, householdId)
                                 } else {
-                                    "Workspace: $householdId"
+                                    stringResource(R.string.profile_sync_workspace_subtitle, householdId)
                                 },
                                 style = typography.bodySmall,
                                 color = colors.onSurfaceVariant,
@@ -259,7 +280,7 @@ fun ProfileScreen(
                             )
                         }
                         Text(
-                            text = "Manage",
+                            text = stringResource(R.string.action_manage),
                             style = typography.labelLarge,
                             color = colors.primary,
                         )
@@ -270,7 +291,7 @@ fun ProfileScreen(
             // Entry Visibility Filter Card
             item(key = "profile_filter_label") {
                 Text(
-                    text = "VIEW ENTRIES FROM",
+                    text = stringResource(R.string.profile_section_view_entries),
                     style = typography.labelSmall,
                     color = colors.onSurfaceVariant,
                     modifier = Modifier.padding(start = spacing.xs),
@@ -280,7 +301,7 @@ fun ProfileScreen(
                 FinnerSectionCard {
                     Row(horizontalArrangement = Arrangement.spacedBy(spacing.md)) {
                         FinnerFilterPill(
-                            label = "All Members",
+                            label = stringResource(R.string.profile_filter_all_members),
                             selected = selectedUserFilter == null,
                             onClick = { onUserFilterChange(null) },
                         )
@@ -293,10 +314,47 @@ fun ProfileScreen(
                 }
             }
 
+            // App Language Selector Card (Android 13+ per-app language preferences)
+            item(key = "profile_language_label") {
+                Text(
+                    text = stringResource(R.string.profile_section_language),
+                    style = typography.labelSmall,
+                    color = colors.onSurfaceVariant,
+                    modifier = Modifier.padding(start = spacing.xs),
+                )
+            }
+            item(key = "profile_language_card") {
+                FinnerSectionCard {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(spacing.sm),
+                        verticalArrangement = Arrangement.spacedBy(spacing.sm),
+                    ) {
+                        FinnerFilterPill(
+                            label = stringResource(R.string.profile_language_system),
+                            selected = selectedLanguageOption == AppLanguageOption.SYSTEM,
+                            onClick = { onLanguageSelected(AppLanguageOption.SYSTEM) },
+                            modifier = Modifier.testTag("lang_option_system"),
+                        )
+                        FinnerFilterPill(
+                            label = stringResource(R.string.profile_language_english),
+                            selected = selectedLanguageOption == AppLanguageOption.ENGLISH,
+                            onClick = { onLanguageSelected(AppLanguageOption.ENGLISH) },
+                            modifier = Modifier.testTag("lang_option_en"),
+                        )
+                        FinnerFilterPill(
+                            label = stringResource(R.string.profile_language_pt_br),
+                            selected = selectedLanguageOption == AppLanguageOption.PORTUGUESE_BRAZIL,
+                            onClick = { onLanguageSelected(AppLanguageOption.PORTUGUESE_BRAZIL) },
+                            modifier = Modifier.testTag("lang_option_pt_br"),
+                        )
+                    }
+                }
+            }
+
             // Demo / Sample Budget Data Card
             item(key = "profile_demo_label") {
                 Text(
-                    text = "DEMO & SAMPLE DATA",
+                    text = stringResource(R.string.profile_section_demo),
                     style = typography.labelSmall,
                     color = colors.onSurfaceVariant,
                     modifier = Modifier.padding(start = spacing.xs),
@@ -329,16 +387,14 @@ fun ProfileScreen(
                                 verticalArrangement = Arrangement.spacedBy(spacing.xxs),
                             ) {
                                 Text(
-                                    text = "Sample Multi-Currency Budget",
+                                    text = stringResource(R.string.profile_demo_title),
                                     style = typography.titleSmall,
                                     color = colors.onSurface,
                                 )
                                 Text(
-                                    text = if (hasDemoData) {
-                                        "Sample EUR/BRL budget is loaded. Reset anytime in one tap without removing your own entries."
-                                    } else {
-                                        "Populate the selected month with sample inflows, outflows, Brazil categories, active 1/N installments, and bucket-linked goals."
-                                    },
+                                    text = stringResource(
+                                        if (hasDemoData) R.string.profile_demo_loaded_desc else R.string.profile_demo_empty_desc,
+                                    ),
                                     style = typography.bodySmall,
                                     color = colors.onSurfaceVariant,
                                 )
@@ -356,7 +412,9 @@ fun ProfileScreen(
                                     .testTag("btn_load_sample_budget"),
                             ) {
                                 Text(
-                                    text = if (hasDemoData) "Reload Sample" else "Load Sample Budget",
+                                    text = stringResource(
+                                        if (hasDemoData) R.string.profile_demo_reload else R.string.profile_demo_load,
+                                    ),
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                 )
@@ -369,7 +427,7 @@ fun ProfileScreen(
                                     .testTag("btn_clear_sample_budget"),
                             ) {
                                 Text(
-                                    text = "Clear Sample",
+                                    text = stringResource(R.string.profile_demo_clear),
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                 )

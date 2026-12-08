@@ -51,10 +51,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import com.lrds.finner.R
 import com.lrds.finner.core.currency.CurrencyConverter
+import com.lrds.finner.core.i18n.LocaleFormatters
+import com.lrds.finner.core.i18n.currentAppLocale
+import com.lrds.finner.core.i18n.localizedBucketName
 import com.lrds.finner.data.local.entity.CategoryEntity
 import com.lrds.finner.data.local.entity.CurrencyCode
 import com.lrds.finner.data.local.entity.TransactionEntity
@@ -148,19 +152,16 @@ fun MonthDetailsScreen(
     }
     val summaryAvailableEur = summaryPlannedEur - summaryActualEur
 
-    val filterSubtitle = buildString {
-        append(
-            when (selectedType) {
-                null -> "All Categories"
-                TransactionType.INCOME -> "Inflows (€)"
-                TransactionType.EXPENSE_LOCAL -> "Outflows (€)"
-                TransactionType.EXPENSE_BRAZIL -> "Brazil (R$)"
-            },
-        )
-        if (!selectedBucket.isNullOrBlank()) {
-            append(" · ")
-            append(selectedBucket)
-        }
+    val appLocale = currentAppLocale()
+    val selectedTypeLabel = when (selectedType) {
+        null -> stringResource(R.string.tx_type_all_categories)
+        else -> stringResource(selectedType!!.labelRes)
+    }
+    val selectedBucketLabel = selectedBucket?.takeIf { it.isNotBlank() }?.let { localizedBucketName(it) }
+    val filterSubtitle = if (selectedBucketLabel != null) {
+        stringResource(R.string.history_row_meta, selectedTypeLabel, selectedBucketLabel)
+    } else {
+        selectedTypeLabel
     }
 
     val colors = FinnerTheme.colors
@@ -194,7 +195,7 @@ fun MonthDetailsScreen(
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Back",
+                        contentDescription = stringResource(R.string.action_back_cd),
                         tint = colors.onSurface,
                         modifier = Modifier.size(sizes.iconLg),
                     )
@@ -208,14 +209,14 @@ fun MonthDetailsScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(
-                    text = "$monthFullName ${data.year}",
+                    text = stringResource(R.string.month_details_title, monthFullName, data.year),
                     style = typography.titleMediumBold,
                     color = colors.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    text = filterSubtitle.uppercase(),
+                    text = filterSubtitle.uppercase(appLocale),
                     style = typography.labelSmall,
                     color = colors.onSurfaceVariant,
                     maxLines = 1,
@@ -243,7 +244,7 @@ fun MonthDetailsScreen(
                         modifier = Modifier.size(sizes.iconSm),
                     )
                     Text(
-                        text = "Add",
+                        text = stringResource(R.string.action_add),
                         style = typography.labelLargeBold,
                         color = colors.inverseOnSurface,
                     )
@@ -259,28 +260,40 @@ fun MonthDetailsScreen(
         ) {
             item {
                 DetailFilterPill(
-                    label = "All",
+                    label = stringResource(R.string.action_all),
                     selected = selectedType == null,
                     onClick = { selectedType = null },
                 )
             }
             item {
                 DetailFilterPill(
-                    label = "Inflows ($incomeCount)",
+                    label = stringResource(
+                        R.string.tx_type_count_label,
+                        stringResource(TransactionType.INCOME.shortLabelRes),
+                        incomeCount,
+                    ),
                     selected = selectedType == TransactionType.INCOME,
                     onClick = { selectedType = TransactionType.INCOME },
                 )
             }
             item {
                 DetailFilterPill(
-                    label = "Outflows ($outflowCount)",
+                    label = stringResource(
+                        R.string.tx_type_count_label,
+                        stringResource(TransactionType.EXPENSE_LOCAL.shortLabelRes),
+                        outflowCount,
+                    ),
                     selected = selectedType == TransactionType.EXPENSE_LOCAL,
                     onClick = { selectedType = TransactionType.EXPENSE_LOCAL },
                 )
             }
             item {
                 DetailFilterPill(
-                    label = "Brazil ($brazilCount)",
+                    label = stringResource(
+                        R.string.tx_type_count_label,
+                        stringResource(TransactionType.EXPENSE_BRAZIL.shortLabelRes),
+                        brazilCount,
+                    ),
                     selected = selectedType == TransactionType.EXPENSE_BRAZIL,
                     onClick = { selectedType = TransactionType.EXPENSE_BRAZIL },
                 )
@@ -301,7 +314,7 @@ fun MonthDetailsScreen(
             ) {
                 item {
                     BucketFilterPill(
-                        label = "All Buckets",
+                        label = stringResource(R.string.bucket_all),
                         dotColor = null,
                         selected = selectedBucket == null,
                         onClick = { selectedBucket = null },
@@ -309,7 +322,7 @@ fun MonthDetailsScreen(
                 }
                 items(bucketsToShow) { bucket ->
                     BucketFilterPill(
-                        label = bucket,
+                        label = localizedBucketName(bucket),
                         dotColor = bucketColorFor(bucket),
                         selected = selectedBucket.equals(bucket, ignoreCase = true),
                         onClick = {
@@ -342,14 +355,14 @@ fun MonthDetailsScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         KpiMetricColumn(
-                            label = "PLANNED",
-                            amount = CurrencyConverter.formatCents(summaryPlannedEur, CurrencyCode.EUR),
+                            label = stringResource(R.string.month_details_kpi_planned),
+                            amount = CurrencyConverter.formatCents(summaryPlannedEur, CurrencyCode.EUR, locale = appLocale),
                             valueColor = colors.onSurface,
                             modifier = Modifier.weight(1f),
                         )
                         KpiMetricColumn(
-                            label = "ACTUAL",
-                            amount = CurrencyConverter.formatCents(summaryActualEur, CurrencyCode.EUR),
+                            label = stringResource(R.string.month_details_kpi_actual),
+                            amount = CurrencyConverter.formatCents(summaryActualEur, CurrencyCode.EUR, locale = appLocale),
                             valueColor = colors.onSurface,
                             alignment = Alignment.CenterHorizontally,
                             modifier = Modifier.weight(1f),
@@ -360,8 +373,8 @@ fun MonthDetailsScreen(
                             colors.outflow
                         }
                         KpiMetricColumn(
-                            label = "AVAILABLE",
-                            amount = CurrencyConverter.formatCents(summaryAvailableEur, CurrencyCode.EUR),
+                            label = stringResource(R.string.month_details_kpi_available),
+                            amount = CurrencyConverter.formatCents(summaryAvailableEur, CurrencyCode.EUR, locale = appLocale),
                             valueColor = availColor,
                             alignment = Alignment.End,
                             modifier = Modifier.weight(1f),
@@ -378,7 +391,11 @@ fun MonthDetailsScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            text = "${filteredCategories.size} ${if (filteredCategories.size == 1) "category" else "categories"}",
+                            text = pluralStringResource(
+                                R.plurals.categories_count,
+                                filteredCategories.size,
+                                filteredCategories.size,
+                            ),
                             style = typography.labelMedium,
                             color = colors.onSurfaceVariant,
                         )
@@ -399,12 +416,12 @@ fun MonthDetailsScreen(
                             verticalArrangement = Arrangement.spacedBy(spacing.sm),
                         ) {
                             Text(
-                                text = "No categories match this filter",
+                                text = stringResource(R.string.month_details_empty_title),
                                 style = typography.titleSmall,
                                 color = colors.onSurface,
                             )
                             Text(
-                                text = "Try clearing a filter or create a new category for $monthFullName.",
+                                text = stringResource(R.string.month_details_empty_subtitle, monthFullName),
                                 style = typography.bodySmall,
                                 color = colors.onSurfaceVariant,
                             )
@@ -437,7 +454,7 @@ fun MonthDetailsScreen(
                 item {
                     FinnerSectionCard {
                         Text(
-                            text = "Uncategorized Entries",
+                            text = stringResource(R.string.month_details_uncategorized_title),
                             style = typography.titleSmallBold,
                             color = colors.onSurface,
                         )
@@ -488,7 +505,10 @@ fun MonthDetailsScreen(
                         )
                         Spacer(modifier = Modifier.width(spacing.compactPillVertical))
                         Text(
-                            text = "New ${targetCategoryType.label} Category",
+                            text = stringResource(
+                                R.string.month_details_new_category_button,
+                                stringResource(targetCategoryType.labelRes),
+                            ),
                             style = typography.labelLarge,
                             color = colors.primary,
                         )
@@ -629,6 +649,7 @@ private fun DetailCategoryGroupCard(
     onDeleteInstallment: (ActiveInstallmentItem) -> Unit,
     onToggleInstallmentPaid: (ActiveInstallmentItem) -> Unit,
 ) {
+    val appLocale = currentAppLocale()
     val colors = FinnerTheme.colors
     val spacing = FinnerTheme.spacing
     val sizes = FinnerTheme.sizes
@@ -700,7 +721,7 @@ private fun DetailCategoryGroupCard(
                                         .background(accentColor),
                                 )
                                 Text(
-                                    text = category.envelopeName,
+                                    text = localizedBucketName(category.envelopeName),
                                     style = typography.labelSmall,
                                     color = accentColor,
                                     maxLines = 1,
@@ -711,7 +732,12 @@ private fun DetailCategoryGroupCard(
                 }
 
                 Text(
-                    text = "${CurrencyConverter.formatCents(row.realizadoCents, displayCurrency)} of ${CurrencyConverter.formatCents(row.previstoCents, displayCurrency)} · Left ${CurrencyConverter.formatCents(row.disponivelCents, displayCurrency)}",
+                    text = stringResource(
+                        R.string.month_details_reconciliation_line,
+                        CurrencyConverter.formatCents(row.realizadoCents, displayCurrency, locale = appLocale),
+                        CurrencyConverter.formatCents(row.previstoCents, displayCurrency, locale = appLocale),
+                        CurrencyConverter.formatCents(row.disponivelCents, displayCurrency, locale = appLocale),
+                    ),
                     style = typography.bodySmall,
                     color = remainingColor,
                     maxLines = 1,
@@ -726,7 +752,7 @@ private fun DetailCategoryGroupCard(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Add,
-                        contentDescription = "Add entry to ${category.name}",
+                        contentDescription = stringResource(R.string.month_details_add_entry_to_category_cd, category.name),
                         tint = colors.primary,
                         modifier = Modifier.size(sizes.iconLg),
                     )
@@ -739,7 +765,7 @@ private fun DetailCategoryGroupCard(
                     ) {
                         Icon(
                             imageVector = Icons.Default.MoreHoriz,
-                            contentDescription = "Category options",
+                            contentDescription = stringResource(R.string.month_details_category_options_cd),
                             tint = colors.onSurfaceVariant,
                             modifier = Modifier.size(sizes.iconLg),
                         )
@@ -756,7 +782,7 @@ private fun DetailCategoryGroupCard(
                                     modifier = Modifier.size(sizes.iconMd),
                                 )
                             },
-                            text = { Text("Edit category") },
+                            text = { Text(stringResource(R.string.month_details_edit_category)) },
                             onClick = {
                                 menuExpanded = false
                                 onEditCategory()
@@ -771,7 +797,7 @@ private fun DetailCategoryGroupCard(
                                     modifier = Modifier.size(sizes.iconMd),
                                 )
                             },
-                            text = { Text("Delete category", color = colors.error) },
+                            text = { Text(stringResource(R.string.month_details_delete_category), color = colors.error) },
                             onClick = {
                                 menuExpanded = false
                                 onDeleteCategory()
@@ -797,7 +823,7 @@ private fun DetailCategoryGroupCard(
         if (!hasItems) {
             Spacer(modifier = Modifier.height(spacing.md))
             Text(
-                text = "No entries recorded this month. Tap + to add one.",
+                text = stringResource(R.string.month_details_category_empty),
                 style = typography.bodySmall,
                 color = colors.onSurfaceVariant,
             )
@@ -849,6 +875,7 @@ private fun DetailTransactionRow(
     onEdit: () -> Unit,
     onDelete: () -> Unit,
 ) {
+    val appLocale = currentAppLocale()
     val colors = FinnerTheme.colors
     val spacing = FinnerTheme.spacing
     val sizes = FinnerTheme.sizes
@@ -863,7 +890,7 @@ private fun DetailTransactionRow(
         TransactionType.EXPENSE_BRAZIL -> Icons.Default.Public
         TransactionType.EXPENSE_LOCAL -> Icons.Default.ArrowUpward
     }
-    val amountPrefix = if (isIncome) "+ " else "- "
+    val signedAmountCents = if (isIncome) transaction.amountCents else -transaction.amountCents
     val amountColor = if (isIncome) colors.inflow else colors.onSurface
     val brlEquivalentCents = if (isBrazil && transaction.currency == CurrencyCode.EUR) {
         CurrencyConverter.eurCentsToBrlCents(transaction.amountCents, eurToBrlRate)
@@ -908,7 +935,11 @@ private fun DetailTransactionRow(
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = "${transaction.date} · ${transaction.userDisplayName.ifBlank { "Shared" }}",
+                text = stringResource(
+                    R.string.history_row_meta,
+                    LocaleFormatters.formatLocalDate(transaction.date, appLocale),
+                    transaction.userDisplayName.ifBlank { stringResource(R.string.member_shared_fallback) },
+                ),
                 style = typography.bodySmall,
                 color = colors.onSurfaceVariant,
                 maxLines = 1,
@@ -921,14 +952,22 @@ private fun DetailTransactionRow(
             verticalArrangement = Arrangement.spacedBy(spacing.xxs),
         ) {
             Text(
-                text = amountPrefix + CurrencyConverter.formatCents(transaction.amountCents, transaction.currency),
+                text = CurrencyConverter.formatCents(
+                    signedAmountCents,
+                    transaction.currency,
+                    includeSign = true,
+                    locale = appLocale,
+                ),
                 style = FinnerTheme.numericStyles.rowAmountBold,
                 color = amountColor,
                 maxLines = 1,
             )
             if (brlEquivalentCents != null) {
                 Text(
-                    text = "≈ ${CurrencyConverter.formatCents(brlEquivalentCents, CurrencyCode.BRL)}",
+                    text = stringResource(
+                        R.string.dashboard_approx_amount,
+                        CurrencyConverter.formatCents(brlEquivalentCents, CurrencyCode.BRL, locale = appLocale),
+                    ),
                     style = FinnerTheme.numericStyles.metaAmount,
                     color = colors.onSurfaceVariant,
                     maxLines = 1,
@@ -943,7 +982,7 @@ private fun DetailTransactionRow(
             ) {
                 Icon(
                     imageVector = Icons.Default.MoreHoriz,
-                    contentDescription = "Entry actions",
+                    contentDescription = stringResource(R.string.month_details_entry_actions_cd),
                     tint = colors.onSurfaceVariant,
                     modifier = Modifier.size(sizes.iconMd),
                 )
@@ -960,7 +999,7 @@ private fun DetailTransactionRow(
                             modifier = Modifier.size(sizes.iconMd),
                         )
                     },
-                    text = { Text("Edit entry") },
+                    text = { Text(stringResource(R.string.month_details_edit_entry)) },
                     onClick = {
                         menuExpanded = false
                         onEdit()
@@ -975,7 +1014,7 @@ private fun DetailTransactionRow(
                             modifier = Modifier.size(sizes.iconMd),
                         )
                     },
-                    text = { Text("Delete entry", color = colors.error) },
+                    text = { Text(stringResource(R.string.month_details_delete_entry), color = colors.error) },
                     onClick = {
                         menuExpanded = false
                         onDelete()
@@ -994,6 +1033,7 @@ private fun DetailInstallmentRow(
     onEdit: () -> Unit,
     onDelete: () -> Unit,
 ) {
+    val appLocale = currentAppLocale()
     val colors = FinnerTheme.colors
     val spacing = FinnerTheme.spacing
     val sizes = FinnerTheme.sizes
@@ -1069,7 +1109,9 @@ private fun DetailInstallmentRow(
                 }
             }
             Text(
-                text = if (item.isPaid) "Paid installment" else "Scheduled installment",
+                text = stringResource(
+                    if (item.isPaid) R.string.month_details_installment_paid else R.string.month_details_installment_scheduled,
+                ),
                 style = typography.bodySmall,
                 color = colors.onSurfaceVariant,
             )
@@ -1077,13 +1119,16 @@ private fun DetailInstallmentRow(
 
         Column(horizontalAlignment = Alignment.End) {
             Text(
-                text = "- " + CurrencyConverter.formatCents(item.amountOriginalCents, item.currency),
+                text = CurrencyConverter.formatCents(-item.amountOriginalCents, item.currency, locale = appLocale),
                 style = FinnerTheme.numericStyles.rowAmountBold,
                 color = colors.onSurface,
             )
             if (item.currency == CurrencyCode.BRL) {
                 Text(
-                    text = "≈ ${CurrencyConverter.formatCents(item.amountEurCents, CurrencyCode.EUR)}",
+                    text = stringResource(
+                        R.string.dashboard_approx_amount,
+                        CurrencyConverter.formatCents(item.amountEurCents, CurrencyCode.EUR, locale = appLocale),
+                    ),
                     style = FinnerTheme.numericStyles.metaAmount,
                     color = colors.onSurfaceVariant,
                 )
@@ -1097,7 +1142,7 @@ private fun DetailInstallmentRow(
             ) {
                 Icon(
                     imageVector = Icons.Default.MoreHoriz,
-                    contentDescription = "Installment actions",
+                    contentDescription = stringResource(R.string.month_details_installment_actions_cd),
                     tint = colors.onSurfaceVariant,
                     modifier = Modifier.size(sizes.iconMd),
                 )
@@ -1114,7 +1159,7 @@ private fun DetailInstallmentRow(
                             modifier = Modifier.size(sizes.iconMd),
                         )
                     },
-                    text = { Text("Edit contract") },
+                    text = { Text(stringResource(R.string.month_details_edit_contract)) },
                     onClick = {
                         menuExpanded = false
                         onEdit()
@@ -1129,7 +1174,7 @@ private fun DetailInstallmentRow(
                             modifier = Modifier.size(sizes.iconMd),
                         )
                     },
-                    text = { Text("Delete contract", color = colors.error) },
+                    text = { Text(stringResource(R.string.month_details_delete_contract), color = colors.error) },
                     onClick = {
                         menuExpanded = false
                         onDelete()

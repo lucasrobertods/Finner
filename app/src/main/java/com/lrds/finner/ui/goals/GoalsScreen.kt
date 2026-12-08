@@ -40,15 +40,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation3.runtime.NavKey
+import com.lrds.finner.R
 import com.lrds.finner.core.currency.CurrencyConverter
+import com.lrds.finner.core.i18n.LocaleFormatters
+import com.lrds.finner.core.i18n.currentAppLocale
+import com.lrds.finner.core.i18n.localizedBucketName
 import com.lrds.finner.data.local.entity.CurrencyCode
 import com.lrds.finner.data.local.entity.GoalEntity
 import com.lrds.finner.data.local.entity.GoalPriority
 import com.lrds.finner.domain.model.MonthlyDashboardData
-import com.lrds.finner.ui.dashboard.MONTH_FULL_NAMES
 import com.lrds.finner.ui.dashboard.components.FinnerSectionCard
 import com.lrds.finner.ui.dashboard.components.bucketColorFor
 import com.lrds.finner.ui.dashboard.components.bucketIconFor
@@ -109,6 +114,7 @@ fun GoalsScreen(
         0f
     }
 
+    val appLocale = currentAppLocale()
     val colors = FinnerTheme.colors
     val spacing = FinnerTheme.spacing
     val sizes = FinnerTheme.sizes
@@ -145,12 +151,17 @@ fun GoalsScreen(
                 ) {
                     Column {
                         Text(
-                            text = "Financial Goals",
+                            text = stringResource(R.string.goals_title),
                             style = typography.titleLarge,
                             color = colors.onSurface,
                         )
                         Text(
-                            text = "${goals.size} active ${if (goals.size == 1) "target" else "targets"} · ${(overallProgress * 100).toInt()}% completed",
+                            text = pluralStringResource(
+                                R.plurals.goals_active_summary,
+                                goals.size,
+                                goals.size,
+                                (overallProgress * 100).toInt(),
+                            ),
                             style = typography.bodySmall,
                             color = colors.onSurfaceVariant,
                         )
@@ -176,7 +187,7 @@ fun GoalsScreen(
                                 modifier = Modifier.size(sizes.iconSm),
                             )
                             Text(
-                                text = "New Goal",
+                                text = stringResource(R.string.goals_new_button),
                                 style = typography.labelLargeBold,
                                 color = colors.onPrimary,
                             )
@@ -195,7 +206,7 @@ fun GoalsScreen(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(
-                                text = "TOTAL SAVED PROGRESS",
+                                text = stringResource(R.string.goals_total_saved_progress),
                                 style = typography.labelSmall,
                                 color = colors.onSurfaceVariant,
                             )
@@ -204,7 +215,7 @@ fun GoalsScreen(
                                 color = colors.inflowContainer,
                             ) {
                                 Text(
-                                    text = "${(overallProgress * 100).toInt()}%",
+                                    text = stringResource(R.string.goals_percent_format, (overallProgress * 100).toInt()),
                                     style = typography.labelSmallBold,
                                     color = colors.inflow,
                                     modifier = Modifier.padding(
@@ -220,12 +231,15 @@ fun GoalsScreen(
                             horizontalArrangement = Arrangement.spacedBy(spacing.sm),
                         ) {
                             Text(
-                                text = CurrencyConverter.formatCents(totalSavedEur, CurrencyCode.EUR),
+                                text = CurrencyConverter.formatCents(totalSavedEur, CurrencyCode.EUR, locale = appLocale),
                                 style = FinnerTheme.numericStyles.sectionAmount,
                                 color = colors.onSurface,
                             )
                             Text(
-                                text = "/ ${CurrencyConverter.formatCents(totalTargetEur, CurrencyCode.EUR)}",
+                                text = stringResource(
+                                    R.string.goals_slash_target,
+                                    CurrencyConverter.formatCents(totalTargetEur, CurrencyCode.EUR, locale = appLocale),
+                                ),
                                 style = typography.bodyMedium,
                                 color = colors.onSurfaceVariant,
                                 modifier = Modifier.padding(bottom = spacing.xxs),
@@ -250,12 +264,12 @@ fun GoalsScreen(
                     FinnerSectionCard {
                         Column(verticalArrangement = Arrangement.spacedBy(spacing.compactPillVertical)) {
                             Text(
-                                text = "No goals registered yet.",
+                                text = stringResource(R.string.goals_empty_title),
                                 style = typography.titleSmallBold,
                                 color = colors.onSurface,
                             )
                             Text(
-                                text = "Tap '+ New Goal' above to create financial targets and link them to a bucket for automatic pace forecasts.",
+                                text = stringResource(R.string.goals_empty_subtitle),
                                 style = typography.bodySmall,
                                 color = colors.onSurfaceVariant,
                             )
@@ -332,15 +346,24 @@ fun GoalsScreen(
                     }
                     val remainingCents = (goal.targetAmountCents - effectiveSavedCents).coerceAtLeast(0L)
 
+                    val displayBucketName = bucketName?.takeIf { it.isNotBlank() }?.let { localizedBucketName(it) }
                     val forecastText = when {
-                        remainingCents <= 0L -> "Goal reached!"
+                        remainingCents <= 0L -> stringResource(R.string.goals_reached)
                         hasBucket && monthlyPaceInGoalCurrency > 0L -> {
                             val monthsNeeded = ceil(remainingCents.toDouble() / monthlyPaceInGoalCurrency.toDouble()).toLong().coerceAtLeast(1L)
                             val targetYearMonth = YearMonth.of(selectedYear, selectedMonth).plusMonths(monthsNeeded)
-                            val targetMonthName = MONTH_FULL_NAMES[(targetYearMonth.monthValue - 1).coerceIn(0, 11)]
-                            "Est. $targetMonthName ${targetYearMonth.year} (~$monthsNeeded mo at ${CurrencyConverter.formatCents(monthlyPaceInGoalCurrency, goal.currency)}/mo)"
+                            val targetMonthName = LocaleFormatters.monthFullName(targetYearMonth.monthValue, appLocale)
+                            val monthsCount = monthsNeeded.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+                            pluralStringResource(
+                                R.plurals.goals_forecast_estimate,
+                                monthsCount,
+                                targetMonthName,
+                                targetYearMonth.year,
+                                monthsCount,
+                                CurrencyConverter.formatCents(monthlyPaceInGoalCurrency, goal.currency, locale = appLocale),
+                            )
                         }
-                        hasBucket -> "Log contributions in '$bucketName' to forecast completion."
+                        displayBucketName != null -> stringResource(R.string.goals_log_contributions_hint, displayBucketName)
                         else -> null
                     }
 
@@ -377,9 +400,9 @@ fun GoalsScreen(
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(spacing.compactPillVertical),
                                 ) {
-                                    if (hasBucket) {
+                                    if (displayBucketName != null) {
                                         Text(
-                                            text = bucketName!!,
+                                            text = displayBucketName,
                                             style = typography.labelSmall,
                                             color = bucketColor,
                                         )
@@ -390,7 +413,7 @@ fun GoalsScreen(
                                         )
                                     }
                                     Text(
-                                        text = goal.priority.label,
+                                        text = stringResource(goal.priority.labelRes),
                                         style = typography.labelSmall,
                                         color = colors.onSurfaceVariant,
                                     )
@@ -404,7 +427,7 @@ fun GoalsScreen(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.MoreHoriz,
-                                        contentDescription = "Goal actions",
+                                        contentDescription = stringResource(R.string.goals_actions_cd),
                                         tint = colors.onSurfaceVariant,
                                         modifier = Modifier.size(sizes.iconMd),
                                     )
@@ -421,7 +444,7 @@ fun GoalsScreen(
                                                 modifier = Modifier.size(sizes.iconMd),
                                             )
                                         },
-                                        text = { Text("Edit goal") },
+                                        text = { Text(stringResource(R.string.goals_edit)) },
                                         onClick = {
                                             menuExpanded = false
                                             onEditGoal(goal)
@@ -436,7 +459,7 @@ fun GoalsScreen(
                                                 modifier = Modifier.size(sizes.iconMd),
                                             )
                                         },
-                                        text = { Text("Delete goal", color = colors.error) },
+                                        text = { Text(stringResource(R.string.goals_delete), color = colors.error) },
                                         onClick = {
                                             menuExpanded = false
                                             onDeleteGoal(goal)
@@ -462,12 +485,16 @@ fun GoalsScreen(
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(
-                                text = "${CurrencyConverter.formatCents(effectiveSavedCents, goal.currency)} / ${CurrencyConverter.formatCents(goal.targetAmountCents, goal.currency)}",
+                                text = stringResource(
+                                    R.string.goals_ratio_format,
+                                    CurrencyConverter.formatCents(effectiveSavedCents, goal.currency, locale = appLocale),
+                                    CurrencyConverter.formatCents(goal.targetAmountCents, goal.currency, locale = appLocale),
+                                ),
                                 style = FinnerTheme.numericStyles.rowAmount,
                                 color = colors.onSurface,
                             )
                             Text(
-                                text = "${(effectiveProgress * 100).toInt()}%",
+                                text = stringResource(R.string.goals_percent_format, (effectiveProgress * 100).toInt()),
                                 style = typography.labelMediumBold,
                                 color = bucketColor,
                             )

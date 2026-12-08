@@ -20,6 +20,14 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.tasks.await
 
+enum class AuthFailureReason {
+    FIREBASE_NOT_CONFIGURED,
+    MISSING_WEB_CLIENT_ID,
+    INVALID_GOOGLE_CREDENTIAL,
+}
+
+class HouseholdAuthException(val reason: AuthFailureReason) : IllegalStateException(reason.name)
+
 data class HouseholdSession(
     val userId: String,
     val userDisplayName: String,
@@ -132,9 +140,7 @@ class HouseholdAuthManager(private val context: Context) {
         householdId: String
     ): Result<HouseholdSession> {
         val auth = firebaseAuthOrNull
-            ?: return Result.failure(
-                IllegalStateException("Local Mode: Firebase is not configured in this build.")
-            )
+            ?: return Result.failure(HouseholdAuthException(AuthFailureReason.FIREBASE_NOT_CONFIGURED))
 
         return try {
             val authResult = try {
@@ -179,17 +185,11 @@ class HouseholdAuthManager(private val context: Context) {
         householdId: String
     ): Result<HouseholdSession> {
         val auth = firebaseAuthOrNull
-            ?: return Result.failure(
-                IllegalStateException("Local Mode: Firebase is not configured in this build.")
-            )
+            ?: return Result.failure(HouseholdAuthException(AuthFailureReason.FIREBASE_NOT_CONFIGURED))
 
         val resolvedWebClientId = customWebClientId?.trim()?.takeIf { it.isNotEmpty() }
             ?: getConfiguredWebClientId()
-            ?: return Result.failure(
-                IllegalStateException(
-                    "Enable the Google provider in Firebase Console (Authentication > Sign-in method) and enter the Web Client ID or update google-services.json."
-                )
-            )
+            ?: return Result.failure(HouseholdAuthException(AuthFailureReason.MISSING_WEB_CLIENT_ID))
 
         prefs.edit().putString(KEY_WEB_CLIENT_ID, resolvedWebClientId).apply()
 
@@ -246,7 +246,7 @@ class HouseholdAuthManager(private val context: Context) {
                 _session.value = updated
                 Result.success(updated)
             } else {
-                Result.failure(IllegalStateException("Invalid Google credential returned by the system."))
+                Result.failure(HouseholdAuthException(AuthFailureReason.INVALID_GOOGLE_CREDENTIAL))
             }
         } catch (e: Exception) {
             Result.failure(e)
