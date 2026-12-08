@@ -31,8 +31,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
+import com.lrds.finner.R
 import com.lrds.finner.core.currency.CurrencyConverter
+import com.lrds.finner.core.i18n.LocaleFormatters
+import com.lrds.finner.core.i18n.currentAppLocale
+import com.lrds.finner.core.i18n.localizedBucketName
 import com.lrds.finner.data.local.entity.CategoryEntity
 import com.lrds.finner.data.local.entity.CurrencyCode
 import com.lrds.finner.data.local.entity.EnvelopeType
@@ -66,6 +72,9 @@ fun CategoryDialog(
     ) -> Unit,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val resources = LocalResources.current
+    val appLocale = currentAppLocale()
+    val decemberLabel = remember(appLocale) { LocaleFormatters.monthShortLabel(12, appLocale) }
     val isEditing = existingCategory != null
     val fixedType = existingCategory?.type ?: initialType
 
@@ -136,14 +145,14 @@ fun CategoryDialog(
 
     fun validateFields(): Boolean {
         val cleanName = name.trim()
-        nameError = if (cleanName.isEmpty()) "Please enter the category name" else null
+        nameError = if (cleanName.isEmpty()) resources.getString(R.string.category_dialog_name_error) else null
         bucketError = if (fixedType != TransactionType.INCOME && selectedBucket.trim().isEmpty()) {
-            "Please select a required bucket"
+            resources.getString(R.string.category_dialog_bucket_error)
         } else {
             null
         }
         percentageError = if (fixedType != TransactionType.INCOME && usePercentageMode && parsedPercentage == null) {
-            "Please enter a valid percentage greater than 0"
+            resources.getString(R.string.category_dialog_percentage_error)
         } else {
             null
         }
@@ -193,11 +202,12 @@ fun CategoryDialog(
             verticalArrangement = Arrangement.spacedBy(spacing.md),
         ) {
             Text(
-                text = if (isEditing) {
-                    "Edit Category (${fixedType.label}) — $monthLabel $selectedYear"
-                } else {
-                    "New Category (${fixedType.label}) — $monthLabel $selectedYear"
-                },
+                text = stringResource(
+                    if (isEditing) R.string.category_dialog_edit_title else R.string.category_dialog_new_title,
+                    stringResource(fixedType.labelRes),
+                    monthLabel,
+                    selectedYear,
+                ),
                 style = typography.titleLarge,
                 color = colors.onSurface,
             )
@@ -208,7 +218,7 @@ fun CategoryDialog(
                     name = it
                     if (nameError != null) nameError = null
                 },
-                label = { Text("Category Name *") },
+                label = { Text(stringResource(R.string.category_dialog_name_label)) },
                 isError = nameError != null,
                 supportingText = nameError?.let { err -> { Text(err) } },
                 singleLine = true,
@@ -218,7 +228,7 @@ fun CategoryDialog(
             // Inflows do not have buckets associated
             if (fixedType != TransactionType.INCOME) {
                 Text(
-                    text = "Envelope / Bucket *",
+                    text = stringResource(R.string.category_dialog_bucket_label),
                     style = typography.labelMedium,
                     color = colors.onSurfaceVariant,
                 )
@@ -245,7 +255,7 @@ fun CategoryDialog(
                             },
                             label = {
                                 Text(
-                                    text = bucket,
+                                    text = localizedBucketName(bucket),
                                     style = if (isSelected) typography.labelLargeBold else typography.labelLargeMedium,
                                 )
                             },
@@ -263,7 +273,7 @@ fun CategoryDialog(
                     FilterChip(
                         selected = showNewBucketField,
                         onClick = { showNewBucketField = !showNewBucketField },
-                        label = { Text("+ New Bucket") },
+                        label = { Text(stringResource(R.string.bucket_new_plus)) },
                     )
                 }
 
@@ -286,7 +296,7 @@ fun CategoryDialog(
                                 newBucketText = it
                                 newBucketError = null
                             },
-                            label = { Text("New bucket name *") },
+                            label = { Text(stringResource(R.string.bucket_dialog_new_name_label)) },
                             isError = newBucketError != null,
                             supportingText = newBucketError?.let { err -> { Text(err) } },
                             singleLine = true,
@@ -296,7 +306,7 @@ fun CategoryDialog(
                             onClick = {
                                 val cleanBucket = newBucketText.trim()
                                 if (cleanBucket.isEmpty()) {
-                                    newBucketError = "Please enter the bucket name"
+                                    newBucketError = resources.getString(R.string.bucket_dialog_name_error)
                                 } else {
                                     onAddBucket(cleanBucket)
                                     selectedBucket = cleanBucket
@@ -307,7 +317,7 @@ fun CategoryDialog(
                             },
                             modifier = Modifier.padding(top = spacing.sm),
                         ) {
-                            Text("Create")
+                            Text(stringResource(R.string.action_create))
                         }
                     }
                 }
@@ -328,13 +338,20 @@ fun CategoryDialog(
                         verticalArrangement = Arrangement.spacedBy(spacing.xxs),
                     ) {
                         Text(
-                            text = "Planned Inflows ($monthLabel): ${CurrencyConverter.formatCents(plannedIncomeEurCents, CurrencyCode.EUR)}",
+                            text = stringResource(
+                                R.string.category_dialog_planned_inflows,
+                                monthLabel,
+                                CurrencyConverter.formatCents(plannedIncomeEurCents, CurrencyCode.EUR, locale = appLocale),
+                            ),
                             style = typography.bodyMediumSemiBold,
                             color = colors.inflow,
                         )
                         if (selectedCurrency == CurrencyCode.BRL) {
                             Text(
-                                text = "In BRL: ${CurrencyConverter.formatCents(plannedInflowsInSelectedCurrencyCents, CurrencyCode.BRL)}",
+                                text = stringResource(
+                                    R.string.category_dialog_in_brl,
+                                    CurrencyConverter.formatCents(plannedInflowsInSelectedCurrencyCents, CurrencyCode.BRL, locale = appLocale),
+                                ),
                                 style = FinnerTheme.numericStyles.metaAmount,
                                 color = colors.onSurfaceVariant,
                             )
@@ -343,7 +360,7 @@ fun CategoryDialog(
                 }
 
                 Text(
-                    text = "Planned Value Mode",
+                    text = stringResource(R.string.category_dialog_value_mode_label),
                     style = typography.labelMedium,
                     color = colors.onSurfaceVariant,
                 )
@@ -357,7 +374,7 @@ fun CategoryDialog(
                             usePercentageMode = false
                             percentageError = null
                         },
-                        label = { Text("Fixed Value") },
+                        label = { Text(stringResource(R.string.category_dialog_mode_fixed)) },
                     )
                     FilterChip(
                         selected = usePercentageMode,
@@ -365,7 +382,7 @@ fun CategoryDialog(
                             usePercentageMode = true
                             percentageError = null
                         },
-                        label = { Text("% of Planned Inflows") },
+                        label = { Text(stringResource(R.string.category_dialog_mode_percentage)) },
                     )
                 }
             }
@@ -377,7 +394,7 @@ fun CategoryDialog(
                         plannedPercentageText = it
                         if (percentageError != null) percentageError = null
                     },
-                    label = { Text("Percentage of Inflows (%) *") },
+                    label = { Text(stringResource(R.string.category_dialog_percentage_label)) },
                     isError = percentageError != null,
                     supportingText = percentageError?.let { err -> { Text(err) } },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
@@ -388,7 +405,7 @@ fun CategoryDialog(
                 OutlinedTextField(
                     value = plannedAmountText,
                     onValueChange = { plannedAmountText = it },
-                    label = { Text("Planned Amount (${selectedCurrency.symbol})") },
+                    label = { Text(stringResource(R.string.category_dialog_planned_amount_label, selectedCurrency.symbol)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
@@ -397,9 +414,8 @@ fun CategoryDialog(
 
             if (fixedType != TransactionType.INCOME && usePercentageMode) {
                 val pctDisplay = parsedPercentage?.let { pct ->
-                    val roundedInt = kotlin.math.round(pct).toInt()
-                    if (kotlin.math.abs(pct - roundedInt) < 0.001) "$roundedInt%" else String.format(Locale.US, "%.1f%%", pct)
-                } ?: "0%"
+                    LocaleFormatters.formatPercentage(pct, appLocale)
+                } ?: LocaleFormatters.formatPercentage(0.0, appLocale)
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     colors = CardDefaults.cardColors(
@@ -414,12 +430,16 @@ fun CategoryDialog(
                         verticalArrangement = Arrangement.spacedBy(spacing.xxs),
                     ) {
                         Text(
-                            text = "Amount to be added ($pctDisplay of Inflows): ${CurrencyConverter.formatCents(calculatedPercentageAmountCents, selectedCurrency)}",
+                            text = stringResource(
+                                R.string.category_dialog_calculated_amount,
+                                pctDisplay,
+                                CurrencyConverter.formatCents(calculatedPercentageAmountCents, selectedCurrency, locale = appLocale),
+                            ),
                             style = typography.bodyMediumBold,
                             color = colors.onPrimaryContainer,
                         )
                         Text(
-                            text = "Automatically updates whenever Planned Inflows change.",
+                            text = stringResource(R.string.category_dialog_percentage_auto_note),
                             style = typography.labelSmall,
                             color = colors.onPrimaryContainer,
                         )
@@ -439,11 +459,15 @@ fun CategoryDialog(
                         verticalArrangement = Arrangement.spacedBy(spacing.md),
                     ) {
                         Text(
-                            text = if (isEditing) {
-                                "Do you want to apply this change to subsequent months ($monthLabel to DEC) or only in $monthLabel?"
-                            } else {
-                                "Do you want to create this category in subsequent months ($monthLabel to DEC) or only in $monthLabel?"
-                            },
+                            text = stringResource(
+                                if (isEditing) {
+                                    R.string.category_dialog_subsequent_edit_prompt
+                                } else {
+                                    R.string.category_dialog_subsequent_create_prompt
+                                },
+                                monthLabel,
+                                decemberLabel,
+                            ),
                             style = typography.bodyMediumSemiBold,
                             color = colors.onSecondaryContainer,
                         )
@@ -455,13 +479,13 @@ fun CategoryDialog(
                                 onClick = { commitSave(applyToSubsequentMonths = false) },
                                 modifier = Modifier.weight(1f),
                             ) {
-                                Text("Only $monthLabel")
+                                Text(stringResource(R.string.dialog_only_month, monthLabel))
                             }
                             Button(
                                 onClick = { commitSave(applyToSubsequentMonths = true) },
                                 modifier = Modifier.weight(1f),
                             ) {
-                                Text("$monthLabel and following")
+                                Text(stringResource(R.string.dialog_month_and_following, monthLabel))
                             }
                         }
                     }
@@ -475,7 +499,7 @@ fun CategoryDialog(
                         onClick = onDismiss,
                         modifier = Modifier.weight(1f),
                     ) {
-                        Text("Cancel")
+                        Text(stringResource(R.string.action_cancel))
                     }
                     Button(
                         onClick = {
@@ -492,7 +516,7 @@ fun CategoryDialog(
                         },
                         modifier = Modifier.weight(1f),
                     ) {
-                        Text("Save")
+                        Text(stringResource(R.string.action_save))
                     }
                 }
             }

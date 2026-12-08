@@ -28,9 +28,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import com.lrds.finner.R
+import com.lrds.finner.core.model.AuthFailureReason
 import com.lrds.finner.core.model.HouseholdSession
+import com.lrds.finner.ui.dashboard.AuthFeedback
 import com.lrds.finner.ui.theme.FinnerTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -39,7 +43,7 @@ fun HouseholdSyncDialog(
     session: HouseholdSession,
     isFirebaseConfigured: Boolean = true,
     configuredWebClientId: String?,
-    feedbackMessage: String?,
+    authFeedback: AuthFeedback?,
     onDismiss: () -> Unit,
     onSaveProfileAndWorkspace: (displayName: String, householdId: String, householdName: String) -> Unit,
     onSignInWithFirebaseEmail: (email: String, password: String, displayName: String, householdId: String) -> Unit,
@@ -74,37 +78,37 @@ fun HouseholdSyncDialog(
             verticalArrangement = Arrangement.spacedBy(spacing.md),
         ) {
             Text(
-                text = if (isFirebaseConfigured) "Firebase Auth & Workspace" else "Local Workspace",
+                text = stringResource(
+                    if (isFirebaseConfigured) R.string.sync_dialog_firebase_title else R.string.sync_dialog_local_title,
+                ),
                 style = typography.titleLarge,
                 color = colors.onSurface,
             )
             Text(
-                text = if (isFirebaseConfigured) {
-                    "Share the same Workspace Code (Household ID) across devices to synchronize in real time via Cloud Firestore."
-                } else {
-                    "Customize your local profile and budget workspace. All data is stored privately on this device."
-                },
+                text = stringResource(
+                    if (isFirebaseConfigured) R.string.sync_dialog_firebase_desc else R.string.sync_dialog_local_desc,
+                ),
                 style = typography.bodySmall,
                 color = colors.onSurfaceVariant,
             )
             OutlinedTextField(
                 value = displayName,
                 onValueChange = { displayName = it },
-                label = { Text("Your Name") },
+                label = { Text(stringResource(R.string.sync_dialog_your_name_label)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
             OutlinedTextField(
                 value = householdName,
                 onValueChange = { householdName = it },
-                label = { Text("Budget Name") },
+                label = { Text(stringResource(R.string.sync_dialog_budget_name_label)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
             OutlinedTextField(
                 value = householdId,
                 onValueChange = { householdId = it },
-                label = { Text("Workspace Code (Household ID)") },
+                label = { Text(stringResource(R.string.sync_dialog_workspace_code_label)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -122,12 +126,12 @@ fun HouseholdSyncDialog(
                         verticalArrangement = Arrangement.spacedBy(spacing.xs),
                     ) {
                         Text(
-                            text = "Local Mode (Firebase not configured)",
+                            text = stringResource(R.string.sync_dialog_local_card_title),
                             style = typography.titleSmall,
                             color = colors.onSurface,
                         )
                         Text(
-                            text = "Finner is running fully offline with local Room storage. To enable optional cloud sync and sign-in, copy app/google-services.json.example to app/google-services.json with your Firebase project config and rebuild.",
+                            text = stringResource(R.string.sync_dialog_local_card_desc),
                             style = typography.bodySmall,
                             color = colors.onSurfaceVariant,
                         )
@@ -135,7 +139,7 @@ fun HouseholdSyncDialog(
                 }
             } else if (session.isFirebaseAuthenticated) {
                 Text(
-                    text = "Signed in to Firebase: ${session.userEmail ?: session.userId}",
+                    text = stringResource(R.string.sync_dialog_signed_in_as, session.userEmail ?: session.userId),
                     style = typography.bodyMediumBold,
                     color = colors.primary,
                 )
@@ -143,11 +147,11 @@ fun HouseholdSyncDialog(
                     onClick = onSignOut,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Text("Sign Out of Firebase")
+                    Text(stringResource(R.string.sync_dialog_sign_out))
                 }
             } else {
                 Text(
-                    text = "1. Google Sign-In",
+                    text = stringResource(R.string.sync_dialog_google_section),
                     style = typography.labelMediumBold,
                     color = colors.onSurface,
                 )
@@ -155,7 +159,7 @@ fun HouseholdSyncDialog(
                     OutlinedTextField(
                         value = webClientIdInput,
                         onValueChange = { webClientIdInput = it },
-                        label = { Text("Web Client ID (Firebase OAuth 2.0)") },
+                        label = { Text(stringResource(R.string.sync_dialog_web_client_id_label)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -171,20 +175,20 @@ fun HouseholdSyncDialog(
                     },
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Text("Sign in with Google")
+                    Text(stringResource(R.string.sync_dialog_sign_in_google))
                 }
 
                 HorizontalDivider(color = colors.cardBorder)
 
                 Text(
-                    text = "2. Email & Password (Firebase Auth)",
+                    text = stringResource(R.string.sync_dialog_email_section),
                     style = typography.labelMediumBold,
                     color = colors.onSurface,
                 )
                 OutlinedTextField(
                     value = email,
                     onValueChange = { email = it },
-                    label = { Text("Email") },
+                    label = { Text(stringResource(R.string.sync_dialog_email_label)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
@@ -192,7 +196,7 @@ fun HouseholdSyncDialog(
                 OutlinedTextField(
                     value = password,
                     onValueChange = { password = it },
-                    label = { Text("Password (min. 6 characters)") },
+                    label = { Text(stringResource(R.string.sync_dialog_password_label)) },
                     visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                     singleLine = true,
@@ -206,13 +210,28 @@ fun HouseholdSyncDialog(
                     },
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Text("Sign In / Create Account with Email")
+                    Text(stringResource(R.string.sync_dialog_sign_in_email))
                 }
             }
 
-            if (!feedbackMessage.isNullOrBlank()) {
+            val resolvedFeedback = when (authFeedback) {
+                null -> null
+                is AuthFeedback.SignedInWithEmail -> stringResource(R.string.auth_feedback_signed_in_email, authFeedback.email)
+                is AuthFeedback.EmailAuthFailed -> authFeedback.errorDetail ?: stringResource(R.string.auth_feedback_email_failed)
+                is AuthFeedback.SignedInWithGoogle -> stringResource(R.string.auth_feedback_signed_in_google, authFeedback.identity)
+                is AuthFeedback.GoogleSignInFailed -> authFeedback.errorDetail ?: stringResource(R.string.auth_feedback_google_failed)
+                AuthFeedback.SignedOut -> stringResource(R.string.auth_feedback_signed_out)
+                is AuthFeedback.KnownFailure -> stringResource(
+                    when (authFeedback.reason) {
+                        AuthFailureReason.FIREBASE_NOT_CONFIGURED -> R.string.auth_feedback_firebase_not_configured
+                        AuthFailureReason.MISSING_WEB_CLIENT_ID -> R.string.auth_feedback_missing_web_client_id
+                        AuthFailureReason.INVALID_GOOGLE_CREDENTIAL -> R.string.auth_feedback_invalid_google_credential
+                    },
+                )
+            }
+            if (!resolvedFeedback.isNullOrBlank()) {
                 Text(
-                    text = feedbackMessage,
+                    text = resolvedFeedback,
                     style = typography.bodySmall,
                     color = colors.primary,
                 )
@@ -226,7 +245,7 @@ fun HouseholdSyncDialog(
                     onClick = onDismiss,
                     modifier = Modifier.weight(1f),
                 ) {
-                    Text("Close")
+                    Text(stringResource(R.string.action_close))
                 }
                 Button(
                     onClick = {
@@ -235,7 +254,7 @@ fun HouseholdSyncDialog(
                     },
                     modifier = Modifier.weight(1f),
                 ) {
-                    Text("Save Workspace")
+                    Text(stringResource(R.string.sync_dialog_save_workspace))
                 }
             }
 

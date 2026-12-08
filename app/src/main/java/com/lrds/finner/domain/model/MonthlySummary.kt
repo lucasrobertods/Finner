@@ -1,12 +1,12 @@
 package com.lrds.finner.domain.model
 
+import com.lrds.finner.core.i18n.LocaleFormatters
 import com.lrds.finner.data.local.entity.CategoryEntity
 import com.lrds.finner.data.local.entity.CurrencyCode
 import com.lrds.finner.data.local.entity.InstallmentMonthProjection
 import com.lrds.finner.data.local.entity.TransactionEntity
 import java.time.LocalDate
 import java.util.Locale
-import kotlin.math.abs
 
 data class MonthlyDashboardData(
     val year: Int,
@@ -65,14 +65,10 @@ data class EnvelopeSummary(
     val totalIncomeEurCents: Long
 ) {
     val formattedPercentage: String
-        get() {
-            val roundedInt = kotlin.math.round(spentOfIncomePercentage).toInt()
-            return if (abs(spentOfIncomePercentage - roundedInt) < 0.05) {
-                "$roundedInt%"
-            } else {
-                String.format(Locale.forLanguageTag("pt-BR"), "%.1f%%", spentOfIncomePercentage)
-            }
-        }
+        get() = formattedPercentage(Locale.getDefault())
+
+    fun formattedPercentage(locale: Locale): String =
+        LocaleFormatters.formatPercentage(spentOfIncomePercentage, locale)
 
     val referenceBudgetEurCents: Long
         get() = plannedEurCents

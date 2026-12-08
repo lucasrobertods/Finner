@@ -17,6 +17,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import com.lrds.finner.R
 import com.lrds.finner.ui.theme.FinnerTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -24,12 +26,13 @@ import com.lrds.finner.ui.theme.FinnerTheme
 fun ConfirmDeleteBottomSheet(
     title: String,
     message: String,
-    confirmLabel: String = "Delete",
+    confirmLabel: String? = null,
     confirmAllLabel: String? = null,
     onDismiss: () -> Unit,
     onConfirmDelete: () -> Unit,
     onConfirmDeleteAll: (() -> Unit)? = null,
 ) {
+    val resolvedConfirmLabel = confirmLabel ?: stringResource(R.string.action_delete)
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val colors = FinnerTheme.colors
     val spacing = FinnerTheme.spacing
@@ -71,7 +74,7 @@ fun ConfirmDeleteBottomSheet(
                         },
                         modifier = Modifier.weight(1f),
                     ) {
-                        Text(confirmLabel)
+                        Text(resolvedConfirmLabel)
                     }
                     Button(
                         onClick = {
@@ -91,7 +94,7 @@ fun ConfirmDeleteBottomSheet(
                     onClick = onDismiss,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.action_cancel))
                 }
             } else {
                 Row(
@@ -102,7 +105,7 @@ fun ConfirmDeleteBottomSheet(
                         onClick = onDismiss,
                         modifier = Modifier.weight(1f),
                     ) {
-                        Text("Cancel")
+                        Text(stringResource(R.string.action_cancel))
                     }
                     Button(
                         onClick = {
@@ -115,7 +118,7 @@ fun ConfirmDeleteBottomSheet(
                         ),
                         modifier = Modifier.weight(1f),
                     ) {
-                        Text(confirmLabel)
+                        Text(resolvedConfirmLabel)
                     }
                 }
             }

@@ -1,5 +1,6 @@
 package com.lrds.finner.ui.navigation
 
+import androidx.annotation.StringRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.History
@@ -7,6 +8,7 @@ import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.TrackChanges
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.navigation3.runtime.NavKey
+import com.lrds.finner.R
 import com.lrds.finner.data.local.entity.TransactionType
 import com.lrds.finner.ui.dashboard.MonthDetailsFilter
 import kotlinx.serialization.Serializable
@@ -48,7 +50,8 @@ sealed interface FinnerRoute : NavKey {
  */
 data class TopLevelDestination(
     val route: FinnerRoute,
-    val label: String,
+    val testTagKey: String,
+    @StringRes val labelRes: Int,
     val icon: ImageVector,
     val tabIndex: Int
 )
@@ -56,25 +59,29 @@ data class TopLevelDestination(
 val TOP_LEVEL_DESTINATIONS: List<TopLevelDestination> = listOf(
     TopLevelDestination(
         route = FinnerRoute.Dashboard,
-        label = "Months",
+        testTagKey = "months",
+        labelRes = R.string.nav_months,
         icon = Icons.Default.CalendarMonth,
         tabIndex = 0
     ),
     TopLevelDestination(
         route = FinnerRoute.Goals,
-        label = "Goals",
+        testTagKey = "goals",
+        labelRes = R.string.nav_goals,
         icon = Icons.Default.TrackChanges,
         tabIndex = 1
     ),
     TopLevelDestination(
         route = FinnerRoute.History,
-        label = "History",
+        testTagKey = "history",
+        labelRes = R.string.nav_history,
         icon = Icons.Default.History,
         tabIndex = 2
     ),
     TopLevelDestination(
         route = FinnerRoute.Profile,
-        label = "Profile",
+        testTagKey = "profile",
+        labelRes = R.string.nav_profile,
         icon = Icons.Default.Person,
         tabIndex = 3
     )

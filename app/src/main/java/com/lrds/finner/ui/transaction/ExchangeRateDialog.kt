@@ -21,7 +21,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
+import com.lrds.finner.R
 import com.lrds.finner.ui.theme.FinnerTheme
 import java.util.Locale
 
@@ -35,6 +38,7 @@ fun ExchangeRateDialog(
     onConfirmRate: (Double) -> Unit,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val resources = LocalResources.current
     var rateInput by remember(currentRate) {
         mutableStateOf(String.format(Locale.US, "%.2f", currentRate))
     }
@@ -58,12 +62,12 @@ fun ExchangeRateDialog(
             verticalArrangement = Arrangement.spacedBy(spacing.md),
         ) {
             Text(
-                text = "Euro Exchange Rate — $monthLabel $selectedYear",
+                text = stringResource(R.string.exchange_rate_dialog_title, monthLabel, selectedYear),
                 style = typography.titleLarge,
                 color = colors.onSurface,
             )
             Text(
-                text = "Set the manual Euro exchange rate (1 € in R$) to convert Brazil commitments for this month.",
+                text = stringResource(R.string.exchange_rate_dialog_description),
                 style = typography.bodyMedium,
                 color = colors.onSurfaceVariant,
             )
@@ -73,7 +77,7 @@ fun ExchangeRateDialog(
                     rateInput = it
                     rateError = null
                 },
-                label = { Text("1 EUR (€) = BRL (R$) *") },
+                label = { Text(stringResource(R.string.exchange_rate_dialog_input_label)) },
                 isError = rateError != null,
                 supportingText = rateError?.let { err -> { Text(err) } },
                 singleLine = true,
@@ -89,13 +93,13 @@ fun ExchangeRateDialog(
                     onClick = onDismiss,
                     modifier = Modifier.weight(1f),
                 ) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.action_cancel))
                 }
                 Button(
                     onClick = {
                         val parsed = rateInput.trim().replace(",", ".").toDoubleOrNull()
                         if (parsed == null || parsed <= 0.0) {
-                            rateError = "Please enter a valid exchange rate greater than zero"
+                            rateError = resources.getString(R.string.exchange_rate_dialog_error)
                         } else {
                             onConfirmRate(parsed)
                             onDismiss()
@@ -103,7 +107,7 @@ fun ExchangeRateDialog(
                     },
                     modifier = Modifier.weight(1f),
                 ) {
-                    Text("Save")
+                    Text(stringResource(R.string.action_save))
                 }
             }
 

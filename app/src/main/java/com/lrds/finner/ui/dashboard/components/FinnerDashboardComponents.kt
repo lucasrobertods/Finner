@@ -73,6 +73,7 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
@@ -83,12 +84,14 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavKey
+import com.lrds.finner.R
+import com.lrds.finner.core.i18n.LocaleFormatters
+import com.lrds.finner.core.i18n.currentAppLocale
 import com.lrds.finner.ui.navigation.FinnerRoute
 import com.lrds.finner.ui.navigation.TOP_LEVEL_DESTINATIONS
 import com.lrds.finner.ui.navigation.TopLevelDestination
 import com.lrds.finner.ui.theme.FinnerAlpha
 import com.lrds.finner.ui.theme.FinnerTheme
-import java.util.Locale
 
 // ---------------------------------------------------------------------------------------------
 // Theme-aware semantic helpers for Budget Envelopes
@@ -232,13 +235,13 @@ fun YearTitleSelector(
             horizontalArrangement = Arrangement.spacedBy(FinnerTheme.spacing.xxs),
         ) {
             Text(
-                text = "Finner $selectedYear",
+                text = stringResource(R.string.app_title_year, selectedYear),
                 style = FinnerTheme.typography.headlineMedium,
                 color = FinnerTheme.colors.onSurface,
             )
             Icon(
                 imageVector = Icons.Default.ArrowDropDown,
-                contentDescription = "Select year",
+                contentDescription = stringResource(R.string.year_select_cd),
                 tint = FinnerTheme.colors.onSurfaceVariant,
                 modifier = Modifier.size(FinnerTheme.sizes.iconXxl),
             )
@@ -279,7 +282,7 @@ fun YearTitleSelector(
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.DeleteOutline,
-                                        contentDescription = "Delete year $year",
+                                        contentDescription = stringResource(R.string.year_delete_cd, year),
                                         tint = FinnerTheme.colors.error,
                                         modifier = Modifier.size(FinnerTheme.sizes.iconMd),
                                     )
@@ -304,7 +307,7 @@ fun YearTitleSelector(
                 },
                 text = {
                     Text(
-                        text = "Add new ($nextYear)",
+                        text = stringResource(R.string.year_add_next, nextYear),
                         style = FinnerTheme.typography.bodyMediumSemiBold,
                         color = FinnerTheme.colors.primary,
                     )
@@ -466,8 +469,12 @@ fun ExchangeRateChip(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(FinnerTheme.spacing.compactPillVertical),
         ) {
+            val appLocale = currentAppLocale()
             Text(
-                text = String.format(Locale.forLanguageTag("pt-BR"), "1 € = R$ %.2f", rate),
+                text = stringResource(
+                    R.string.exchange_rate_chip_format,
+                    LocaleFormatters.formatDecimal(rate, locale = appLocale),
+                ),
                 style = FinnerTheme.typography.labelMedium,
                 color = FinnerTheme.colors.onSurface,
                 maxLines = 1,
@@ -475,7 +482,7 @@ fun ExchangeRateChip(
             )
             Icon(
                 imageVector = Icons.Default.Edit,
-                contentDescription = "Edit exchange rate",
+                contentDescription = stringResource(R.string.exchange_rate_edit_cd),
                 tint = FinnerTheme.colors.onSurfaceVariant,
                 modifier = Modifier.size(FinnerTheme.sizes.iconXs),
             )
@@ -638,7 +645,7 @@ fun FloatingBottomNav(
                         onClick = { onSelected(destination.route) },
                         modifier = Modifier
                             .weight(1f)
-                            .testTag("nav_tab_${destination.label.lowercase()}"),
+                            .testTag("nav_tab_${destination.testTagKey}"),
                     )
                 }
             }
@@ -682,6 +689,7 @@ private fun FloatingNavItem(
         label = "navItemVerticalPadding",
     )
 
+    val destinationLabel = stringResource(destination.labelRes)
     Surface(
         onClick = onClick,
         shape = FinnerTheme.shapes.navDockItem,
@@ -692,7 +700,7 @@ private fun FloatingNavItem(
             .semantics {
                 role = Role.Tab
                 this.selected = selected
-                contentDescription = destination.label
+                contentDescription = destinationLabel
             },
     ) {
         Column(
@@ -726,7 +734,7 @@ private fun FloatingNavItem(
                     ),
             ) {
                 Text(
-                    text = destination.label,
+                    text = destinationLabel,
                     style = if (selected) {
                         FinnerTheme.typography.labelSmallBold
                     } else {

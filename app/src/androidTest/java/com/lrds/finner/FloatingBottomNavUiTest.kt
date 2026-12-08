@@ -22,6 +22,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.dp
+import androidx.test.platform.app.InstrumentationRegistry
 import com.lrds.finner.ui.dashboard.components.FinnerFloatingScaffold
 import com.lrds.finner.ui.dashboard.components.FloatingBottomNav
 import com.lrds.finner.ui.navigation.FinnerRoute
@@ -53,10 +54,13 @@ class FloatingBottomNavUiTest {
 
         composeRule.onNodeWithTag("floating_bottom_nav").assertIsDisplayed()
 
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+
         // Labels are collapsed in compact state, but TalkBack contentDescriptions and 48dp touch targets remain.
         TOP_LEVEL_DESTINATIONS.forEach { destination ->
-            composeRule.onNodeWithText(destination.label).assertDoesNotExist()
-            composeRule.onNodeWithContentDescription(destination.label)
+            val label = context.getString(destination.labelRes)
+            composeRule.onNodeWithText(label).assertDoesNotExist()
+            composeRule.onNodeWithContentDescription(label)
                 .assertIsDisplayed()
                 .assertHeightIsAtLeast(48.dp)
                 .assertWidthIsAtLeast(48.dp)
@@ -65,7 +69,7 @@ class FloatingBottomNavUiTest {
         composeRule.onNodeWithTag("nav_tab_months").assertIsSelected()
         composeRule.onNodeWithTag("nav_tab_goals").assertIsNotSelected()
 
-        composeRule.onNodeWithContentDescription("Goals").performClick()
+        composeRule.onNodeWithContentDescription(context.getString(R.string.nav_goals)).performClick()
         assertEquals(FinnerRoute.Goals, selected)
     }
 
@@ -99,10 +103,14 @@ class FloatingBottomNavUiTest {
             }
         }
 
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val monthsLabel = context.getString(R.string.nav_months)
+        val goalsLabel = context.getString(R.string.nav_goals)
+
         // Initially expanded: labels visible
         composeRule.onNodeWithTag("floating_bottom_nav").assertIsDisplayed()
-        composeRule.onNodeWithText("Months").assertIsDisplayed()
-        composeRule.onNodeWithText("Goals").assertIsDisplayed()
+        composeRule.onNodeWithText(monthsLabel).assertIsDisplayed()
+        composeRule.onNodeWithText(goalsLabel).assertIsDisplayed()
 
         // Scroll down (swipe up) -> compacts into icon-only pill bar without disappearing
         composeRule.onNodeWithTag("scrollable_content").performTouchInput {
@@ -111,8 +119,8 @@ class FloatingBottomNavUiTest {
         composeRule.waitForIdle()
 
         composeRule.onNodeWithTag("floating_bottom_nav").assertIsDisplayed()
-        composeRule.onNodeWithText("Months").assertDoesNotExist()
-        composeRule.onNodeWithContentDescription("Months").assertIsDisplayed().assertIsSelected()
+        composeRule.onNodeWithText(monthsLabel).assertDoesNotExist()
+        composeRule.onNodeWithContentDescription(monthsLabel).assertIsDisplayed().assertIsSelected()
 
         // Scroll up (swipe down) -> restores labels
         composeRule.onNodeWithTag("scrollable_content").performTouchInput {
@@ -121,7 +129,7 @@ class FloatingBottomNavUiTest {
         composeRule.waitForIdle()
 
         composeRule.onNodeWithTag("floating_bottom_nav").assertIsDisplayed()
-        composeRule.onNodeWithText("Months").assertIsDisplayed()
-        composeRule.onNodeWithText("Goals").assertIsDisplayed()
+        composeRule.onNodeWithText(monthsLabel).assertIsDisplayed()
+        composeRule.onNodeWithText(goalsLabel).assertIsDisplayed()
     }
 }

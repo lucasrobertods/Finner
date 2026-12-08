@@ -43,6 +43,20 @@ android {
         compose = true
         buildConfig = true
     }
+    bundle {
+        language {
+            enableSplit = false
+        }
+    }
+    lint {
+        error += setOf(
+            "MissingTranslation",
+            "ExtraTranslation",
+            "StringFormatInvalid",
+            "StringFormatMatches",
+            "HardcodedText",
+        )
+    }
 }
 
 dependencies {

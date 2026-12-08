@@ -34,6 +34,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import com.lrds.finner.R
 import com.lrds.finner.core.currency.CurrencyConverter
+import com.lrds.finner.core.i18n.currentAppLocale
 import com.lrds.finner.data.local.entity.CurrencyCode
 import com.lrds.finner.data.local.entity.InstallmentContractEntity
 import com.lrds.finner.data.local.entity.TransactionType
@@ -48,6 +49,7 @@ fun ConfirmInstallmentPaidBottomSheet(
     onConfirm: () -> Unit,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val appLocale = currentAppLocale()
     val colors = FinnerTheme.colors
     val shapes = FinnerTheme.shapes
 
@@ -73,6 +75,7 @@ internal fun ConfirmInstallmentPaidSheetContent(
     onConfirm: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val appLocale = currentAppLocale()
     val colors = FinnerTheme.colors
     val spacing = FinnerTheme.spacing
     val sizes = FinnerTheme.sizes
@@ -203,14 +206,17 @@ internal fun ConfirmInstallmentPaidSheetContent(
 
                 Column(horizontalAlignment = Alignment.End) {
                     Text(
-                        text = CurrencyConverter.formatCents(item.amountOriginalCents, item.currency),
+                        text = CurrencyConverter.formatCents(item.amountOriginalCents, item.currency, locale = appLocale),
                         style = FinnerTheme.numericStyles.rowAmountBold,
                         color = colors.onSurface,
                         maxLines = 1,
                     )
                     if (item.currency == CurrencyCode.BRL) {
                         Text(
-                            text = "≈ ${CurrencyConverter.formatCents(item.amountEurCents, CurrencyCode.EUR)}",
+                            text = stringResource(
+                                R.string.dashboard_approx_amount,
+                                CurrencyConverter.formatCents(item.amountEurCents, CurrencyCode.EUR, locale = appLocale),
+                            ),
                             style = FinnerTheme.numericStyles.metaAmount,
                             color = colors.onSurfaceVariant,
                             maxLines = 1,

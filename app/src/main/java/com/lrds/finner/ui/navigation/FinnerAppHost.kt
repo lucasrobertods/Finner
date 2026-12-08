@@ -17,7 +17,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -27,6 +29,9 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
 import com.lrds.finner.R
 import com.lrds.finner.core.currency.CurrencyConverter
+import com.lrds.finner.core.i18n.AppLocaleManager
+import com.lrds.finner.core.i18n.LocaleFormatters
+import com.lrds.finner.core.i18n.currentAppLocale
 import com.lrds.finner.data.local.entity.CategoryEntity
 import com.lrds.finner.data.local.entity.GoalEntity
 import com.lrds.finner.data.local.entity.InstallmentContractEntity
@@ -34,8 +39,6 @@ import com.lrds.finner.data.local.entity.TransactionEntity
 import com.lrds.finner.data.local.entity.TransactionType
 import com.lrds.finner.data.remote.CloudSyncState
 import com.lrds.finner.ui.dashboard.InstallmentToggleFeedback
-import com.lrds.finner.ui.dashboard.MONTH_FULL_NAMES
-import com.lrds.finner.ui.dashboard.MONTH_SHORT_LABELS
 import com.lrds.finner.ui.dashboard.MonthDetailsScreen
 import com.lrds.finner.ui.dashboard.MonthlyDashboardScreen
 import com.lrds.finner.ui.dashboard.MonthlyDashboardViewModel
@@ -58,7 +61,7 @@ import com.lrds.finner.ui.transaction.QuickTransactionModal
 private data class PendingDeleteAction(
     val title: String,
     val message: String,
-    val confirmLabel: String = "Delete",
+    val confirmLabel: String? = null,
     val confirmAllLabel: String? = null,
     val onConfirm: () -> Unit,
     val onConfirmAll: (() -> Unit)? = null
@@ -73,16 +76,21 @@ fun FinnerAppHost(
     val pendingInstallmentToggle by viewModel.pendingInstallmentToggle.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
+    val resources = LocalResources.current
+    val appLocale = currentAppLocale()
+    val currentLanguageOption = remember(appLocale) {
+        AppLocaleManager.getCurrentLanguageOption(context)
+    }
 
-    LaunchedEffect(viewModel) {
+    LaunchedEffect(viewModel, appLocale) {
         viewModel.installmentFeedbackEvents.collect { event ->
             when (event) {
                 is InstallmentToggleFeedback.DateRestricted -> {
                     val message = if (event.isPastMonth) {
-                        context.getString(R.string.installment_toggle_restricted_past)
+                        resources.getString(R.string.installment_toggle_restricted_past)
                     } else {
-                        val monthName = MONTH_FULL_NAMES[(event.targetMonth - 1).coerceIn(0, 11)]
-                        context.getString(
+                        val monthName = LocaleFormatters.monthFullName(event.targetMonth, appLocale)
+                        resources.getString(
                             R.string.installment_toggle_restricted_future,
                             monthName,
                             event.targetYear,
@@ -150,24 +158,30 @@ fun FinnerAppHost(
     }
 
     val requestDeleteCategory: (CategoryEntity, Int, Int) -> Unit = { category, year, month ->
-        val monthFullName = MONTH_FULL_NAMES[(month - 1).coerceIn(0, 11)]
+        val monthFullName = LocaleFormatters.monthFullName(month, appLocale)
         pendingDelete = PendingDeleteAction(
-            title = "Delete Category",
-            message = "Do you want to delete the category \"${category.name}\" only in $monthFullName $year, or from all months and years?\nAll entries in this category will also be deleted.",
-            confirmLabel = "Only $monthFullName",
-            confirmAllLabel = "All months & years",
+            title = resources.getString(R.string.delete_category_title),
+            message = resources.getString(R.string.delete_category_message, category.name, monthFullName, year),
+            confirmLabel = resources.getString(R.string.delete_only_month, monthFullName),
+            confirmAllLabel = resources.getString(R.string.delete_all_months_years),
             onConfirm = { viewModel.deleteCategory(category.id, deleteFromAllMonthsAndYears = false) },
             onConfirmAll = { viewModel.deleteCategory(category.id, deleteFromAllMonthsAndYears = true) }
         )
     }
 
     val requestDeleteTransaction: (TransactionEntity) -> Unit = { tx ->
-        val txMonthName = MONTH_FULL_NAMES[(tx.month - 1).coerceIn(0, 11)]
+        val txMonthName = LocaleFormatters.monthFullName(tx.month, appLocale)
         pendingDelete = PendingDeleteAction(
-            title = "Delete Entry",
-            message = "Do you want to delete the entry \"${tx.description}\" (${CurrencyConverter.formatCents(tx.amountCents, tx.currency)}) only in $txMonthName ${tx.year}, or from all months and years?",
-            confirmLabel = "Only $txMonthName",
-            confirmAllLabel = "All months & years",
+            title = resources.getString(R.string.delete_entry_title),
+            message = resources.getString(
+                R.string.delete_entry_message,
+                tx.description,
+                CurrencyConverter.formatCents(tx.amountCents, tx.currency, locale = appLocale),
+                txMonthName,
+                tx.year
+            ),
+            confirmLabel = resources.getString(R.string.delete_only_month, txMonthName),
+            confirmAllLabel = resources.getString(R.string.delete_all_months_years),
             onConfirm = { viewModel.deleteTransaction(tx.id, deleteFromAllMonthsAndYears = false) },
             onConfirmAll = { viewModel.deleteTransaction(tx.id, deleteFromAllMonthsAndYears = true) }
         )
@@ -175,8 +189,8 @@ fun FinnerAppHost(
 
     val requestDeleteInstallment: (String, String) -> Unit = { contractId, contractName ->
         pendingDelete = PendingDeleteAction(
-            title = "Delete Installment Contract",
-            message = "Are you sure you want to delete the installment contract \"$contractName\"?",
+            title = resources.getString(R.string.delete_installment_title),
+            message = resources.getString(R.string.delete_installment_message, contractName),
             onConfirm = { viewModel.deleteInstallmentContract(contractId) }
         )
     }
@@ -190,12 +204,12 @@ fun FinnerAppHost(
             onAddNextYear = viewModel::addNextYear,
             onDeleteYear = { yearToDelete ->
                 pendingDelete = PendingDeleteAction(
-                    title = "Delete Year $yearToDelete",
-                    message = "Are you sure you want to delete all data (categories, entries, and exchange rates) for year $yearToDelete?",
+                    title = resources.getString(R.string.delete_year_title, yearToDelete),
+                    message = resources.getString(R.string.delete_year_message, yearToDelete),
                     onConfirm = { viewModel.deleteYear(yearToDelete) }
                 )
             },
-            subtitle = "${uiState.session.householdName} · EUR / BRL",
+            subtitle = stringResource(R.string.app_subtitle_currency, uiState.session.householdName),
             trailingContent = if (showExchangeRate && activeMonthData != null) {
                 {
                     ExchangeRateChip(
@@ -257,7 +271,7 @@ fun FinnerAppHost(
         entry<FinnerRoute.MonthDetails>(
             metadata = FinnerTransitions.detailMetadata()
         ) { key ->
-            val monthFullName = MONTH_FULL_NAMES[(key.month - 1).coerceIn(0, 11)]
+            val monthFullName = LocaleFormatters.monthFullName(key.month, appLocale)
             val monthData by remember(key.year, key.month) {
                 viewModel.observeMonth(key.year, key.month)
             }.collectAsStateWithLifecycle(
@@ -306,7 +320,7 @@ fun FinnerAppHost(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "Loading $monthFullName ${key.year}...",
+                        text = stringResource(R.string.dashboard_loading_month_year, monthFullName, key.year),
                         style = FinnerTheme.typography.bodyMedium,
                         color = FinnerTheme.colors.onSurfaceVariant
                     )
@@ -332,8 +346,8 @@ fun FinnerAppHost(
                 },
                 onDeleteGoal = { goal ->
                     pendingDelete = PendingDeleteAction(
-                        title = "Delete Goal",
-                        message = "Are you sure you want to delete the goal \"${goal.title}\"?",
+                        title = resources.getString(R.string.delete_goal_title),
+                        message = resources.getString(R.string.delete_goal_message, goal.title),
                         onConfirm = { viewModel.deleteGoal(goal.id) }
                     )
                 },
@@ -378,6 +392,10 @@ fun FinnerAppHost(
                 hasDemoData = uiState.hasDemoData,
                 onLoadSampleBudget = viewModel::loadSampleBudget,
                 onClearSampleBudget = viewModel::clearSampleBudget,
+                selectedLanguageOption = currentLanguageOption,
+                onLanguageSelected = { option ->
+                    AppLocaleManager.setApplicationLanguage(context, option)
+                },
                 topBar = { SharedTopBar(showExchangeRate = false) },
                 reselectEvents = navigator.reselectEvents
             )
@@ -424,7 +442,7 @@ fun FinnerAppHost(
             session = uiState.session,
             isFirebaseConfigured = uiState.cloudSyncState != CloudSyncState.LOCAL_ONLY_UNCONFIGURED,
             configuredWebClientId = viewModel.getConfiguredWebClientId(),
-            feedbackMessage = uiState.authFeedbackMessage,
+            authFeedback = uiState.authFeedback,
             onDismiss = {
                 viewModel.clearAuthFeedback()
                 showHouseholdSyncDialog = false
@@ -438,7 +456,7 @@ fun FinnerAppHost(
 
     if (showExchangeRateDialog) {
         val rateMonthData = uiState.monthlyDataByMonth[modalTargetMonth]
-        val rateMonthFullName = MONTH_FULL_NAMES[(modalTargetMonth - 1).coerceIn(0, 11)]
+        val rateMonthFullName = LocaleFormatters.monthFullName(modalTargetMonth, appLocale)
         ExchangeRateDialog(
             monthLabel = rateMonthFullName,
             selectedYear = modalTargetYear,
@@ -462,7 +480,7 @@ fun FinnerAppHost(
     }
 
     if (showCategoryDialog) {
-        val catMonthLabel = MONTH_SHORT_LABELS[(modalTargetMonth - 1).coerceIn(0, 11)]
+        val catMonthLabel = LocaleFormatters.monthShortLabel(modalTargetMonth, appLocale)
         val catMonthData = uiState.monthlyDataByMonth[modalTargetMonth]
         CategoryDialog(
             monthLabel = catMonthLabel,
@@ -522,7 +540,7 @@ fun FinnerAppHost(
     if (showTransactionModal) {
         val txMonthNumber = editingTransaction?.month ?: modalTargetMonth
         val txYear = editingTransaction?.year ?: modalTargetYear
-        val txMonthLabel = MONTH_SHORT_LABELS[(txMonthNumber - 1).coerceIn(0, 11)]
+        val txMonthLabel = LocaleFormatters.monthShortLabel(txMonthNumber, appLocale)
         QuickTransactionModal(
             monthLabel = txMonthLabel,
             selectedMonth = txMonthNumber,
@@ -579,7 +597,7 @@ fun FinnerAppHost(
         ConfirmDeleteBottomSheet(
             title = action.title,
             message = action.message,
-            confirmLabel = action.confirmLabel,
+            confirmLabel = action.confirmLabel ?: stringResource(R.string.action_delete),
             confirmAllLabel = action.confirmAllLabel,
             onDismiss = { pendingDelete = null },
             onConfirmDelete = action.onConfirm,

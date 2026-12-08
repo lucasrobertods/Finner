@@ -28,8 +28,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
+import com.lrds.finner.R
 import com.lrds.finner.core.currency.CurrencyConverter
+import com.lrds.finner.core.i18n.localizedBucketName
 import com.lrds.finner.data.local.entity.CurrencyCode
 import com.lrds.finner.data.local.entity.GoalEntity
 import com.lrds.finner.data.local.entity.GoalPriority
@@ -56,6 +60,7 @@ fun GoalDialog(
     ) -> Unit,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val resources = LocalResources.current
     val isEditing = existingGoal != null
 
     var title by remember(existingGoal) { mutableStateOf(existingGoal?.title ?: "") }
@@ -115,7 +120,9 @@ fun GoalDialog(
             verticalArrangement = Arrangement.spacedBy(spacing.md),
         ) {
             Text(
-                text = if (isEditing) "Edit Goal / Target" else "New Goal / Target",
+                text = stringResource(
+                    if (isEditing) R.string.goal_dialog_edit_title else R.string.goal_dialog_new_title,
+                ),
                 style = typography.titleLarge,
                 color = colors.onSurface,
             )
@@ -126,7 +133,7 @@ fun GoalDialog(
                     title = it
                     titleError = null
                 },
-                label = { Text("Title (e.g., Emergency Fund, Trip) *") },
+                label = { Text(stringResource(R.string.goal_dialog_title_label)) },
                 isError = titleError != null,
                 supportingText = titleError?.let { err -> { Text(err) } },
                 singleLine = true,
@@ -143,7 +150,7 @@ fun GoalDialog(
                         targetText = it
                         targetError = null
                     },
-                    label = { Text("Target (${selectedCurrency.symbol}) *") },
+                    label = { Text(stringResource(R.string.goal_dialog_target_label, selectedCurrency.symbol)) },
                     isError = targetError != null,
                     supportingText = targetError?.let { err -> { Text(err) } },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
@@ -153,7 +160,7 @@ fun GoalDialog(
                 OutlinedTextField(
                     value = currentSavedText,
                     onValueChange = { currentSavedText = it },
-                    label = { Text("Initial / Extra Saved (${selectedCurrency.symbol})") },
+                    label = { Text(stringResource(R.string.goal_dialog_saved_label, selectedCurrency.symbol)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true,
                     modifier = Modifier.weight(1f),
@@ -171,7 +178,7 @@ fun GoalDialog(
             }
 
             Text(
-                text = "Link to an Envelope / Bucket (calculates progress and completion date)",
+                text = stringResource(R.string.goal_dialog_bucket_label),
                 style = typography.labelMedium,
                 color = colors.onSurfaceVariant,
             )
@@ -182,7 +189,7 @@ fun GoalDialog(
                 FilterChip(
                     selected = selectedBucket == null,
                     onClick = { selectedBucket = null },
-                    label = { Text("No Bucket") },
+                    label = { Text(stringResource(R.string.bucket_none)) },
                 )
 
                 val displayedBuckets = remember(availableBuckets, selectedBucket) {
@@ -202,7 +209,7 @@ fun GoalDialog(
                         onClick = { selectedBucket = bucket },
                         label = {
                             Text(
-                                text = bucket,
+                                text = localizedBucketName(bucket),
                                 style = if (isSelected) typography.labelLargeBold else typography.labelLargeMedium,
                             )
                         },
@@ -221,7 +228,7 @@ fun GoalDialog(
                 FilterChip(
                     selected = showNewBucketField,
                     onClick = { showNewBucketField = !showNewBucketField },
-                    label = { Text("+ New Bucket") },
+                    label = { Text(stringResource(R.string.bucket_new_plus)) },
                 )
             }
 
@@ -236,7 +243,7 @@ fun GoalDialog(
                             newBucketText = it
                             newBucketError = null
                         },
-                        label = { Text("New bucket name *") },
+                        label = { Text(stringResource(R.string.bucket_dialog_new_name_label)) },
                         isError = newBucketError != null,
                         supportingText = newBucketError?.let { err -> { Text(err) } },
                         singleLine = true,
@@ -246,7 +253,7 @@ fun GoalDialog(
                         onClick = {
                             val cleanBucket = newBucketText.trim()
                             if (cleanBucket.isEmpty()) {
-                                newBucketError = "Please enter the bucket name"
+                                newBucketError = resources.getString(R.string.bucket_dialog_name_error)
                             } else {
                                 onAddBucket(cleanBucket)
                                 selectedBucket = cleanBucket
@@ -257,13 +264,13 @@ fun GoalDialog(
                         },
                         modifier = Modifier.padding(top = spacing.sm),
                     ) {
-                        Text("Create")
+                        Text(stringResource(R.string.action_create))
                     }
                 }
             }
 
             Text(
-                text = "Priority / Timeframe",
+                text = stringResource(R.string.goal_dialog_priority_label),
                 style = typography.labelMedium,
                 color = colors.onSurfaceVariant,
             )
@@ -275,7 +282,7 @@ fun GoalDialog(
                     FilterChip(
                         selected = selectedPriority == priority,
                         onClick = { selectedPriority = priority },
-                        label = { Text(priority.label) },
+                        label = { Text(stringResource(priority.labelRes)) },
                     )
                 }
             }
@@ -283,7 +290,7 @@ fun GoalDialog(
             OutlinedTextField(
                 value = notes,
                 onValueChange = { notes = it },
-                label = { Text("Notes (optional)") },
+                label = { Text(stringResource(R.string.goal_dialog_notes_label)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -296,14 +303,18 @@ fun GoalDialog(
                     onClick = onDismiss,
                     modifier = Modifier.weight(1f),
                 ) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.action_cancel))
                 }
                 Button(
                     onClick = {
                         val cleanTitle = title.trim()
                         val targetCents = CurrencyConverter.parseToCents(targetText)
-                        titleError = if (cleanTitle.isEmpty()) "Please enter the goal title" else null
-                        targetError = if (targetCents == null || targetCents <= 0L) "Please enter a target greater than zero" else null
+                        titleError = if (cleanTitle.isEmpty()) resources.getString(R.string.goal_dialog_title_error) else null
+                        targetError = if (targetCents == null || targetCents <= 0L) {
+                            resources.getString(R.string.goal_dialog_target_error)
+                        } else {
+                            null
+                        }
 
                         if (titleError == null && targetError == null && targetCents != null) {
                             val savedCents = CurrencyConverter.parseToCents(currentSavedText) ?: 0L
@@ -321,7 +332,7 @@ fun GoalDialog(
                     },
                     modifier = Modifier.weight(1f),
                 ) {
-                    Text("Save")
+                    Text(stringResource(R.string.action_save))
                 }
             }
 

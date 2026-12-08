@@ -10,6 +10,7 @@ import com.lrds.finner.data.local.entity.TransactionEntity
 import com.lrds.finner.data.local.entity.TransactionType
 import com.lrds.finner.domain.usecase.ObserveMonthlyDashboardUseCase
 import java.time.LocalDate
+import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -297,14 +298,17 @@ class FinanceDomainTest {
         val personalEnvelope = summary.envelopeSummaries.first { it.bucketName == "Personal" }
         assertEquals(2830_00L, personalEnvelope.plannedEurCents)
         assertEquals(3550_00L, personalEnvelope.actualEurCents)
-        assertEquals("56,6%", personalEnvelope.formattedPercentage)
+        val ptBr = Locale.forLanguageTag("pt-BR")
+        assertEquals("56,6%", personalEnvelope.formattedPercentage(ptBr))
+        assertEquals("56.6%", personalEnvelope.formattedPercentage(Locale.US))
 
         // Custom bucket "Investimentos" must also appear in envelopeSummaries
         val customEnvelope = summary.envelopeSummaries.firstOrNull { it.bucketName == "Investimentos" }
         assertNotNull(customEnvelope)
-        assertEquals("0%", customEnvelope?.formattedPercentage)
+        assertEquals("0%", customEnvelope?.formattedPercentage(Locale.US))
 
-        assertEquals("€ 100,00", CurrencyConverter.formatCents(100_00L, CurrencyCode.EUR))
+        assertEquals("€100.00", CurrencyConverter.formatCents(100_00L, CurrencyCode.EUR, locale = Locale.US))
+        assertEquals("€\u00A0100,00", CurrencyConverter.formatCents(100_00L, CurrencyCode.EUR, locale = ptBr))
     }
 
     @Test

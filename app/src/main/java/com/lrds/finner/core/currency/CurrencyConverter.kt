@@ -2,6 +2,7 @@ package com.lrds.finner.core.currency
 
 import com.lrds.finner.data.local.entity.CurrencyCode
 import java.text.NumberFormat
+import java.util.Currency
 import java.util.Locale
 import kotlin.math.roundToLong
 
@@ -36,22 +37,26 @@ object CurrencyConverter {
     }
 
     /**
-     * Formats minor units (cents/centavos) into a localized string, e.g. "€ 1.250,00" or "R$ 644,00".
+     * Formats minor units (cents/centavos) into a locale-aware currency string using [locale].
      */
-    fun formatCents(amountCents: Long, currency: CurrencyCode, includeSign: Boolean = false): String {
+    fun formatCents(
+        amountCents: Long,
+        currency: CurrencyCode,
+        includeSign: Boolean = false,
+        locale: Locale = Locale.getDefault(),
+    ): String {
         val isNegative = amountCents < 0
         val absValue = kotlin.math.abs(amountCents) / 100.0
-        val ptBrFormat = NumberFormat.getNumberInstance(Locale.forLanguageTag("pt-BR")).apply {
+        val currencyFormat = NumberFormat.getCurrencyInstance(locale).apply {
+            this.currency = Currency.getInstance(currency.code)
             minimumFractionDigits = 2
             maximumFractionDigits = 2
         }
-        val formattedNumber = ptBrFormat.format(absValue)
-        val signPrefix = when {
-            isNegative -> "- "
-            includeSign && amountCents > 0 -> "+ "
-            else -> ""
+        return when {
+            isNegative -> currencyFormat.format(-absValue)
+            includeSign && amountCents > 0 -> "+${currencyFormat.format(absValue)}"
+            else -> currencyFormat.format(absValue)
         }
-        return "$signPrefix${currency.symbol} $formattedNumber"
     }
 
     /**

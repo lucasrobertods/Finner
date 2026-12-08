@@ -5,6 +5,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.test.platform.app.InstrumentationRegistry
 import com.lrds.finner.data.local.entity.CurrencyCode
 import com.lrds.finner.data.local.entity.GoalEntity
 import com.lrds.finner.data.local.entity.GoalPriority
@@ -48,15 +49,16 @@ class GoalsScreenUiTest {
             }
         }
 
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
         composeRule.onNodeWithText("Emergency Reserve").assertIsDisplayed()
         composeRule.onNodeWithText("+100", substring = true).assertDoesNotExist()
 
-        composeRule.onNodeWithContentDescription("Goal actions").performClick()
-        composeRule.onNodeWithText("Edit goal").performClick()
+        composeRule.onNodeWithContentDescription(context.getString(R.string.goals_actions_cd)).performClick()
+        composeRule.onNodeWithText(context.getString(R.string.goals_edit)).performClick()
         assertEquals(goal, editedGoal)
 
-        composeRule.onNodeWithContentDescription("Goal actions").performClick()
-        composeRule.onNodeWithText("Delete goal").performClick()
+        composeRule.onNodeWithContentDescription(context.getString(R.string.goals_actions_cd)).performClick()
+        composeRule.onNodeWithText(context.getString(R.string.goals_delete)).performClick()
         assertEquals(goal, deletedGoal)
     }
 }
