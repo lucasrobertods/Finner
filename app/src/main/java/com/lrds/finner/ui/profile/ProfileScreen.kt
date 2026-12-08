@@ -1,6 +1,7 @@
 package com.lrds.finner.ui.profile
 
 import android.content.res.Configuration
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,19 +22,25 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CloudDone
 import androidx.compose.material.icons.filled.CloudOff
+import androidx.compose.material.icons.filled.Fingerprint
 import androidx.compose.material.icons.filled.Science
+import androidx.compose.material.icons.filled.Shield
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -41,6 +48,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation3.runtime.NavKey
 import com.lrds.finner.R
 import com.lrds.finner.core.i18n.AppLanguageOption
+import com.lrds.finner.core.security.AutoLockTimeout
+import com.lrds.finner.core.security.BiometricAvailability
+import com.lrds.finner.core.security.SecurityPreferences
 import com.lrds.finner.data.remote.CloudSyncState
 import com.lrds.finner.ui.dashboard.components.FinnerSectionCard
 import com.lrds.finner.ui.history.FinnerFilterPill
@@ -68,6 +78,13 @@ fun ProfileScreen(
     onClearSampleBudget: () -> Unit = {},
     selectedLanguageOption: AppLanguageOption = AppLanguageOption.SYSTEM,
     onLanguageSelected: (AppLanguageOption) -> Unit = {},
+    securityPreferences: SecurityPreferences = SecurityPreferences(),
+    biometricAvailability: BiometricAvailability = BiometricAvailability.UNSUPPORTED,
+    onBiometricLockToggle: (Boolean) -> Unit = {},
+    onHideBalancesInRecentsToggle: (Boolean) -> Unit = {},
+    onHideBalancesOnDashboardToggle: (Boolean) -> Unit = {},
+    onAutoLockTimeoutSelected: (AutoLockTimeout) -> Unit = {},
+    onOpenDeviceSecuritySettings: () -> Unit = {},
     modifier: Modifier = Modifier,
     topBar: @Composable () -> Unit = {},
     reselectEvents: Flow<NavKey> = emptyFlow(),
@@ -314,6 +331,111 @@ fun ProfileScreen(
                 }
             }
 
+            // Security & Privacy Card
+            item(key = "profile_security_label") {
+                Text(
+                    text = stringResource(R.string.profile_section_security),
+                    style = typography.labelSmall,
+                    color = colors.onSurfaceVariant,
+                    modifier = Modifier.padding(start = spacing.xs),
+                )
+            }
+            item(key = "profile_security_card") {
+                val isBiometricAvailable = biometricAvailability == BiometricAvailability.AVAILABLE
+                val isBiometricChecked = securityPreferences.biometricLockEnabled && isBiometricAvailable
+                val biometricSubtitle = when (biometricAvailability) {
+                    BiometricAvailability.AVAILABLE -> stringResource(R.string.profile_security_biometric_subtitle)
+                    BiometricAvailability.NOT_ENROLLED -> stringResource(R.string.profile_security_biometric_not_enrolled)
+                    BiometricAvailability.HARDWARE_UNAVAILABLE -> stringResource(R.string.profile_security_biometric_hw_unavailable)
+                    BiometricAvailability.UNSUPPORTED -> stringResource(R.string.profile_security_biometric_unsupported)
+                }
+
+                FinnerSectionCard {
+                    Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
+                        SecurityToggleRow(
+                            icon = Icons.Default.Fingerprint,
+                            title = stringResource(R.string.profile_security_biometric_title),
+                            subtitle = biometricSubtitle,
+                            checked = isBiometricChecked,
+                            enabled = isBiometricAvailable,
+                            onCheckedChange = onBiometricLockToggle,
+                            switchTestTag = "switch_biometric_lock",
+                        )
+
+                        if (biometricAvailability == BiometricAvailability.NOT_ENROLLED) {
+                            TextButton(
+                                onClick = onOpenDeviceSecuritySettings,
+                                modifier = Modifier
+                                    .align(Alignment.Start)
+                                    .testTag("btn_setup_device_lock"),
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.profile_security_setup_device_lock),
+                                    style = typography.labelLarge,
+                                    color = colors.primary,
+                                )
+                            }
+                        }
+
+                        AnimatedVisibility(visible = isBiometricChecked) {
+                            Column(
+                                verticalArrangement = Arrangement.spacedBy(spacing.sm),
+                                modifier = Modifier.padding(top = spacing.xs),
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.profile_security_autolock_label),
+                                    style = typography.labelSmall,
+                                    color = colors.onSurfaceVariant,
+                                )
+                                FlowRow(
+                                    horizontalArrangement = Arrangement.spacedBy(spacing.sm),
+                                    verticalArrangement = Arrangement.spacedBy(spacing.sm),
+                                ) {
+                                    AutoLockTimeout.entries.forEach { timeout ->
+                                        val labelRes = when (timeout) {
+                                            AutoLockTimeout.IMMEDIATELY -> R.string.profile_security_autolock_immediately
+                                            AutoLockTimeout.ONE_MINUTE -> R.string.profile_security_autolock_1m
+                                            AutoLockTimeout.FIVE_MINUTES -> R.string.profile_security_autolock_5m
+                                            AutoLockTimeout.FIFTEEN_MINUTES -> R.string.profile_security_autolock_15m
+                                        }
+                                        FinnerFilterPill(
+                                            label = stringResource(labelRes),
+                                            selected = securityPreferences.autoLockTimeout == timeout,
+                                            onClick = { onAutoLockTimeoutSelected(timeout) },
+                                            modifier = Modifier.testTag("autolock_option_${timeout.key}"),
+                                        )
+                                    }
+                                }
+                            }
+                        }
+
+                        HorizontalDivider(color = colors.cardBorder)
+
+                        SecurityToggleRow(
+                            icon = Icons.Default.Shield,
+                            title = stringResource(R.string.profile_security_recents_title),
+                            subtitle = stringResource(R.string.profile_security_recents_subtitle),
+                            checked = securityPreferences.hideBalancesInRecents,
+                            enabled = true,
+                            onCheckedChange = onHideBalancesInRecentsToggle,
+                            switchTestTag = "switch_recents_privacy",
+                        )
+
+                        HorizontalDivider(color = colors.cardBorder)
+
+                        SecurityToggleRow(
+                            icon = Icons.Default.VisibilityOff,
+                            title = stringResource(R.string.profile_security_hide_balances_title),
+                            subtitle = stringResource(R.string.profile_security_hide_balances_subtitle),
+                            checked = securityPreferences.hideBalancesOnDashboard,
+                            enabled = true,
+                            onCheckedChange = onHideBalancesOnDashboardToggle,
+                            switchTestTag = "switch_hide_balances",
+                        )
+                    }
+                }
+            }
+
             // App Language Selector Card (Android 13+ per-app language preferences)
             item(key = "profile_language_label") {
                 Text(
@@ -441,6 +563,65 @@ fun ProfileScreen(
 }
 
 @Composable
+private fun SecurityToggleRow(
+    icon: ImageVector,
+    title: String,
+    subtitle: String,
+    checked: Boolean,
+    enabled: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    switchTestTag: String,
+) {
+    val colors = FinnerTheme.colors
+    val spacing = FinnerTheme.spacing
+    val sizes = FinnerTheme.sizes
+    val shapes = FinnerTheme.shapes
+    val typography = FinnerTheme.typography
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(spacing.md),
+    ) {
+        Box(
+            modifier = Modifier
+                .size(sizes.iconBadgeMd)
+                .clip(shapes.pill)
+                .background(colors.primary.copy(alpha = FinnerAlpha.tintedContainer)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = if (enabled) colors.primary else colors.onSurfaceVariant,
+                modifier = Modifier.size(sizes.iconLg),
+            )
+        }
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(spacing.xxs),
+        ) {
+            Text(
+                text = title,
+                style = typography.titleSmall,
+                color = if (enabled) colors.onSurface else colors.onSurfaceVariant,
+            )
+            Text(
+                text = subtitle,
+                style = typography.bodySmall,
+                color = colors.onSurfaceVariant,
+            )
+        }
+        Switch(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            enabled = enabled,
+            modifier = Modifier.testTag(switchTestTag),
+        )
+    }
+}
+
+@Composable
 private fun ProfileStatItem(label: String, value: String) {
     Column(verticalArrangement = Arrangement.spacedBy(FinnerTheme.spacing.xxs)) {
         Text(
@@ -475,6 +656,13 @@ private fun ProfileScreenPreview() {
             onUserFilterChange = {},
             onManageAccount = {},
             hasDemoData = false,
+            securityPreferences = SecurityPreferences(
+                biometricLockEnabled = true,
+                hideBalancesInRecents = true,
+                hideBalancesOnDashboard = false,
+                autoLockTimeout = AutoLockTimeout.ONE_MINUTE,
+            ),
+            biometricAvailability = BiometricAvailability.AVAILABLE,
         )
     }
 }

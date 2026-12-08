@@ -55,7 +55,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.navigation3.runtime.NavKey
 import com.lrds.finner.R
-import com.lrds.finner.core.currency.CurrencyConverter
 import com.lrds.finner.core.i18n.LocaleFormatters
 import com.lrds.finner.core.i18n.currentAppLocale
 import com.lrds.finner.core.i18n.localizedBucketName
@@ -71,6 +70,7 @@ import com.lrds.finner.ui.dashboard.components.bucketColorFor
 import com.lrds.finner.ui.dashboard.components.bucketIconFor
 import com.lrds.finner.ui.dashboard.components.finnerTopAura
 import com.lrds.finner.ui.navigation.FinnerRoute
+import com.lrds.finner.ui.security.formatDisplayAmount
 import com.lrds.finner.ui.theme.FinnerAlpha
 import com.lrds.finner.ui.theme.FinnerTheme
 import java.time.LocalDate
@@ -276,7 +276,7 @@ private fun MonthlySummaryHomePage(
                 )
                 Spacer(modifier = Modifier.height(spacing.compactPillVertical))
                 Text(
-                    text = CurrencyConverter.formatCents(data.faltaSobraEurCents, CurrencyCode.EUR, locale = appLocale),
+                    text = formatDisplayAmount(data.faltaSobraEurCents, CurrencyCode.EUR),
                     style = FinnerTheme.numericStyles.heroAmount,
                     color = colors.onSurface,
                 )
@@ -293,7 +293,7 @@ private fun MonthlySummaryHomePage(
                     Text(
                         text = stringResource(
                             R.string.dashboard_planned_pill,
-                            CurrencyConverter.formatCents(data.plannedSpareCashEurCents, CurrencyCode.EUR, locale = appLocale),
+                            formatDisplayAmount(data.plannedSpareCashEurCents, CurrencyCode.EUR),
                         ),
                         style = typography.labelMedium,
                         color = plannedColor,
@@ -388,8 +388,8 @@ private fun MonthlySummaryHomePage(
                 CategorySummaryRow(
                     title = stringResource(TransactionType.INCOME.labelRes),
                     count = incomeCategories.size,
-                    actualFormatted = CurrencyConverter.formatCents(incomeActualEur, CurrencyCode.EUR, locale = appLocale),
-                    plannedFormatted = CurrencyConverter.formatCents(incomePlannedEur, CurrencyCode.EUR, locale = appLocale),
+                    actualFormatted = formatDisplayAmount(incomeActualEur, CurrencyCode.EUR),
+                    plannedFormatted = formatDisplayAmount(incomePlannedEur, CurrencyCode.EUR),
                     icon = Icons.Default.ArrowDownward,
                     accentColor = colors.inflow,
                     onClick = { onOpenDetails(MonthDetailsFilter(initialType = TransactionType.INCOME)) },
@@ -403,8 +403,8 @@ private fun MonthlySummaryHomePage(
                 CategorySummaryRow(
                     title = stringResource(TransactionType.EXPENSE_LOCAL.labelRes),
                     count = localExpenseCategories.size,
-                    actualFormatted = CurrencyConverter.formatCents(localActualEur, CurrencyCode.EUR, locale = appLocale),
-                    plannedFormatted = CurrencyConverter.formatCents(localPlannedEur, CurrencyCode.EUR, locale = appLocale),
+                    actualFormatted = formatDisplayAmount(localActualEur, CurrencyCode.EUR),
+                    plannedFormatted = formatDisplayAmount(localPlannedEur, CurrencyCode.EUR),
                     icon = Icons.Default.ArrowUpward,
                     accentColor = colors.outflow,
                     onClick = { onOpenDetails(MonthDetailsFilter(initialType = TransactionType.EXPENSE_LOCAL)) },
@@ -418,8 +418,8 @@ private fun MonthlySummaryHomePage(
                 CategorySummaryRow(
                     title = stringResource(TransactionType.EXPENSE_BRAZIL.labelRes),
                     count = brazilCategories.size,
-                    actualFormatted = CurrencyConverter.formatCents(brazilActualBrl, CurrencyCode.BRL, locale = appLocale),
-                    plannedFormatted = CurrencyConverter.formatCents(brazilPlannedBrl, CurrencyCode.BRL, locale = appLocale),
+                    actualFormatted = formatDisplayAmount(brazilActualBrl, CurrencyCode.BRL),
+                    plannedFormatted = formatDisplayAmount(brazilPlannedBrl, CurrencyCode.BRL),
                     icon = Icons.Default.Public,
                     accentColor = colors.brazilAccent,
                     onClick = { onOpenDetails(MonthDetailsFilter(initialType = TransactionType.EXPENSE_BRAZIL)) },
@@ -533,14 +533,14 @@ private fun RevolutEnvelopeBucketsCard(
 
                             Column(horizontalAlignment = Alignment.End) {
                                 Text(
-                                    text = CurrencyConverter.formatCents(envelope.actualEurCents, CurrencyCode.EUR, locale = appLocale),
+                                    text = formatDisplayAmount(envelope.actualEurCents, CurrencyCode.EUR),
                                     style = FinnerTheme.numericStyles.rowAmountBold,
                                     color = colors.onSurface,
                                 )
                                 Text(
                                     text = stringResource(
                                         R.string.dashboard_amount_of,
-                                        CurrencyConverter.formatCents(envelope.plannedEurCents, CurrencyCode.EUR, locale = appLocale),
+                                        formatDisplayAmount(envelope.plannedEurCents, CurrencyCode.EUR),
                                     ),
                                     style = FinnerTheme.numericStyles.metaAmount,
                                     color = if (envelope.plannedEurCents < 0L) {
@@ -729,7 +729,7 @@ private fun RevolutBrazilCommitmentsPreviewCard(
                     }
                     Column(horizontalAlignment = Alignment.End) {
                         Text(
-                            text = CurrencyConverter.formatCents(item.amountOriginalCents, item.currency, locale = appLocale),
+                            text = formatDisplayAmount(item.amountOriginalCents, item.currency),
                             style = FinnerTheme.numericStyles.rowAmountBold,
                             color = colors.onSurface,
                         )
@@ -737,7 +737,7 @@ private fun RevolutBrazilCommitmentsPreviewCard(
                             Text(
                                 text = stringResource(
                                     R.string.dashboard_approx_amount,
-                                    CurrencyConverter.formatCents(item.amountEurCents, CurrencyCode.EUR, locale = appLocale),
+                                    formatDisplayAmount(item.amountEurCents, CurrencyCode.EUR),
                                 ),
                                 style = FinnerTheme.numericStyles.metaAmount,
                                 color = colors.onSurfaceVariant,

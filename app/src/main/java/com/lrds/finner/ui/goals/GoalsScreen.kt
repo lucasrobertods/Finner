@@ -58,6 +58,7 @@ import com.lrds.finner.ui.dashboard.components.FinnerSectionCard
 import com.lrds.finner.ui.dashboard.components.bucketColorFor
 import com.lrds.finner.ui.dashboard.components.bucketIconFor
 import com.lrds.finner.ui.navigation.FinnerRoute
+import com.lrds.finner.ui.security.formatDisplayAmount
 import com.lrds.finner.ui.theme.FinnerAlpha
 import com.lrds.finner.ui.theme.FinnerTheme
 import java.time.YearMonth
@@ -231,14 +232,14 @@ fun GoalsScreen(
                             horizontalArrangement = Arrangement.spacedBy(spacing.sm),
                         ) {
                             Text(
-                                text = CurrencyConverter.formatCents(totalSavedEur, CurrencyCode.EUR, locale = appLocale),
+                                text = formatDisplayAmount(totalSavedEur, CurrencyCode.EUR),
                                 style = FinnerTheme.numericStyles.sectionAmount,
                                 color = colors.onSurface,
                             )
                             Text(
                                 text = stringResource(
                                     R.string.goals_slash_target,
-                                    CurrencyConverter.formatCents(totalTargetEur, CurrencyCode.EUR, locale = appLocale),
+                                    formatDisplayAmount(totalTargetEur, CurrencyCode.EUR),
                                 ),
                                 style = typography.bodyMedium,
                                 color = colors.onSurfaceVariant,
@@ -360,7 +361,7 @@ fun GoalsScreen(
                                 targetMonthName,
                                 targetYearMonth.year,
                                 monthsCount,
-                                CurrencyConverter.formatCents(monthlyPaceInGoalCurrency, goal.currency, locale = appLocale),
+                                formatDisplayAmount(monthlyPaceInGoalCurrency, goal.currency),
                             )
                         }
                         displayBucketName != null -> stringResource(R.string.goals_log_contributions_hint, displayBucketName)
@@ -487,8 +488,8 @@ fun GoalsScreen(
                             Text(
                                 text = stringResource(
                                     R.string.goals_ratio_format,
-                                    CurrencyConverter.formatCents(effectiveSavedCents, goal.currency, locale = appLocale),
-                                    CurrencyConverter.formatCents(goal.targetAmountCents, goal.currency, locale = appLocale),
+                                    formatDisplayAmount(effectiveSavedCents, goal.currency),
+                                    formatDisplayAmount(goal.targetAmountCents, goal.currency),
                                 ),
                                 style = FinnerTheme.numericStyles.rowAmount,
                                 color = colors.onSurface,

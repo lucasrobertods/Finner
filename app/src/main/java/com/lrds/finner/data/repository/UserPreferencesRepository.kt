@@ -3,11 +3,14 @@ package com.lrds.finner.data.repository
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.lrds.finner.core.security.AutoLockTimeout
+import com.lrds.finner.core.security.SecurityPreferences
 import java.io.IOException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -28,9 +31,19 @@ data class PeriodPreferences(
 interface UserPreferencesRepository {
     val periodPreferences: Flow<PeriodPreferences>
 
+    val securityPreferences: Flow<SecurityPreferences>
+
     suspend fun saveSelectedPeriod(year: Int, month: Int)
 
     suspend fun clearVisitedMonthForYear(year: Int)
+
+    suspend fun setBiometricLockEnabled(enabled: Boolean)
+
+    suspend fun setHideBalancesInRecents(enabled: Boolean)
+
+    suspend fun setHideBalancesOnDashboard(enabled: Boolean)
+
+    suspend fun setAutoLockTimeout(timeout: AutoLockTimeout)
 }
 
 class DataStoreUserPreferencesRepository(
@@ -85,10 +98,55 @@ class DataStoreUserPreferencesRepository(
         }
     }
 
+    override val securityPreferences: Flow<SecurityPreferences> = dataStore.data
+        .catch { exception ->
+            if (exception is IOException) {
+                emit(emptyPreferences())
+            } else {
+                throw exception
+            }
+        }
+        .map { preferences ->
+            SecurityPreferences(
+                biometricLockEnabled = preferences[KEY_BIOMETRIC_LOCK_ENABLED] ?: false,
+                hideBalancesInRecents = preferences[KEY_HIDE_BALANCES_IN_RECENTS] ?: false,
+                hideBalancesOnDashboard = preferences[KEY_HIDE_BALANCES_ON_DASHBOARD] ?: false,
+                autoLockTimeout = AutoLockTimeout.fromKey(preferences[KEY_AUTO_LOCK_TIMEOUT]),
+            )
+        }
+
+    override suspend fun setBiometricLockEnabled(enabled: Boolean) {
+        dataStore.edit { preferences ->
+            preferences[KEY_BIOMETRIC_LOCK_ENABLED] = enabled
+        }
+    }
+
+    override suspend fun setHideBalancesInRecents(enabled: Boolean) {
+        dataStore.edit { preferences ->
+            preferences[KEY_HIDE_BALANCES_IN_RECENTS] = enabled
+        }
+    }
+
+    override suspend fun setHideBalancesOnDashboard(enabled: Boolean) {
+        dataStore.edit { preferences ->
+            preferences[KEY_HIDE_BALANCES_ON_DASHBOARD] = enabled
+        }
+    }
+
+    override suspend fun setAutoLockTimeout(timeout: AutoLockTimeout) {
+        dataStore.edit { preferences ->
+            preferences[KEY_AUTO_LOCK_TIMEOUT] = timeout.key
+        }
+    }
+
     companion object {
         private val KEY_LAST_SELECTED_YEAR = intPreferencesKey("last_selected_year")
         private val KEY_LAST_SELECTED_MONTH = intPreferencesKey("last_selected_month")
         private val KEY_LAST_VISITED_MONTH_BY_YEAR = stringPreferencesKey("last_visited_month_by_year")
+        private val KEY_BIOMETRIC_LOCK_ENABLED = booleanPreferencesKey("biometric_lock_enabled")
+        private val KEY_HIDE_BALANCES_IN_RECENTS = booleanPreferencesKey("hide_balances_in_recents")
+        private val KEY_HIDE_BALANCES_ON_DASHBOARD = booleanPreferencesKey("hide_balances_on_dashboard")
+        private val KEY_AUTO_LOCK_TIMEOUT = stringPreferencesKey("auto_lock_timeout")
 
         internal fun encodeVisitedMonthMap(map: Map<Int, Int>): String =
             map.entries

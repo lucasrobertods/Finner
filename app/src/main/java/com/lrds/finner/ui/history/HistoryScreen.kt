@@ -59,6 +59,7 @@ import com.lrds.finner.data.local.entity.TransactionEntity
 import com.lrds.finner.data.local.entity.TransactionType
 import com.lrds.finner.ui.dashboard.components.FinnerSectionCard
 import com.lrds.finner.ui.navigation.FinnerRoute
+import com.lrds.finner.ui.security.formatDisplayAmount
 import com.lrds.finner.ui.theme.FinnerAlpha
 import com.lrds.finner.ui.theme.FinnerTheme
 import java.time.LocalDate
@@ -367,11 +368,10 @@ private fun HistoryTransactionRow(
 
         val signedAmountCents = if (isIncome) transaction.amountCents else -transaction.amountCents
         Text(
-            text = CurrencyConverter.formatCents(
+            text = formatDisplayAmount(
                 signedAmountCents,
                 transaction.currency,
                 includeSign = true,
-                locale = appLocale,
             ),
             style = FinnerTheme.numericStyles.rowAmountBold,
             color = if (isIncome) colors.inflow else colors.onSurface,

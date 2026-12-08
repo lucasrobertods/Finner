@@ -12,6 +12,8 @@ import com.lrds.finner.core.model.AuthFailureReason
 import com.lrds.finner.core.model.HouseholdAuthException
 import com.lrds.finner.core.model.HouseholdAuthManager
 import com.lrds.finner.core.model.HouseholdSession
+import com.lrds.finner.core.security.AutoLockTimeout
+import com.lrds.finner.core.security.SecurityPreferences
 import com.lrds.finner.data.local.DemoBudgetSeeder
 import com.lrds.finner.data.local.entity.BudgetBucketEntity
 import com.lrds.finner.data.local.entity.CategoryEntity
@@ -64,6 +66,7 @@ data class DashboardUiState(
     val authFeedback: AuthFeedback? = null,
     val cloudSyncState: CloudSyncState = CloudSyncState.LOCAL_ONLY_UNCONFIGURED,
     val hasDemoData: Boolean = false,
+    val securityPreferences: SecurityPreferences = SecurityPreferences(),
     val monthlyDataByMonth: Map<Int, MonthlyDashboardData> = emptyMap(),
     val categories: List<CategoryEntity> = emptyList(),
     val bucketNames: List<String> = EnvelopeType.DEFAULT_BUCKET_NAMES,
@@ -165,8 +168,9 @@ class MonthlyDashboardViewModel(
         filterStateFlow,
         authManager.session,
         authFeedback,
-        domainDataFlow
-    ) { filter, session, feedback, bundle ->
+        domainDataFlow,
+        userPreferencesRepository.securityPreferences,
+    ) { filter, session, feedback, bundle, securityPrefs ->
         val mergedBucketNames = buildList {
             addAll(EnvelopeType.DEFAULT_BUCKET_NAMES)
             bundle.buckets.forEach { b ->
@@ -206,6 +210,7 @@ class MonthlyDashboardViewModel(
             authFeedback = feedback,
             cloudSyncState = repository.cloudSyncState,
             hasDemoData = hasDemoData,
+            securityPreferences = securityPrefs,
             monthlyDataByMonth = bundle.monthsMap,
             categories = bundle.categories,
             bucketNames = mergedBucketNames,
@@ -598,6 +603,35 @@ class MonthlyDashboardViewModel(
     fun clearSampleBudget() {
         viewModelScope.launch {
             repository.clearDemoBudget()
+        }
+    }
+
+    fun setBiometricLockEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            userPreferencesRepository.setBiometricLockEnabled(enabled)
+        }
+    }
+
+    fun setHideBalancesInRecents(enabled: Boolean) {
+        viewModelScope.launch {
+            userPreferencesRepository.setHideBalancesInRecents(enabled)
+        }
+    }
+
+    fun setHideBalancesOnDashboard(enabled: Boolean) {
+        viewModelScope.launch {
+            userPreferencesRepository.setHideBalancesOnDashboard(enabled)
+        }
+    }
+
+    fun toggleHideBalancesOnDashboard() {
+        val next = !uiState.value.securityPreferences.hideBalancesOnDashboard
+        setHideBalancesOnDashboard(next)
+    }
+
+    fun setAutoLockTimeout(timeout: AutoLockTimeout) {
+        viewModelScope.launch {
+            userPreferencesRepository.setAutoLockTimeout(timeout)
         }
     }
 
