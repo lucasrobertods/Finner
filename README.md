@@ -42,7 +42,7 @@
 
 ## Multi-Module Architecture
 
-Finner uses a **strictly layered, acyclic multi-module Gradle architecture** backed by an included `build-logic` composite build, **Hilt (`2.61`) with KSP (`2.3.6`)**, and pure Kotlin JVM domain modules. See [ADR 0001](docs/adr/0001-multi-module-architecture-and-convention-plugins.md) for architectural rationale and trade-offs.
+Finner uses a **strictly layered, acyclic multi-module Gradle architecture** backed by an included `build-logic` composite build, **Hilt (`2.61`) with KSP (`2.3.6`)**, and pure Kotlin JVM domain modules. See the **[Architecture Decision Records (ADR) Index](docs/adr/README.md)** (starting with [ADR 0001](docs/adr/0001-multi-module-architecture-and-convention-plugins.md)) for the rationale and trade-offs behind Finner's core engineering, monetary, navigation, sync, and privacy decisions.
 
 ### Module Dependency Graph
 
@@ -144,7 +144,7 @@ Finner/
 │   └── household/                 # ProfileScreen, HouseholdSyncDialog
 └── docs/
     ├── DESIGN_SYSTEM.md           # Design token catalog & M2 Konsist/Detekt conventions
-    └── adr/                       # Architecture Decision Records
+    └── adr/                       # Architecture Decision Records (see docs/adr/README.md)
 ```
 
 ### Module Documentation Index
@@ -189,6 +189,8 @@ Each module maintains its own `README.md` documenting responsibilities, allowed/
    - All monetary values (`plannedAmountCents`, `amountCents`, `monthlyAmountCents`, `targetAmountCents`) are stored and calculated as 64-bit integers (`Long`) representing minor units (cents/centavos) to avoid floating-point rounding drift.
 4. **Feature Independence**:
    - Every `:feature:*` module compiles independently and depends strictly on `:core:{model,domain,designsystem,ui}` — never on sibling features, Room, or Firebase.
+5. **Architecture Decision Records (`docs/adr/`)**:
+   - Key engineering, data-modeling, navigation, FX, and privacy decisions are documented in [`docs/adr/README.md`](docs/adr/README.md).
 
 ---
 
