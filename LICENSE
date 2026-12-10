@@ -1,0 +1,35 @@
+Copyright (c) 2026 Lucas Roberto dos Santos. All rights reserved.
+
+This repository ("Finner", application ID `com.lrds.finner`) is published as a
+public, source-available portfolio project for **portfolio review and
+educational inspection only**.
+
+1. Permitted Use
+   You may view the source code in this repository and clone it locally solely
+   for personal evaluation, technical review, or educational inspection.
+
+2. Prohibited Use
+   Except as expressly permitted above or with prior written permission from
+   the copyright holder, no rights or licenses are granted—expressly, by
+   implication, or otherwise—to:
+   - copy, reproduce, or adapt any portion of the source code, design tokens,
+     documentation, or assets;
+   - modify, merge, or create derivative works based on this software;
+   - redistribute, publish, sublicense, or make this software or compiled
+     binaries available to third parties;
+   - use any part of this software in commercial or non-commercial products or
+     services.
+
+3. Third-Party Components
+   Bundled fonts and third-party open-source dependencies referenced by this
+   project remain subject to their respective licenses and copyright notices,
+   as documented in the `NOTICE` file.
+
+4. Disclaimer
+   THIS SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+   COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY,
+   WHETHER IN AN ACTION OF CONTRACT, TORT, OR OTHERWISE, ARISING FROM, OUT OF,
+   OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+   SOFTWARE.

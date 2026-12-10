@@ -238,6 +238,8 @@ Finner builds and runs out of the box with **zero Firebase setup required**. Whe
 - **Secret Scanning (`gitleaks`)**:
   - Install locally via `brew install gitleaks`.
   - The local `.git/hooks/pre-commit` hook runs `gitleaks git --staged --redact --no-banner` before every commit and reminds you if code/config changes are staged without updating `README.md`.
+- **Vulnerability Reporting**:
+  - Please report security vulnerabilities privately via GitHub Private Vulnerability Reporting — see [`SECURITY.md`](SECURITY.md).
 - **Run All Unit Tests (JVM + Android modules)**:
   ```bash
   ./gradlew test testDebugUnitTest
@@ -250,3 +252,13 @@ Finner builds and runs out of the box with **zero Firebase setup required**. Whe
   ```bash
   ./gradlew assembleDebug assembleDebugAndroidTest
   ```
+
+---
+
+## License & Attributions
+
+Copyright © 2026 Lucas Roberto dos Santos. **All rights reserved.**
+
+This repository is publicly visible as a **source-available portfolio project** for portfolio review and educational inspection only. No rights are granted to copy, modify, redistribute, or use this software commercially or non-commercially without prior written permission. See [`LICENSE`](LICENSE) for full terms.
+
+Bundled variable fonts (**Fraunces** and **Plus Jakarta Sans**, licensed under the **SIL Open Font License 1.1**) and major third-party open-source dependencies are attributed in [`NOTICE`](NOTICE).
