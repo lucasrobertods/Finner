@@ -15,6 +15,7 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.Finner">
+        <!-- nosemgrep: java.android.security.exported_activity.exported_activity (MAIN/LAUNCHER entry point required on Android 12+) -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
