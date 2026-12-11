@@ -23,6 +23,7 @@ dependencies {
     compileOnly(libs.compose.gradlePlugin)
     compileOnly(libs.ksp.gradlePlugin)
     compileOnly(libs.hilt.gradlePlugin)
+    compileOnly(libs.detekt.gradlePlugin)
 }
 
 gradlePlugin {
@@ -54,6 +55,10 @@ gradlePlugin {
         register("androidFeature") {
             id = libs.plugins.finner.android.feature.get().pluginId
             implementationClass = "AndroidFeatureConventionPlugin"
+        }
+        register("detekt") {
+            id = libs.plugins.finner.detekt.get().pluginId
+            implementationClass = "DetektConventionPlugin"
         }
     }
 }

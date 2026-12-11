@@ -19,12 +19,13 @@ Composite build (`includeBuild("build-logic")`) that centralizes all shared Grad
 | `finner.android.room` | `libs.plugins.finner.android.room` | `AndroidRoomConventionPlugin` | Applies KSP and adds `room-runtime`, `room-ktx`, and `ksp(room-compiler)`. |
 | `finner.hilt` | `libs.plugins.finner.hilt` | `HiltConventionPlugin` | Applies KSP + `hilt-core` for JVM modules or `com.google.dagger.hilt.android` + `hilt-android` for Android modules. |
 | `finner.android.feature` | `libs.plugins.finner.android.feature` | `AndroidFeatureConventionPlugin` | Composes `finner.android.library` + `finner.android.compose` + `finner.hilt`, plus `:core:{model,domain,designsystem,ui}`, Lifecycle, Hilt ViewModel Compose, Material Icons, and Coroutines. |
+| `finner.detekt` | `libs.plugins.finner.detekt` | `DetektConventionPlugin` | Applies Detekt 2.0 (`dev.detekt`) with `io.nlopez.compose.rules:detekt`, shared `config/detekt/detekt.yml`, and Checkstyle XML / SARIF / HTML reports. |
 
 ## Shared Helpers
 
 - `convention/src/main/kotlin/com/lrds/finner/buildlogic/ProjectExtensions.kt`:
   - `FinnerSdkConfig` (`COMPILE_SDK`, `MIN_SDK`, `TARGET_SDK`, `JAVA_VERSION`)
-  - `FINNER_I18N_LINT_ERRORS` (`MissingTranslation`, `ExtraTranslation`, `StringFormatInvalid`, `StringFormatMatches`, `HardcodedText`)
+  - `FINNER_I18N_LINT_ERRORS`, `FINNER_SECURITY_LINT_ERRORS`, `FINNER_ACCESSIBILITY_LINT_ERRORS`
   - `configureCommonAndroid(...)` and `configureAndroidCompose(...)`
 
 ## Patterns & Rules

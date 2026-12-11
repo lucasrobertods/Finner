@@ -56,12 +56,12 @@ fun CategoryDialog(
     selectedMonth: Int,
     selectedYear: Int,
     availableBuckets: List<String>,
+    onDismiss: () -> Unit,
+    onAddBucket: (String) -> Unit,
     plannedIncomeEurCents: Long = 0L,
     eurToBrlRate: Double = CurrencyConverter.DEFAULT_EUR_TO_BRL_RATE,
     existingCategory: Category? = null,
     initialType: TransactionType = TransactionType.EXPENSE_LOCAL,
-    onDismiss: () -> Unit,
-    onAddBucket: (String) -> Unit,
     onSaveCategory: (
         name: String,
         type: TransactionType,
@@ -350,7 +350,11 @@ fun CategoryDialog(
                             Text(
                                 text = stringResource(
                                     R.string.category_dialog_in_brl,
-                                    CurrencyConverter.formatCents(plannedInflowsInSelectedCurrencyCents, CurrencyCode.BRL, locale = appLocale),
+                                    CurrencyConverter.formatCents(
+                                        plannedInflowsInSelectedCurrencyCents,
+                                        CurrencyCode.BRL,
+                                        locale = appLocale,
+                                    ),
                                 ),
                                 style = FinnerTheme.numericStyles.metaAmount,
                                 color = colors.onSurfaceVariant,

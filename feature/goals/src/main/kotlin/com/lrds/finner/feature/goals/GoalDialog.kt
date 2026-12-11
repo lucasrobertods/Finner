@@ -47,9 +47,9 @@ import java.util.Locale
 @Composable
 fun GoalDialog(
     availableBuckets: List<String>,
-    existingGoal: Goal? = null,
     onDismiss: () -> Unit,
     onAddBucket: (String) -> Unit,
+    existingGoal: Goal? = null,
     onSaveGoal: (
         title: String,
         targetAmountCents: Long,

@@ -8,10 +8,16 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface CategoryDao {
-    @Query("SELECT * FROM categories WHERE is_deleted = 0 ORDER BY year ASC, month ASC, COALESCE(envelope_name, '') COLLATE NOCASE ASC, name COLLATE NOCASE ASC")
+    @Query(
+        "SELECT * FROM categories WHERE is_deleted = 0 " +
+            "ORDER BY year ASC, month ASC, COALESCE(envelope_name, '') COLLATE NOCASE ASC, name COLLATE NOCASE ASC",
+    )
     fun observeActiveCategories(): Flow<List<CategoryEntity>>
 
-    @Query("SELECT * FROM categories WHERE is_deleted = 0 AND year = :year AND month = :month ORDER BY COALESCE(envelope_name, '') COLLATE NOCASE ASC, name COLLATE NOCASE ASC")
+    @Query(
+        "SELECT * FROM categories WHERE is_deleted = 0 AND year = :year AND month = :month " +
+            "ORDER BY COALESCE(envelope_name, '') COLLATE NOCASE ASC, name COLLATE NOCASE ASC",
+    )
     fun observeCategoriesForMonth(year: Int, month: Int): Flow<List<CategoryEntity>>
 
     @Query("SELECT * FROM categories WHERE id = :id LIMIT 1")
@@ -41,7 +47,10 @@ interface CategoryDao {
     @Query("UPDATE categories SET is_deleted = 1, sync_status = 'PENDING_DELETE', updated_at = :timestamp WHERE id = :id")
     suspend fun softDeleteById(id: String, timestamp: Long = System.currentTimeMillis())
 
-    @Query("UPDATE categories SET is_deleted = 1, sync_status = 'PENDING_DELETE', updated_at = :timestamp WHERE year = :year AND is_deleted = 0")
+    @Query(
+        "UPDATE categories SET is_deleted = 1, sync_status = 'PENDING_DELETE', updated_at = :timestamp " +
+            "WHERE year = :year AND is_deleted = 0",
+    )
     suspend fun softDeleteByYear(year: Int, timestamp: Long = System.currentTimeMillis())
 
     @Query("DELETE FROM categories WHERE id LIKE :idPrefix || '%'")

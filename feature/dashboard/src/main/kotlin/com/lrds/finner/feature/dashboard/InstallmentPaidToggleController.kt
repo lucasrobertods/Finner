@@ -34,8 +34,8 @@ class InstallmentPaidToggleController(
         val targetYear = item.projection.targetYear
         val targetMonth = item.projection.targetMonth
         if (targetYear != today.year || targetMonth != today.monthValue) {
-            val targetYm = targetYear * 12 + (targetMonth - 1)
-            val todayYm = today.year * 12 + (today.monthValue - 1)
+            val targetYm = targetYear * MONTHS_IN_YEAR + (targetMonth - 1)
+            val todayYm = today.year * MONTHS_IN_YEAR + (today.monthValue - 1)
             _feedbackEvents.trySend(
                 InstallmentToggleFeedback.DateRestricted(
                     targetYear = targetYear,
@@ -73,5 +73,9 @@ class InstallmentPaidToggleController(
         )
         onSaveContract(updated)
         return true
+    }
+
+    private companion object {
+        const val MONTHS_IN_YEAR = 12
     }
 }

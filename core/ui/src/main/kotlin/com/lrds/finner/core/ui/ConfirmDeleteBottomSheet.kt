@@ -25,10 +25,10 @@ import com.lrds.finner.core.designsystem.theme.FinnerTheme
 fun ConfirmDeleteBottomSheet(
     title: String,
     message: String,
-    confirmLabel: String? = null,
-    confirmAllLabel: String? = null,
     onDismiss: () -> Unit,
     onConfirmDelete: () -> Unit,
+    confirmLabel: String? = null,
+    confirmAllLabel: String? = null,
     onConfirmDeleteAll: (() -> Unit)? = null,
 ) {
     val resolvedConfirmLabel = confirmLabel ?: stringResource(R.string.action_delete)

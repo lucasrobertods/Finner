@@ -9,6 +9,7 @@ import kotlin.math.roundToLong
 object CurrencyConverter {
     const val DEFAULT_EUR_TO_BRL_RATE: Double = 5.50
     const val MASKED_AMOUNT: String = "••••"
+    private const val CENTS_PER_UNIT: Double = 100.0
 
     /**
      * Converts BRL centavos to EUR cents using the monthly EUR->BRL exchange rate.
@@ -47,7 +48,7 @@ object CurrencyConverter {
         locale: Locale = Locale.getDefault(),
     ): String {
         val isNegative = amountCents < 0
-        val absValue = kotlin.math.abs(amountCents) / 100.0
+        val absValue = kotlin.math.abs(amountCents) / CENTS_PER_UNIT
         val currencyFormat = NumberFormat.getCurrencyInstance(locale).apply {
             this.currency = Currency.getInstance(currency.code)
             minimumFractionDigits = 2
@@ -87,6 +88,6 @@ object CurrencyConverter {
     fun parseToCents(input: String): Long? {
         val normalized = input.trim().replace(",", ".")
         val value = normalized.toDoubleOrNull() ?: return null
-        return (value * 100.0).roundToLong()
+        return (value * CENTS_PER_UNIT).roundToLong()
     }
 }

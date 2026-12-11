@@ -12,6 +12,7 @@ class JvmLibraryConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) {
         with(target) {
             pluginManager.apply("org.jetbrains.kotlin.jvm")
+            pluginManager.apply("finner.detekt")
 
             extensions.configure<JavaPluginExtension> {
                 sourceCompatibility = FinnerSdkConfig.JAVA_VERSION

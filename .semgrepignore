@@ -1,0 +1,12 @@
+# Build & IDE outputs
+build/
+**/build/
+.gradle/
+.idea/
+.kotlin/
+**/generated/
+
+# Documentation & agent metadata
+.agents/
+.antigravity/
+docs/

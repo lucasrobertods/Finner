@@ -17,12 +17,14 @@ import java.time.LocalDate
 import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.tasks.await
 
 @Singleton
+@Suppress("TooGenericExceptionCaught")
 class HouseholdAuthManager @Inject constructor(
     @param:ApplicationContext private val context: Context,
     @param:FirebaseConfigured private val isFirebaseBuildConfigured: Boolean,
@@ -67,7 +69,7 @@ class HouseholdAuthManager @Inject constructor(
         }
 
         val savedLocalUserId = prefs.getString(KEY_USER_ID, null) ?: run {
-            val generated = "user_${UUID.randomUUID().toString().take(8)}"
+            val generated = "user_${UUID.randomUUID().toString().take(SHORT_USER_ID_LENGTH)}"
             prefs.edit().putString(KEY_USER_ID, generated).apply()
             generated
         }
@@ -166,6 +168,8 @@ class HouseholdAuthManager @Inject constructor(
             )
             _session.value = updated
             Result.success(updated)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.failure(e)
         }
@@ -218,6 +222,8 @@ class HouseholdAuthManager @Inject constructor(
             )
             _session.value = updated
             Result.success(updated)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.failure(e)
         }
@@ -248,6 +254,8 @@ class HouseholdAuthManager @Inject constructor(
                     ),
                 ).await()
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Log.w(TAG, "Deferred household document registration for $householdId", e)
         }
@@ -289,7 +297,7 @@ class HouseholdAuthManager @Inject constructor(
                 saved
             }
         }
-        val initialStartMonth = prefs.getInt(KEY_INITIAL_START_MONTH, now.monthValue).coerceIn(1, 12)
+        val initialStartMonth = prefs.getInt(KEY_INITIAL_START_MONTH, now.monthValue).coerceIn(1, DECEMBER_MONTH)
         return if (year == initialYear) initialStartMonth else 1
     }
 
@@ -304,5 +312,7 @@ class HouseholdAuthManager @Inject constructor(
         private const val KEY_AVAILABLE_YEARS = "available_years"
         private const val KEY_INITIAL_YEAR = "initial_year"
         private const val KEY_INITIAL_START_MONTH = "initial_start_month"
+        private const val SHORT_USER_ID_LENGTH = 8
+        private const val DECEMBER_MONTH = 12
     }
 }

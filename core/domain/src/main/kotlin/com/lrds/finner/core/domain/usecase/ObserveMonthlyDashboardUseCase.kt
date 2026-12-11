@@ -48,6 +48,9 @@ class ObserveMonthlyDashboardUseCase @Inject constructor(
     }
 
     companion object {
+        private const val PERCENT_SCALE = 100.0
+
+        @Suppress("CyclomaticComplexMethod", "LongMethod")
         fun buildMonthlyDashboardData(
             year: Int,
             month: Int,
@@ -194,7 +197,7 @@ class ObserveMonthlyDashboardUseCase @Inject constructor(
                             effectivePlannedIncomeForPercentagesEurCents,
                             eurToBrlRate,
                         )
-                        kotlin.math.round(baseBrl.toDouble() * (pct / 100.0)).toLong()
+                        kotlin.math.round(baseBrl.toDouble() * (pct / PERCENT_SCALE)).toLong()
                     } else if (category.currency == CurrencyCode.BRL) {
                         category.plannedAmountCents
                     } else {
@@ -248,7 +251,7 @@ class ObserveMonthlyDashboardUseCase @Inject constructor(
                                 eurToBrlRate,
                             )
                         }
-                        kotlin.math.round(baseInCategoryCurrency.toDouble() * (pct / 100.0)).toLong()
+                        kotlin.math.round(baseInCategoryCurrency.toDouble() * (pct / PERCENT_SCALE)).toLong()
                     } else {
                         category.plannedAmountCents
                     }
@@ -330,7 +333,7 @@ class ObserveMonthlyDashboardUseCase @Inject constructor(
                     totalIncomeEurCents
                 }
                 val spentOfIncomePercentage = if (referencePlannedIncomeCents > 0L) {
-                    (plannedEurCents.toDouble() / referencePlannedIncomeCents.toDouble()) * 100.0
+                    (plannedEurCents.toDouble() / referencePlannedIncomeCents.toDouble()) * PERCENT_SCALE
                 } else {
                     0.0
                 }

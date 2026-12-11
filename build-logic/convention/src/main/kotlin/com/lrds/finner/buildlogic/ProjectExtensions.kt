@@ -26,6 +26,31 @@ internal val FINNER_I18N_LINT_ERRORS: Set<String> = setOf(
     "HardcodedText",
 )
 
+internal val FINNER_SECURITY_LINT_ERRORS: Set<String> = setOf(
+    "BadHostnameVerifier",
+    "CleartextTraffic",
+    "ExportedActivity",
+    "ExportedContentProvider",
+    "ExportedReceiver",
+    "ExportedService",
+    "HardcodedDebugMode",
+    "PackageManagerGetSignatures",
+    "SetJavaScriptEnabled",
+    "TrustAllX509TrustManager",
+    "UsingHttp",
+    "WorldReadableFiles",
+    "WorldWriteableFiles",
+)
+
+internal val FINNER_ACCESSIBILITY_LINT_ERRORS: Set<String> = setOf(
+    "ClickableViewAccessibility",
+    "ContentDescription",
+    "EditableContentDescCheck",
+    "LabelFor",
+    "SpeakableTextPresentCheck",
+    "TouchTargetSizeCheck",
+)
+
 internal fun Project.configureCommonAndroid(commonExtension: CommonExtension) {
     commonExtension.apply {
         compileSdk {
@@ -34,7 +59,13 @@ internal fun Project.configureCommonAndroid(commonExtension: CommonExtension) {
         defaultConfig.minSdk = FinnerSdkConfig.MIN_SDK
         compileOptions.sourceCompatibility = FinnerSdkConfig.JAVA_VERSION
         compileOptions.targetCompatibility = FinnerSdkConfig.JAVA_VERSION
-        lint.error += FINNER_I18N_LINT_ERRORS
+        lint.apply {
+            error += FINNER_I18N_LINT_ERRORS
+            error += FINNER_SECURITY_LINT_ERRORS
+            error += FINNER_ACCESSIBILITY_LINT_ERRORS
+            abortOnError = true
+            baseline = file("lint-baseline.xml").takeIf { it.exists() }
+        }
     }
 
     dependencies {

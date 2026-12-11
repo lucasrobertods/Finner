@@ -11,9 +11,11 @@ import kotlin.math.abs
 import kotlin.math.round
 
 object LocaleFormatters {
+    private const val MONTHS_IN_YEAR = 12
+    private const val WHOLE_NUMBER_EPSILON = 0.05
 
     fun monthFullName(month: Int, locale: Locale = Locale.getDefault()): String {
-        val raw = Month.of(month.coerceIn(1, 12))
+        val raw = Month.of(month.coerceIn(1, MONTHS_IN_YEAR))
             .getDisplayName(TextStyle.FULL_STANDALONE, locale)
         return raw.replaceFirstChar { ch ->
             if (ch.isLowerCase()) ch.titlecase(locale) else ch.toString()
@@ -21,7 +23,7 @@ object LocaleFormatters {
     }
 
     fun monthShortLabel(month: Int, locale: Locale = Locale.getDefault()): String {
-        val raw = Month.of(month.coerceIn(1, 12))
+        val raw = Month.of(month.coerceIn(1, MONTHS_IN_YEAR))
             .getDisplayName(TextStyle.SHORT_STANDALONE, locale)
             .trimEnd('.')
         return raw.uppercase(locale)
@@ -47,8 +49,9 @@ object LocaleFormatters {
 
     fun formatPercentage(value: Double, locale: Locale = Locale.getDefault()): String {
         val roundedInt = round(value).toInt()
+        val isNearWholeNumber = abs(value - roundedInt) < WHOLE_NUMBER_EPSILON
         val nf = NumberFormat.getNumberInstance(locale).apply {
-            if (abs(value - roundedInt) < 0.05) {
+            if (isNearWholeNumber) {
                 minimumFractionDigits = 0
                 maximumFractionDigits = 0
             } else {
@@ -56,6 +59,6 @@ object LocaleFormatters {
                 maximumFractionDigits = 1
             }
         }
-        return "${nf.format(if (abs(value - roundedInt) < 0.05) roundedInt else value)}%"
+        return "${nf.format(if (isNearWholeNumber) roundedInt else value)}%"
     }
 }

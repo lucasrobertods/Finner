@@ -115,7 +115,9 @@ class FloatingNavBarState(
             return
         }
 
-        if ((deltaY > 0f && accumulatedDeltaPx < 0f) || (deltaY < 0f && accumulatedDeltaPx > 0f)) {
+        val directionChanged =
+            (deltaY > 0f && accumulatedDeltaPx < 0f) || (deltaY < 0f && accumulatedDeltaPx > 0f)
+        if (directionChanged) {
             accumulatedDeltaPx = 0f
         }
 
@@ -164,7 +166,7 @@ fun rememberFloatingNavBarState(
 fun <T> FloatingBottomNav(
     items: List<FloatingNavBarItem<T>>,
     selectedKey: T,
-    onSelected: (T) -> Unit,
+    onSelect: (T) -> Unit,
     visible: Boolean,
     isCompact: Boolean,
     modifier: Modifier = Modifier,
@@ -224,7 +226,7 @@ fun <T> FloatingBottomNav(
                         item = item,
                         selected = item.key == selectedKey,
                         isCompact = isCompact,
-                        onClick = { onSelected(item.key) },
+                        onClick = { onSelect(item.key) },
                         modifier = Modifier
                             .weight(1f)
                             .testTag("nav_tab_${item.testTagKey}"),
@@ -336,7 +338,7 @@ private fun <T> FloatingNavItem(
 fun <T> FinnerFloatingScaffold(
     navItems: List<FloatingNavBarItem<T>>,
     selectedKey: T,
-    onDestinationSelected: (T) -> Unit,
+    onDestinationSelect: (T) -> Unit,
     showBottomBar: Boolean,
     fabLabel: String?,
     onFabClick: () -> Unit,
@@ -399,9 +401,9 @@ fun <T> FinnerFloatingScaffold(
         FloatingBottomNav(
             items = navItems,
             selectedKey = selectedKey,
-            onSelected = { key ->
+            onSelect = { key ->
                 barState.expand()
-                onDestinationSelected(key)
+                onDestinationSelect(key)
             },
             visible = showBottomBar,
             isCompact = barState.isCompact,
@@ -444,7 +446,7 @@ private fun FloatingBottomNavExpandedDarkPreview() {
             FloatingBottomNav(
                 items = PreviewNavItems,
                 selectedKey = "months",
-                onSelected = {},
+                onSelect = {},
                 visible = true,
                 isCompact = false,
             )
@@ -464,7 +466,7 @@ private fun FloatingBottomNavCompactLightPreview() {
             FloatingBottomNav(
                 items = PreviewNavItems,
                 selectedKey = "goals",
-                onSelected = {},
+                onSelect = {},
                 visible = true,
                 isCompact = true,
             )

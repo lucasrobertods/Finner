@@ -46,11 +46,11 @@ import com.lrds.finner.core.model.AppLockError
 fun AppLockOverlay(
     authError: AppLockError?,
     onUnlockClick: () -> Unit,
-    onBackBlocked: () -> Unit = {},
     modifier: Modifier = Modifier,
+    onBackBlock: () -> Unit = {},
 ) {
     BackHandler(enabled = true) {
-        onBackBlocked()
+        onBackBlock()
     }
 
     val colors = FinnerTheme.colors

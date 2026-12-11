@@ -59,12 +59,8 @@ import java.util.Locale
 fun QuickTransactionModal(
     monthLabel: String,
     selectedMonth: Int,
-    selectedYear: Int = 2026,
     session: HouseholdSession,
     categories: List<Category>,
-    preselectedCategory: Category? = null,
-    existingTransaction: Transaction? = null,
-    existingInstallmentContract: InstallmentContract? = null,
     onDismiss: () -> Unit,
     onRequestCreateCategory: (TransactionType) -> Unit,
     onSaveSingleTransaction: (
@@ -77,6 +73,10 @@ fun QuickTransactionModal(
         userDisplayName: String,
         applyToSubsequentMonths: Boolean,
     ) -> Unit,
+    selectedYear: Int = 2026,
+    preselectedCategory: Category? = null,
+    existingTransaction: Transaction? = null,
+    existingInstallmentContract: InstallmentContract? = null,
     onSaveInstallmentContract: (
         description: String,
         monthlyAmountCents: Long,
@@ -197,7 +197,8 @@ fun QuickTransactionModal(
         if (isInstallment) {
             val initNum = initialInstallmentText.toIntOrNull()
             val totalNum = totalInstallmentsText.toIntOrNull()
-            installmentError = if (initNum == null || totalNum == null || initNum < 1 || totalNum < initNum) {
+            val isValidRange = initNum != null && totalNum != null && initNum >= 1 && totalNum >= initNum
+            installmentError = if (!isValidRange) {
                 resources.getString(R.string.tx_modal_installment_error)
             } else {
                 null

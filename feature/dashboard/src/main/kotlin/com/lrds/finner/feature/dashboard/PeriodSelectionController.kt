@@ -48,11 +48,11 @@ class PeriodSelectionController(
             onAvailableYearsChanged(updatedYears)
         }
 
-        val startMonth = getStartMonthForYear(initialYear).coerceIn(1, 12)
+        val startMonth = getStartMonthForYear(initialYear).coerceIn(1, DECEMBER_MONTH)
         val initialMonth = if (isRestoredFromSavedState && savedMonth != null) {
-            savedMonth.coerceIn(startMonth, 12)
+            savedMonth.coerceIn(startMonth, DECEMBER_MONTH)
         } else {
-            today.monthValue.coerceIn(startMonth, 12)
+            today.monthValue.coerceIn(startMonth, DECEMBER_MONTH)
         }
 
         _selectedYear = MutableStateFlow(initialYear)
@@ -79,8 +79,8 @@ class PeriodSelectionController(
         if (targetYear == _selectedYear.value) return
         inSessionVisitedMonthByYear[_selectedYear.value] = _selectedMonth.value
 
-        val startMonth = getStartMonthForYear(targetYear).coerceIn(1, 12)
-        val availableMonths = startMonth..12
+        val startMonth = getStartMonthForYear(targetYear).coerceIn(1, DECEMBER_MONTH)
+        val availableMonths = startMonth..DECEMBER_MONTH
         val rememberedMonth = lastVisitedMonthFor(targetYear)
         val targetMonth = if (rememberedMonth != null && rememberedMonth in availableMonths) {
             rememberedMonth
@@ -93,8 +93,8 @@ class PeriodSelectionController(
 
     fun selectMonth(month: Int) {
         val year = _selectedYear.value
-        val startMonth = getStartMonthForYear(year).coerceIn(1, 12)
-        if (month !in startMonth..12) return
+        val startMonth = getStartMonthForYear(year).coerceIn(1, DECEMBER_MONTH)
+        if (month !in startMonth..DECEMBER_MONTH) return
         if (month == _selectedMonth.value && inSessionVisitedMonthByYear[year] == month) return
 
         applySelection(year, month)
@@ -104,8 +104,8 @@ class PeriodSelectionController(
         if (year !in _availableYears.value) {
             addYear(year)
         }
-        val startMonth = getStartMonthForYear(year).coerceIn(1, 12)
-        val safeMonth = month.coerceIn(startMonth, 12)
+        val startMonth = getStartMonthForYear(year).coerceIn(1, DECEMBER_MONTH)
+        val safeMonth = month.coerceIn(startMonth, DECEMBER_MONTH)
         applySelection(year, safeMonth)
     }
 
@@ -131,16 +131,16 @@ class PeriodSelectionController(
         val currentYear = _selectedYear.value
         if (currentYear == deletedYear || currentYear !in updated) {
             val nextSelectedYear = updated.last()
-            val startMonth = getStartMonthForYear(nextSelectedYear).coerceIn(1, 12)
+            val startMonth = getStartMonthForYear(nextSelectedYear).coerceIn(1, DECEMBER_MONTH)
             val rememberedMonth = lastVisitedMonthFor(nextSelectedYear)
-            val nextMonth = if (rememberedMonth != null && rememberedMonth in startMonth..12) {
+            val nextMonth = if (rememberedMonth != null && rememberedMonth in startMonth..DECEMBER_MONTH) {
                 rememberedMonth
             } else {
                 startMonth
             }
             applySelection(nextSelectedYear, nextMonth)
         } else {
-            val startMonth = getStartMonthForYear(currentYear).coerceIn(1, 12)
+            val startMonth = getStartMonthForYear(currentYear).coerceIn(1, DECEMBER_MONTH)
             if (_selectedMonth.value < startMonth) {
                 applySelection(currentYear, startMonth)
             }
@@ -172,5 +172,6 @@ class PeriodSelectionController(
     companion object {
         const val KEY_SELECTED_YEAR = "dashboard_selected_year"
         const val KEY_SELECTED_MONTH = "dashboard_selected_month"
+        private const val DECEMBER_MONTH = 12
     }
 }

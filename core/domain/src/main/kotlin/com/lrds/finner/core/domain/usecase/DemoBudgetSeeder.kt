@@ -44,6 +44,7 @@ object DemoBudgetSeeder {
         val sortOrder: Int = 0,
     )
 
+    @Suppress("MagicNumber", "LongMethod")
     fun build(
         year: Int,
         month: Int,

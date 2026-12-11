@@ -145,7 +145,7 @@ class InstallmentPaidToggleUiTest {
                     onEditExchangeRate = {},
                     onAddBucket = {},
                     onOpenDetails = { _, _, _ -> },
-                    onToggleInstallmentPaid = { tappedItem = it },
+                    onToggleInstallmentPayment = { tappedItem = it },
                     onEditInstallment = {},
                 )
             }

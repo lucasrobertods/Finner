@@ -29,6 +29,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
 @Singleton
+@Suppress("TooManyFunctions")
 class OfflineFirstFinanceRepository @Inject constructor(
     private val database: FinnerDatabase,
     private val remoteSync: FirestoreSyncDataSource,
@@ -94,6 +95,7 @@ class OfflineFirstFinanceRepository @Inject constructor(
     override fun observeGoals(): Flow<List<Goal>> =
         database.goalDao().observeActiveGoals().map { list -> list.map { it.toModel() } }
 
+    @Suppress("CyclomaticComplexMethod", "LongMethod")
     override suspend fun saveTransaction(
         transaction: Transaction,
         applyToSubsequentMonths: Boolean,
@@ -102,7 +104,7 @@ class OfflineFirstFinanceRepository @Inject constructor(
         val nowMillis = System.currentTimeMillis()
         val startMonth = transaction.date.monthValue
         val year = transaction.date.year
-        val safeDay = transaction.date.dayOfMonth.coerceAtMost(28)
+        val safeDay = transaction.date.dayOfMonth.coerceAtMost(MAX_SAFE_DAY_OF_MONTH)
 
         val currentPending = transaction.copy(
             year = year,
@@ -210,6 +212,7 @@ class OfflineFirstFinanceRepository @Inject constructor(
         }
     }
 
+    @Suppress("CyclomaticComplexMethod")
     override suspend fun deleteTransaction(id: String, applyToSubsequentMonths: Boolean) {
         val nowMillis = System.currentTimeMillis()
         val target = database.transactionDao().getTransactionById(id)
@@ -386,6 +389,7 @@ class OfflineFirstFinanceRepository @Inject constructor(
         }
     }
 
+    @Suppress("CyclomaticComplexMethod")
     override suspend fun deleteCategory(id: String, applyToSubsequentMonths: Boolean) {
         val nowMillis = System.currentTimeMillis()
         val target = database.categoryDao().getCategoryById(id)
@@ -490,6 +494,7 @@ class OfflineFirstFinanceRepository @Inject constructor(
         }
     }
 
+    @Suppress("CyclomaticComplexMethod", "LongMethod", "NestedBlockDepth")
     override suspend fun initializeYearFromPreviousDecember(sourceYear: Int, targetYear: Int) {
         val nowMillis = System.currentTimeMillis()
 
@@ -498,10 +503,10 @@ class OfflineFirstFinanceRepository @Inject constructor(
         database.exchangeRateDao().deleteByYear(targetYear)
 
         val sourceYearCategories = database.categoryDao().getActiveCategoriesForYear(sourceYear)
-        val referenceCatMonth = if (sourceYearCategories.any { it.month == 12 }) {
-            12
+        val referenceCatMonth = if (sourceYearCategories.any { it.month == DECEMBER_MONTH }) {
+            DECEMBER_MONTH
         } else {
-            sourceYearCategories.maxOfOrNull { it.month } ?: 12
+            sourceYearCategories.maxOfOrNull { it.month } ?: DECEMBER_MONTH
         }
         val decCategories = sourceYearCategories.filter { it.month == referenceCatMonth }
         val decCategoryIdToTargetMonthIds = mutableMapOf<String, MutableMap<Int, String>>()
@@ -538,7 +543,7 @@ class OfflineFirstFinanceRepository @Inject constructor(
             }
         }
 
-        val decRate = database.exchangeRateDao().getRateForMonth(sourceYear, 12)
+        val decRate = database.exchangeRateDao().getRateForMonth(sourceYear, DECEMBER_MONTH)
             ?: database.exchangeRateDao().getRatesForYear(sourceYear).maxByOrNull { it.month }
         if (decRate != null) {
             val newRates = (1..12).map { month ->
@@ -561,10 +566,10 @@ class OfflineFirstFinanceRepository @Inject constructor(
         }
 
         val sourceYearTransactions = database.transactionDao().getActiveTransactionsForYear(sourceYear)
-        val referenceTxMonth = if (sourceYearTransactions.any { it.month == 12 }) {
-            12
+        val referenceTxMonth = if (sourceYearTransactions.any { it.month == DECEMBER_MONTH }) {
+            DECEMBER_MONTH
         } else {
-            sourceYearTransactions.maxOfOrNull { it.month } ?: 12
+            sourceYearTransactions.maxOfOrNull { it.month } ?: DECEMBER_MONTH
         }
         val decTransactions = sourceYearTransactions.filter { it.month == referenceTxMonth }
         val sourceCatById = sourceYearCategories.associateBy { it.id }
@@ -572,7 +577,7 @@ class OfflineFirstFinanceRepository @Inject constructor(
         if (decTransactions.isNotEmpty()) {
             val newTransactions = mutableListOf<TransactionEntity>()
             for (tx in decTransactions) {
-                val safeDay = tx.date.dayOfMonth.coerceAtMost(28)
+                val safeDay = tx.date.dayOfMonth.coerceAtMost(MAX_SAFE_DAY_OF_MONTH)
                 val sourceCategory = tx.categoryId?.let { sourceCatById[it] }
                 for (month in 1..12) {
                     val mappedCatId = tx.categoryId?.let { origCatId ->
@@ -691,5 +696,10 @@ class OfflineFirstFinanceRepository @Inject constructor(
             database.categoryDao().deleteByIdPrefix(DemoBudgetSeeder.DEMO_ID_PREFIX)
             database.budgetBucketDao().deleteByName(DemoBudgetSeeder.DEMO_CUSTOM_BUCKET)
         }
+    }
+
+    private companion object {
+        const val DECEMBER_MONTH = 12
+        const val MAX_SAFE_DAY_OF_MONTH = 28
     }
 }
