@@ -142,9 +142,10 @@ Finner/
 │   ├── goals/                     # GoalsScreen, GoalDialog
 │   ├── transactions/              # HistoryScreen, QuickTransactionModal, ConfirmInstallmentPaidBottomSheet
 │   └── household/                 # ProfileScreen, HouseholdSyncDialog
-└── docs/
-    ├── DESIGN_SYSTEM.md           # Design token catalog & M2 Konsist/Detekt conventions
-    └── adr/                       # Architecture Decision Records (see docs/adr/README.md)
+├── docs/
+│   ├── BRANCH_PROTECTION.md       # GitHub `main` branch protection & required CI checks
+│   ├── DESIGN_SYSTEM.md           # Design token catalog & M2 Konsist/Detekt conventions
+│   └── adr/                       # Architecture Decision Records (see docs/adr/README.md)
 ```
 
 ### Module Documentation Index
@@ -211,7 +212,7 @@ Each module maintains its own `README.md` documenting responsibilities, allowed/
 | **Identity & Sign-In** | **AndroidX Credentials & Google ID** | `androidx.credentials:1.5.0`, `credentials-play-services-auth`, `com.google.android.libraries.identity.googleid:1.1.1` |
 | **Concurrency** | **Kotlinx Coroutines** | `1.10.1` (`kotlinx-coroutines-core`, `kotlinx-coroutines-android`, `kotlinx-coroutines-play-services`) |
 | **Testing** | **JUnit 4, Coroutines Test & Compose UI Test** | `junit:4.13.2`, `kotlinx-coroutines-test`, `androidx.test.ext:junit`, `espresso-core`, `ui-test-junit4` |
-| **Security & Tooling** | **Gitleaks** | Local `gitleaks` pre-commit hook scanning staged changes (`--staged --redact`) |
+| **CI, Static Analysis & Security** | **GitHub Actions, Detekt, Konsist, Semgrep & Gitleaks** | `.github/workflows/ci.yml` (Gitleaks, Detekt, Android Lint, JVM/Android/Konsist tests, Debug APK build), `.github/workflows/semgrep.yml` (OWASP/Android SAST), and local `gitleaks` pre-commit hook |
 
 ---
 
@@ -237,9 +238,12 @@ Finner builds and runs out of the box with **zero Firebase setup required**. Whe
 - **Optional Firebase Cloud Sync (Local Only)**:
   - Copy [`app/google-services.json.example`](app/google-services.json.example) to `app/google-services.json` (gitignored so API keys are never committed) and replace the placeholder values with your Firebase Android app config, then rebuild to enable Firebase Authentication and Cloud Firestore sync.
   - Copy [`.firebaserc.example`](.firebaserc.example) to `.firebaserc` (gitignored) and set your Firebase project ID before deploying Firestore rules or indexes. Firestore access is secured by [`firestore.rules`](firestore.rules).
+- **CI Pipeline & Branch Protection**:
+  - Every pull request to `main` uses [`.github/PULL_REQUEST_TEMPLATE.md`](.github/PULL_REQUEST_TEMPLATE.md) and runs automated checks in [`.github/workflows/ci.yml`](.github/workflows/ci.yml) (Gitleaks secret scan, Detekt, Android Lint, JVM/Android/Konsist unit tests, and `assembleDebug` with the safe `app/google-services.json.example` fixture) alongside [`.github/workflows/semgrep.yml`](.github/workflows/semgrep.yml).
+  - Recommended `main` branch protection ruleset and required checks are documented in [`docs/BRANCH_PROTECTION.md`](docs/BRANCH_PROTECTION.md).
 - **Secret Scanning (`gitleaks`)**:
   - Install locally via `brew install gitleaks`.
-  - The local `.git/hooks/pre-commit` hook runs `gitleaks git --staged --redact --no-banner` before every commit and reminds you if code/config changes are staged without updating `README.md`.
+  - The local `.git/hooks/pre-commit` hook runs `gitleaks git --staged --redact --no-banner` before every commit, complemented server-side by the `Gitleaks Secret Scan` CI job.
 - **Vulnerability Reporting**:
   - Please report security vulnerabilities privately via GitHub Private Vulnerability Reporting — see [`SECURITY.md`](SECURITY.md).
 - **Run All Unit Tests (JVM + Android modules)**:
