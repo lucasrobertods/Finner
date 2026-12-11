@@ -40,7 +40,7 @@ import com.lrds.finner.core.i18n.LocaleFormatters
 fun YearTitleSelector(
     selectedYear: Int,
     availableYears: List<Int>,
-    onYearSelected: (Int) -> Unit,
+    onYearSelect: (Int) -> Unit,
     onAddNextYear: () -> Unit,
     onDeleteYear: (Int) -> Unit,
     modifier: Modifier = Modifier,
@@ -118,7 +118,7 @@ fun YearTitleSelector(
                     },
                     onClick = {
                         expanded = false
-                        onYearSelected(year)
+                        onYearSelect(year)
                     },
                 )
             }
@@ -151,7 +151,7 @@ fun YearTitleSelector(
 fun FinnerTopBar(
     selectedYear: Int,
     availableYears: List<Int>,
-    onYearSelected: (Int) -> Unit,
+    onYearSelect: (Int) -> Unit,
     onAddNextYear: () -> Unit,
     onDeleteYear: (Int) -> Unit,
     subtitle: String,
@@ -173,7 +173,7 @@ fun FinnerTopBar(
             YearTitleSelector(
                 selectedYear = selectedYear,
                 availableYears = availableYears,
-                onYearSelected = onYearSelected,
+                onYearSelect = onYearSelect,
                 onAddNextYear = onAddNextYear,
                 onDeleteYear = onDeleteYear,
             )

@@ -230,7 +230,7 @@ fun FinnerAppHost(
         FinnerTopBar(
             selectedYear = uiState.selectedYear,
             availableYears = uiState.availableYears,
-            onYearSelected = viewModel::selectYear,
+            onYearSelect = viewModel::selectYear,
             onAddNextYear = viewModel::addNextYear,
             onDeleteYear = { yearToDelete ->
                 pendingDelete = PendingDeleteAction(
@@ -318,7 +318,7 @@ fun FinnerAppHost(
                         )
                     }
                 },
-                onToggleInstallmentPaid = viewModel::requestToggleInstallmentPaid,
+                onToggleInstallmentPayment = viewModel::requestToggleInstallmentPaid,
                 onEditInstallment = { item ->
                     openTransactionModal(
                         item.projection.targetYear,
@@ -377,7 +377,7 @@ fun FinnerAppHost(
                     onDeleteInstallment = { item ->
                         requestDeleteInstallment(item.projection.contract.id, item.projection.contract.name)
                     },
-                    onToggleInstallmentPaid = viewModel::requestToggleInstallmentPaid,
+                    onToggleInstallmentPayment = viewModel::requestToggleInstallmentPaid,
                 )
             } else {
                 Box(
@@ -458,7 +458,7 @@ fun FinnerAppHost(
                 onLoadSampleBudget = viewModel::loadSampleBudget,
                 onClearSampleBudget = viewModel::clearSampleBudget,
                 selectedLanguageOption = currentLanguageOption,
-                onLanguageSelected = { option ->
+                onLanguageSelect = { option ->
                     AppLocaleManager.setApplicationLanguage(context, option)
                 },
                 securityPreferences = uiState.securityPreferences,
@@ -466,7 +466,7 @@ fun FinnerAppHost(
                 onBiometricLockToggle = onBiometricLockToggle,
                 onHideBalancesInRecentsToggle = viewModel::setHideBalancesInRecents,
                 onHideBalancesOnDashboardToggle = viewModel::setHideBalancesOnDashboard,
-                onAutoLockTimeoutSelected = viewModel::setAutoLockTimeout,
+                onAutoLockTimeoutSelect = viewModel::setAutoLockTimeout,
                 onOpenDeviceSecuritySettings = onOpenDeviceSecuritySettings,
                 topBar = { SharedTopBar(showExchangeRate = false) },
                 reselectEvents = profileReselectEvents,
@@ -478,7 +478,7 @@ fun FinnerAppHost(
         modifier = modifier,
         navItems = TOP_LEVEL_NAV_ITEMS,
         selectedKey = navigationState.topLevelRoute,
-        onDestinationSelected = { target -> navigator.navigate(target) },
+        onDestinationSelect = { target -> navigator.navigate(target) },
         showBottomBar = isTopLevel,
         fabLabel = null,
         onFabClick = {},

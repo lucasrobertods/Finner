@@ -41,13 +41,13 @@ import com.lrds.finner.core.ui.R as CoreUiR
 @Composable
 fun HouseholdSyncDialog(
     session: HouseholdSession,
-    isFirebaseConfigured: Boolean = true,
     configuredWebClientId: String?,
     authFeedback: AuthFeedback?,
     onDismiss: () -> Unit,
     onSaveProfileAndWorkspace: (displayName: String, householdId: String, householdName: String) -> Unit,
     onSignInWithFirebaseEmail: (email: String, password: String, displayName: String, householdId: String) -> Unit,
     onSignInWithGoogle: (activityContext: Context, webClientId: String?, displayName: String, householdId: String) -> Unit,
+    isFirebaseConfigured: Boolean = true,
     onSignOut: () -> Unit,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)

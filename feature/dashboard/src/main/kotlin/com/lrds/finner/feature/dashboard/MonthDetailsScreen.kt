@@ -99,7 +99,7 @@ fun MonthDetailsScreen(
     onDeleteTransaction: (Transaction) -> Unit,
     onEditInstallment: (ActiveInstallmentItem) -> Unit,
     onDeleteInstallment: (ActiveInstallmentItem) -> Unit,
-    onToggleInstallmentPaid: (ActiveInstallmentItem) -> Unit,
+    onToggleInstallmentPayment: (ActiveInstallmentItem) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var selectedType by rememberSaveable(data.year, data.month, initialFilter.initialType) {
@@ -444,7 +444,7 @@ fun MonthDetailsScreen(
                         onDeleteTransaction = onDeleteTransaction,
                         onEditInstallment = onEditInstallment,
                         onDeleteInstallment = onDeleteInstallment,
-                        onToggleInstallmentPaid = onToggleInstallmentPaid,
+                        onToggleInstallmentPayment = onToggleInstallmentPayment,
                     )
                 }
             }
@@ -615,7 +615,7 @@ private fun DetailCategoryGroupCard(
     onDeleteTransaction: (Transaction) -> Unit,
     onEditInstallment: (ActiveInstallmentItem) -> Unit,
     onDeleteInstallment: (ActiveInstallmentItem) -> Unit,
-    onToggleInstallmentPaid: (ActiveInstallmentItem) -> Unit,
+    onToggleInstallmentPayment: (ActiveInstallmentItem) -> Unit,
 ) {
     val colors = FinnerTheme.colors
     val spacing = FinnerTheme.spacing
@@ -824,7 +824,7 @@ private fun DetailCategoryGroupCard(
                 DetailInstallmentRow(
                     item = inst,
                     isCurrentMonth = isCurrentMonth,
-                    onTogglePaid = { onToggleInstallmentPaid(inst) },
+                    onTogglePayment = { onToggleInstallmentPayment(inst) },
                     onEdit = { onEditInstallment(inst) },
                     onDelete = { onDeleteInstallment(inst) },
                 )
@@ -993,7 +993,7 @@ private fun DetailTransactionRow(
 private fun DetailInstallmentRow(
     item: ActiveInstallmentItem,
     isCurrentMonth: Boolean,
-    onTogglePaid: () -> Unit,
+    onTogglePayment: () -> Unit,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
 ) {
@@ -1027,7 +1027,7 @@ private fun DetailInstallmentRow(
             else -> stringResource(R.string.installment_status_unpaid_cd)
         }
         IconButton(
-            onClick = onTogglePaid,
+            onClick = onTogglePayment,
             modifier = Modifier
                 .size(sizes.iconButtonMd)
                 .testTag("installment_paid_toggle_${item.projection.contract.id}"),

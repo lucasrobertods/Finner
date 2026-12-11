@@ -89,7 +89,7 @@ fun MonthlyDashboardScreen(
     onEditExchangeRate: () -> Unit,
     onAddBucket: () -> Unit,
     onOpenDetails: (year: Int, month: Int, filter: MonthDetailsFilter) -> Unit,
-    onToggleInstallmentPaid: (ActiveInstallmentItem) -> Unit,
+    onToggleInstallmentPayment: (ActiveInstallmentItem) -> Unit,
     onEditInstallment: (ActiveInstallmentItem) -> Unit,
     modifier: Modifier = Modifier,
     topBar: @Composable () -> Unit = {},
@@ -149,7 +149,7 @@ fun MonthlyDashboardScreen(
         MonthPillTabs(
             months = visibleMonthLabels,
             selectedIndex = activePageIndex,
-            onMonthSelected = { index ->
+            onMonthSelect = { index ->
                 coroutineScope.launch { pagerState.animateScrollToPage(index) }
             },
         )
@@ -172,7 +172,7 @@ fun MonthlyDashboardScreen(
                     onEditExchangeRate = onEditExchangeRate,
                     onAddBucket = onAddBucket,
                     onOpenDetails = { filter -> onOpenDetails(monthData.year, monthData.month, filter) },
-                    onToggleInstallmentPaid = onToggleInstallmentPaid,
+                    onToggleInstallmentPayment = onToggleInstallmentPayment,
                     onEditInstallment = onEditInstallment,
                 )
             } else {
@@ -201,7 +201,7 @@ private fun MonthlySummaryHomePage(
     onEditExchangeRate: () -> Unit,
     onAddBucket: () -> Unit,
     onOpenDetails: (MonthDetailsFilter) -> Unit,
-    onToggleInstallmentPaid: (ActiveInstallmentItem) -> Unit,
+    onToggleInstallmentPayment: (ActiveInstallmentItem) -> Unit,
     onEditInstallment: (ActiveInstallmentItem) -> Unit,
 ) {
     val listState = rememberLazyListState()
@@ -344,7 +344,7 @@ private fun MonthlySummaryHomePage(
                 onSeeAll = {
                     onOpenDetails(MonthDetailsFilter(initialType = TransactionType.EXPENSE_BRAZIL))
                 },
-                onTogglePaid = onToggleInstallmentPaid,
+                onTogglePayment = onToggleInstallmentPayment,
                 onEditInstallment = onEditInstallment,
             )
         }
@@ -560,7 +560,7 @@ private fun RevolutBrazilCommitmentsPreviewCard(
     installments: List<ActiveInstallmentItem>,
     isCurrentMonth: Boolean,
     onSeeAll: () -> Unit,
-    onTogglePaid: (ActiveInstallmentItem) -> Unit,
+    onTogglePayment: (ActiveInstallmentItem) -> Unit,
     onEditInstallment: (ActiveInstallmentItem) -> Unit,
 ) {
     val colors = FinnerTheme.colors
@@ -665,7 +665,7 @@ private fun RevolutBrazilCommitmentsPreviewCard(
                         else -> stringResource(R.string.installment_status_unpaid_cd)
                     }
                     IconButton(
-                        onClick = { onTogglePaid(item) },
+                        onClick = { onTogglePayment(item) },
                         modifier = Modifier
                             .size(sizes.iconButtonMd)
                             .testTag("installment_paid_toggle_${item.projection.contract.id}"),
@@ -862,7 +862,7 @@ private fun MonthlyDashboardScreenPreview() {
             onEditExchangeRate = {},
             onAddBucket = {},
             onOpenDetails = { _, _, _ -> },
-            onToggleInstallmentPaid = {},
+            onToggleInstallmentPayment = {},
             onEditInstallment = {},
         )
     }

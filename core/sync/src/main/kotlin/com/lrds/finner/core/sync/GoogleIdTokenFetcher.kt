@@ -9,11 +9,13 @@ import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.lrds.finner.core.model.AuthFailureReason
 import com.lrds.finner.core.model.GoogleIdTokenPayload
 import com.lrds.finner.core.model.HouseholdAuthException
+import kotlinx.coroutines.CancellationException
 
 /**
  * Android Credential Manager helper encapsulating Google ID token acquisition at the UI boundary.
  */
 object GoogleIdTokenFetcher {
+    @Suppress("TooGenericExceptionCaught")
     suspend fun fetch(
         activityContext: Context,
         webClientId: String,
@@ -48,6 +50,8 @@ object GoogleIdTokenFetcher {
         } else {
             Result.failure(HouseholdAuthException(AuthFailureReason.INVALID_GOOGLE_CREDENTIAL))
         }
+    } catch (e: CancellationException) {
+        throw e
     } catch (e: Exception) {
         Result.failure(e)
     }

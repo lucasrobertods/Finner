@@ -137,7 +137,7 @@ class MainActivity : FragmentActivity() {
                             AppLockOverlay(
                                 authError = authError,
                                 onUnlockClick = triggerUnlockPrompt,
-                                onBackBlocked = { moveTaskToBack(true) },
+                                onBackBlock = { moveTaskToBack(true) },
                             )
                         } else {
                             FinnerAppHost(

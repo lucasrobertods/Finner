@@ -51,7 +51,7 @@ class DataStoreUserPreferencesRepository @Inject constructor(
         }
 
     override suspend fun saveSelectedPeriod(year: Int, month: Int) {
-        val safeMonth = month.coerceIn(1, 12)
+        val safeMonth = month.coerceIn(1, DECEMBER_MONTH)
         dataStore.edit { preferences ->
             val updatedMap = decodeVisitedMonthMap(preferences[KEY_LAST_VISITED_MONTH_BY_YEAR])
                 .toMutableMap()
@@ -128,6 +128,7 @@ class DataStoreUserPreferencesRepository @Inject constructor(
         private val KEY_HIDE_BALANCES_IN_RECENTS = booleanPreferencesKey("hide_balances_in_recents")
         private val KEY_HIDE_BALANCES_ON_DASHBOARD = booleanPreferencesKey("hide_balances_on_dashboard")
         private val KEY_AUTO_LOCK_TIMEOUT = stringPreferencesKey("auto_lock_timeout")
+        private const val DECEMBER_MONTH = 12
 
         internal fun encodeVisitedMonthMap(map: Map<Int, Int>): String =
             map.entries

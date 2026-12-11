@@ -78,6 +78,7 @@ private data class DomainBundle(
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
+@Suppress("TooManyFunctions")
 class MonthlyDashboardViewModel @Inject constructor(
     private val repository: FinanceRepository,
     private val observeMonthlyDashboardUseCase: ObserveMonthlyDashboardUseCase,
@@ -350,7 +351,8 @@ class MonthlyDashboardViewModel @Inject constructor(
     ) {
         viewModelScope.launch {
             val today = LocalDate.now()
-            val safeDay = (existingTransaction?.date?.dayOfMonth ?: today.dayOfMonth).coerceAtMost(28)
+            val safeDay = (existingTransaction?.date?.dayOfMonth ?: today.dayOfMonth)
+                .coerceAtMost(MAX_SAFE_DAY_OF_MONTH)
             val date = LocalDate.of(year, month, safeDay)
             val model = if (existingTransaction != null) {
                 existingTransaction.copy(
@@ -623,5 +625,9 @@ class MonthlyDashboardViewModel @Inject constructor(
         viewModelScope.launch {
             userPreferencesRepository.setAutoLockTimeout(timeout)
         }
+    }
+
+    private companion object {
+        const val MAX_SAFE_DAY_OF_MONTH = 28
     }
 }

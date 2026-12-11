@@ -32,9 +32,9 @@ import java.util.Locale
 @Composable
 fun ExchangeRateDialog(
     monthLabel: String,
-    selectedYear: Int = 2026,
     currentRate: Double,
     onDismiss: () -> Unit,
+    selectedYear: Int = 2026,
     onConfirmRate: (Double) -> Unit,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)

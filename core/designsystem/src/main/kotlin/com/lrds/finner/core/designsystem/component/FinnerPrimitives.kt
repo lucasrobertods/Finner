@@ -178,7 +178,7 @@ fun FinnerFilterPill(
 fun MonthPillTabs(
     months: List<String>,
     selectedIndex: Int,
-    onMonthSelected: (Int) -> Unit,
+    onMonthSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val listState = rememberLazyListState()
@@ -199,7 +199,7 @@ fun MonthPillTabs(
             MonthPill(
                 label = label,
                 selected = index == selectedIndex,
-                onClick = { onMonthSelected(index) },
+                onClick = { onMonthSelect(index) },
             )
         }
     }

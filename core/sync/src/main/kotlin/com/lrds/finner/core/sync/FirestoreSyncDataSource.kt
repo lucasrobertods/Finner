@@ -23,6 +23,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import java.time.LocalDate
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -30,6 +31,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 
 @Singleton
+@Suppress("TooGenericExceptionCaught")
 class FirestoreSyncDataSource @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val sessionRepository: HouseholdSessionRepository,
@@ -72,6 +74,7 @@ class FirestoreSyncDataSource @Inject constructor(
             else -> CloudSyncState.OFFLINE_LOCAL_ONLY
         }
 
+    @Suppress("CyclomaticComplexMethod", "LongMethod")
     fun attachRealtimeListeners(sink: RemoteSyncSink, householdId: String = currentHouseholdId) {
         val db = firestoreOrNull ?: return
         if (listeningHouseholdId == householdId && activeListeners.isNotEmpty()) return
@@ -302,6 +305,8 @@ class FirestoreSyncDataSource @Inject constructor(
                 .set(payload, SetOptions.merge())
                 .await()
             true
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Log.w(TAG, "Deferred Firestore category sync for ${category.id}", e)
             false
@@ -326,6 +331,8 @@ class FirestoreSyncDataSource @Inject constructor(
                 .set(payload, SetOptions.merge())
                 .await()
             true
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Log.w(TAG, "Deferred Firestore bucket sync for ${bucket.bucketName}", e)
             false
@@ -358,6 +365,8 @@ class FirestoreSyncDataSource @Inject constructor(
                 .set(payload, SetOptions.merge())
                 .await()
             true
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Log.w(TAG, "Deferred Firestore transaction sync for ${transaction.id}", e)
             false
@@ -392,6 +401,8 @@ class FirestoreSyncDataSource @Inject constructor(
                 .set(payload, SetOptions.merge())
                 .await()
             true
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Log.w(TAG, "Deferred Firestore installment sync for ${contract.id}", e)
             false
@@ -416,6 +427,8 @@ class FirestoreSyncDataSource @Inject constructor(
                 .set(payload, SetOptions.merge())
                 .await()
             true
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Log.w(TAG, "Deferred Firestore exchange rate sync for ${rate.documentId}", e)
             false
@@ -445,6 +458,8 @@ class FirestoreSyncDataSource @Inject constructor(
                 .set(payload, SetOptions.merge())
                 .await()
             true
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Log.w(TAG, "Deferred Firestore goal sync for ${goal.id}", e)
             false

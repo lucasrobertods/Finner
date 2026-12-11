@@ -48,7 +48,7 @@ class FloatingBottomNavUiTest {
                 FloatingBottomNav(
                     items = TOP_LEVEL_NAV_ITEMS,
                     selectedKey = selected,
-                    onSelected = { selected = it },
+                    onSelect = { selected = it },
                     visible = true,
                     isCompact = true,
                 )
@@ -82,7 +82,7 @@ class FloatingBottomNavUiTest {
                 FinnerFloatingScaffold(
                     navItems = TOP_LEVEL_NAV_ITEMS,
                     selectedKey = FinnerRoute.Dashboard,
-                    onDestinationSelected = {},
+                    onDestinationSelect = {},
                     showBottomBar = true,
                     fabLabel = null,
                     onFabClick = {},

@@ -71,19 +71,19 @@ fun ProfileScreen(
     currentUserId: String,
     onUserFilterChange: (String?) -> Unit,
     onManageAccount: () -> Unit,
+    modifier: Modifier = Modifier,
     hasDemoData: Boolean = false,
     onLoadSampleBudget: () -> Unit = {},
     onClearSampleBudget: () -> Unit = {},
     selectedLanguageOption: AppLanguageOption = AppLanguageOption.SYSTEM,
-    onLanguageSelected: (AppLanguageOption) -> Unit = {},
+    onLanguageSelect: (AppLanguageOption) -> Unit = {},
     securityPreferences: SecurityPreferences = SecurityPreferences(),
     biometricAvailability: BiometricAvailability = BiometricAvailability.UNSUPPORTED,
     onBiometricLockToggle: (Boolean) -> Unit = {},
     onHideBalancesInRecentsToggle: (Boolean) -> Unit = {},
     onHideBalancesOnDashboardToggle: (Boolean) -> Unit = {},
-    onAutoLockTimeoutSelected: (AutoLockTimeout) -> Unit = {},
+    onAutoLockTimeoutSelect: (AutoLockTimeout) -> Unit = {},
     onOpenDeviceSecuritySettings: () -> Unit = {},
-    modifier: Modifier = Modifier,
     topBar: @Composable () -> Unit = {},
     reselectEvents: Flow<Unit> = emptyFlow(),
 ) {
@@ -393,7 +393,7 @@ fun ProfileScreen(
                                         FinnerFilterPill(
                                             label = stringResource(labelRes),
                                             selected = securityPreferences.autoLockTimeout == timeout,
-                                            onClick = { onAutoLockTimeoutSelected(timeout) },
+                                            onClick = { onAutoLockTimeoutSelect(timeout) },
                                             modifier = Modifier.testTag("autolock_option_${timeout.key}"),
                                         )
                                     }
@@ -445,19 +445,19 @@ fun ProfileScreen(
                         FinnerFilterPill(
                             label = stringResource(R.string.profile_language_system),
                             selected = selectedLanguageOption == AppLanguageOption.SYSTEM,
-                            onClick = { onLanguageSelected(AppLanguageOption.SYSTEM) },
+                            onClick = { onLanguageSelect(AppLanguageOption.SYSTEM) },
                             modifier = Modifier.testTag("lang_option_system"),
                         )
                         FinnerFilterPill(
                             label = stringResource(R.string.profile_language_english),
                             selected = selectedLanguageOption == AppLanguageOption.ENGLISH,
-                            onClick = { onLanguageSelected(AppLanguageOption.ENGLISH) },
+                            onClick = { onLanguageSelect(AppLanguageOption.ENGLISH) },
                             modifier = Modifier.testTag("lang_option_en"),
                         )
                         FinnerFilterPill(
                             label = stringResource(R.string.profile_language_pt_br),
                             selected = selectedLanguageOption == AppLanguageOption.PORTUGUESE_BRAZIL,
-                            onClick = { onLanguageSelected(AppLanguageOption.PORTUGUESE_BRAZIL) },
+                            onClick = { onLanguageSelect(AppLanguageOption.PORTUGUESE_BRAZIL) },
                             modifier = Modifier.testTag("lang_option_pt_br"),
                         )
                     }

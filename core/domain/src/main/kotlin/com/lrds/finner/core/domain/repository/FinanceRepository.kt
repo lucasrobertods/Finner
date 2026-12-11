@@ -9,6 +9,7 @@ import com.lrds.finner.core.model.InstallmentContract
 import com.lrds.finner.core.model.Transaction
 import kotlinx.coroutines.flow.Flow
 
+@Suppress("TooManyFunctions")
 interface FinanceRepository {
     val cloudSyncState: CloudSyncState
 

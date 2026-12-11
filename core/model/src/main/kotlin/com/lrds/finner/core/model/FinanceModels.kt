@@ -65,8 +65,8 @@ data class InstallmentContract(
 
     fun currentInstallmentForMonth(targetYear: Int, targetMonth: Int): Int? {
         if (isDeleted || totalInstallments <= 0 || initialInstallmentNumber <= 0) return null
-        val startMonthAbsolute = startYear * 12 + (startMonth - 1)
-        val targetMonthAbsolute = targetYear * 12 + (targetMonth - 1)
+        val startMonthAbsolute = startYear * MONTHS_IN_YEAR + (startMonth - 1)
+        val targetMonthAbsolute = targetYear * MONTHS_IN_YEAR + (targetMonth - 1)
         val monthsElapsed = targetMonthAbsolute - startMonthAbsolute
         if (monthsElapsed < 0) return null
 
@@ -165,3 +165,5 @@ data class BudgetBucket(
     val isDeleted: Boolean = false,
     val syncStatus: SyncStatus = SyncStatus.PENDING_UPLOAD,
 )
+
+private const val MONTHS_IN_YEAR = 12
