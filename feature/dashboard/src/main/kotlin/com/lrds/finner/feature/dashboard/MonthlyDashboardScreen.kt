@@ -66,6 +66,7 @@ import com.lrds.finner.core.model.ActiveInstallmentItem
 import com.lrds.finner.core.model.CurrencyCode
 import com.lrds.finner.core.model.EnvelopeSummary
 import com.lrds.finner.core.model.MonthlyDashboardData
+import com.lrds.finner.core.model.PendingTransactionSuggestion
 import com.lrds.finner.core.model.TransactionType
 import com.lrds.finner.core.ui.R as CoreUiR
 import com.lrds.finner.core.ui.currentAppLocale
@@ -92,6 +93,8 @@ fun MonthlyDashboardScreen(
     onToggleInstallmentPayment: (ActiveInstallmentItem) -> Unit,
     onEditInstallment: (ActiveInstallmentItem) -> Unit,
     modifier: Modifier = Modifier,
+    pendingSuggestions: List<PendingTransactionSuggestion> = emptyList(),
+    onOpenPendingSuggestions: () -> Unit = {},
     topBar: @Composable () -> Unit = {},
     reselectEvents: Flow<Unit> = emptyFlow(),
 ) {
@@ -168,6 +171,8 @@ fun MonthlyDashboardScreen(
                     data = monthData,
                     isActivePage = pageIndex == activePageIndex,
                     reselectEvents = reselectEvents,
+                    pendingSuggestions = pendingSuggestions,
+                    onOpenPendingSuggestions = onOpenPendingSuggestions,
                     onAddTransaction = onAddTransaction,
                     onEditExchangeRate = onEditExchangeRate,
                     onAddBucket = onAddBucket,
@@ -197,6 +202,8 @@ private fun MonthlySummaryHomePage(
     data: MonthlyDashboardData,
     isActivePage: Boolean,
     reselectEvents: Flow<Unit>,
+    pendingSuggestions: List<PendingTransactionSuggestion>,
+    onOpenPendingSuggestions: () -> Unit,
     onAddTransaction: () -> Unit,
     onEditExchangeRate: () -> Unit,
     onAddBucket: () -> Unit,
@@ -254,6 +261,15 @@ private fun MonthlySummaryHomePage(
         ),
         verticalArrangement = Arrangement.spacedBy(spacing.sectionGap),
     ) {
+        if (pendingSuggestions.isNotEmpty()) {
+            item(key = "pending_suggestions_banner") {
+                PendingSuggestionsBanner(
+                    suggestions = pendingSuggestions,
+                    onReviewClick = onOpenPendingSuggestions,
+                )
+            }
+        }
+
         item(key = "hero_balance") {
             Column(
                 modifier = Modifier

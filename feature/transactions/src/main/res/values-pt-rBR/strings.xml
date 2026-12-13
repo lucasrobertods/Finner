@@ -9,6 +9,9 @@
     <!-- Quick Transaction Modal -->
     <string name="tx_modal_edit_title">Editar lançamento — %1$s %2$d</string>
     <string name="tx_modal_new_title">Novo lançamento — %1$s %2$d</string>
+    <string name="tx_modal_review_suggestion_title">Revisar sugestão — %1$s %2$d</string>
+    <string name="tx_modal_suggestion_source_banner">Detectado no dispositivo via %1$s · Revise antes de salvar</string>
+    <string name="tx_modal_approve_suggestion">Aprovar e salvar</string>
     <string name="tx_modal_mode_single">Avulso</string>
     <string name="tx_modal_mode_installment">Parcelado (1/N)</string>
     <string name="tx_modal_desc_installment_label">Descrição do contrato / parcela *</string>

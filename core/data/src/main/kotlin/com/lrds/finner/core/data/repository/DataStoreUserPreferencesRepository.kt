@@ -8,9 +8,11 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.lrds.finner.core.domain.repository.UserPreferencesRepository
 import com.lrds.finner.core.model.AutoLockTimeout
+import com.lrds.finner.core.model.BankNotificationPreferences
 import com.lrds.finner.core.model.PeriodPreferences
 import com.lrds.finner.core.model.SecurityPreferences
 import java.io.IOException
@@ -120,6 +122,48 @@ class DataStoreUserPreferencesRepository @Inject constructor(
         }
     }
 
+    override val bankNotificationPreferences: Flow<BankNotificationPreferences> = dataStore.data
+        .catch { exception ->
+            if (exception is IOException) {
+                emit(emptyPreferences())
+            } else {
+                throw exception
+            }
+        }
+        .map { preferences ->
+            BankNotificationPreferences(
+                enabled = preferences[KEY_BANK_NOTIF_ENABLED] ?: false,
+                allowedPackages = preferences[KEY_BANK_NOTIF_ALLOWED_PACKAGES] ?: emptySet(),
+                showActionableNotification = preferences[KEY_BANK_NOTIF_ACTIONABLE] ?: true,
+            )
+        }
+
+    override suspend fun setBankNotificationsEnabled(enabled: Boolean) {
+        dataStore.edit { preferences ->
+            preferences[KEY_BANK_NOTIF_ENABLED] = enabled
+        }
+    }
+
+    override suspend fun setBankAppAllowed(packageName: String, allowed: Boolean) {
+        val cleanPkg = packageName.trim()
+        if (cleanPkg.isEmpty()) return
+        dataStore.edit { preferences ->
+            val current = (preferences[KEY_BANK_NOTIF_ALLOWED_PACKAGES] ?: emptySet()).toMutableSet()
+            if (allowed) {
+                current.add(cleanPkg)
+            } else {
+                current.remove(cleanPkg)
+            }
+            preferences[KEY_BANK_NOTIF_ALLOWED_PACKAGES] = current
+        }
+    }
+
+    override suspend fun setShowActionableSuggestionNotification(enabled: Boolean) {
+        dataStore.edit { preferences ->
+            preferences[KEY_BANK_NOTIF_ACTIONABLE] = enabled
+        }
+    }
+
     companion object {
         private val KEY_LAST_SELECTED_YEAR = intPreferencesKey("last_selected_year")
         private val KEY_LAST_SELECTED_MONTH = intPreferencesKey("last_selected_month")
@@ -128,6 +172,9 @@ class DataStoreUserPreferencesRepository @Inject constructor(
         private val KEY_HIDE_BALANCES_IN_RECENTS = booleanPreferencesKey("hide_balances_in_recents")
         private val KEY_HIDE_BALANCES_ON_DASHBOARD = booleanPreferencesKey("hide_balances_on_dashboard")
         private val KEY_AUTO_LOCK_TIMEOUT = stringPreferencesKey("auto_lock_timeout")
+        private val KEY_BANK_NOTIF_ENABLED = booleanPreferencesKey("bank_notif_enabled")
+        private val KEY_BANK_NOTIF_ALLOWED_PACKAGES = stringSetPreferencesKey("bank_notif_allowed_packages")
+        private val KEY_BANK_NOTIF_ACTIONABLE = booleanPreferencesKey("bank_notif_actionable")
         private const val DECEMBER_MONTH = 12
 
         internal fun encodeVisitedMonthMap(map: Map<Int, Int>): String =

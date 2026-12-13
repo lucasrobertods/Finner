@@ -29,6 +29,8 @@ import com.lrds.finner.core.ui.AppLocaleManager
 import com.lrds.finner.core.ui.AppLockOverlay
 import com.lrds.finner.core.ui.LocalHideBalances
 import com.lrds.finner.feature.dashboard.MonthlyDashboardViewModel
+import com.lrds.finner.notifications.NotificationAccessHelper
+import com.lrds.finner.notifications.PendingSuggestionNotifier
 import com.lrds.finner.ui.navigation.FinnerAppHost
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -42,7 +44,12 @@ class MainActivity : FragmentActivity() {
     @Inject
     lateinit var userPreferencesRepository: UserPreferencesRepository
 
+    @Inject
+    lateinit var pendingSuggestionNotifier: PendingSuggestionNotifier
+
     private var biometricAvailability by mutableStateOf(BiometricAvailability.UNSUPPORTED)
+    private var isNotificationAccessGranted by mutableStateOf(false)
+    private var pendingSuggestionDeepLinkId by mutableStateOf<String?>(null)
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(AppLocaleManager.wrapContext(newBase))
@@ -52,6 +59,8 @@ class MainActivity : FragmentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         biometricAvailability = BiometricAuthenticator.checkAvailability(this)
+        isNotificationAccessGranted = NotificationAccessHelper.isNotificationAccessGranted(this)
+        extractPendingSuggestionId(intent)?.let { pendingSuggestionDeepLinkId = it }
 
         setContent {
             FinnerTheme {
@@ -114,13 +123,6 @@ class MainActivity : FragmentActivity() {
                     }
                 }
 
-                val openSecuritySettings: () -> Unit = {
-                    runCatching { startActivity(BiometricAuthenticator.createSecuritySettingsIntent()) }
-                        .onFailure {
-                            runCatching { startActivity(Intent(Settings.ACTION_SECURITY_SETTINGS)) }
-                        }
-                }
-
                 CompositionLocalProvider(
                     LocalHideBalances provides effectivePrefs.hideBalancesOnDashboard,
                 ) {
@@ -144,7 +146,11 @@ class MainActivity : FragmentActivity() {
                                 viewModel = dashboardViewModel,
                                 biometricAvailability = biometricAvailability,
                                 onBiometricLockToggle = handleBiometricLockToggle,
-                                onOpenDeviceSecuritySettings = openSecuritySettings,
+                                onOpenDeviceSecuritySettings = ::openDeviceSecuritySettings,
+                                isNotificationAccessGranted = isNotificationAccessGranted,
+                                onOpenNotificationAccessSettings = ::openNotificationAccessSettings,
+                                pendingSuggestionIdToOpen = pendingSuggestionDeepLinkId,
+                                onHandlePendingSuggestion = ::handlePendingSuggestion,
                             )
                         }
                     }
@@ -153,14 +159,43 @@ class MainActivity : FragmentActivity() {
         }
     }
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        extractPendingSuggestionId(intent)?.let { pendingSuggestionDeepLinkId = it }
+    }
+
     override fun onStart() {
         super.onStart()
         val availability = BiometricAuthenticator.checkAvailability(this)
         biometricAvailability = availability
+        isNotificationAccessGranted = NotificationAccessHelper.isNotificationAccessGranted(this)
         if (::appLockController.isInitialized) {
             appLockController.onForegrounded(availability)
         }
     }
+
+    private fun openDeviceSecuritySettings() {
+        runCatching { startActivity(BiometricAuthenticator.createSecuritySettingsIntent()) }
+            .onFailure {
+                runCatching { startActivity(Intent(Settings.ACTION_SECURITY_SETTINGS)) }
+            }
+    }
+
+    private fun openNotificationAccessSettings() {
+        runCatching { startActivity(NotificationAccessHelper.createNotificationAccessSettingsIntent()) }
+    }
+
+    private fun handlePendingSuggestion(suggestionId: String?) {
+        pendingSuggestionDeepLinkId = null
+        if (suggestionId != null) {
+            pendingSuggestionNotifier.cancelSuggestionNotification(suggestionId)
+        }
+    }
+
+    private fun extractPendingSuggestionId(intent: Intent?): String? =
+        intent?.getStringExtra(PendingSuggestionNotifier.EXTRA_PENDING_SUGGESTION_ID)
+            ?.takeIf { it.isNotBlank() }
 
     override fun onStop() {
         super.onStop()

@@ -7,6 +7,7 @@ import com.lrds.finner.core.database.dao.CategoryDao
 import com.lrds.finner.core.database.dao.ExchangeRateDao
 import com.lrds.finner.core.database.dao.GoalDao
 import com.lrds.finner.core.database.dao.InstallmentContractDao
+import com.lrds.finner.core.database.dao.PendingTransactionSuggestionDao
 import com.lrds.finner.core.database.dao.TransactionDao
 import dagger.Module
 import dagger.Provides
@@ -43,4 +44,9 @@ object DatabaseModule {
 
     @Provides
     fun provideGoalDao(database: FinnerDatabase): GoalDao = database.goalDao()
+
+    @Provides
+    fun providePendingTransactionSuggestionDao(
+        database: FinnerDatabase,
+    ): PendingTransactionSuggestionDao = database.pendingTransactionSuggestionDao()
 }

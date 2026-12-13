@@ -1,7 +1,7 @@
 # ADR 0006: On-Device Bank Notification Parsing and Privacy-by-Design Guardrails
 
-- **Status**: Proposed
-- **Date**: 2026-12-08
+- **Status**: Accepted
+- **Date**: 2026-12-11
 - **Ticket**: LUC-26
 
 ---
@@ -42,13 +42,14 @@ flowchart LR
    - All non-allowlisted packages (messaging, email, OTP/2FA, system apps) are discarded immediately in O(1) without reading or allocating their text payloads.
 3. **100% On-Device Processing & Zero Cloud Exfiltration**:
    - Raw notification text is **never** transmitted over the network, **never** sent to Firebase/Firestore, **never** sent to analytics/Crashlytics, and **never** logged in release builds.
-   - Parsed candidates are persisted **strictly locally** in a Room table (`PendingTransactionSuggestionEntity`) that is excluded from `FirestoreSyncDataSource` and from Android cloud backup (`android:allowBackup="false"` / `dataExtractionRules`).
+   - Parsed candidates are persisted **strictly locally** in a Room table (`pending_transaction_suggestions` / `PendingTransactionSuggestionEntity`, schema v8) that is excluded from `FirestoreSyncDataSource` and from Android cloud backup (`backup_rules.xml` & `data_extraction_rules.xml` exclude the `database` domain).
 4. **Pluggable, Unit-Tested Parser Pipeline**:
-   - Define a pure Kotlin `BankNotificationParser` interface in `:core:domain` (or a dedicated pure-JVM parser module) producing `ParsedTransactionCandidate(amountCents, currency, merchant, timestampEpochMillis, sourcePackage)`.
-   - Start with dedicated bank parsers (e.g., Revolut) plus a conservative currency/amount regex fallback, backed by deterministic unit tests covering localized formats (`€12.50`, `R$ 125,90`, refunds, declined payments).
-5. **Deduplication & Human-in-the-Loop Ledger Writes**:
-   - Deduplicate updated/re-posted notifications via a deterministic fingerprint of `(sourcePackage, amountCents, normalizedMerchant, timeWindow)`.
-   - Suggestions **never** auto-insert into `transactions`. Users review, optionally adjust category/amount in a pre-filled `QuickTransactionModal`, and explicitly tap **Approve** or **Dismiss**.
+   - Define a pure Kotlin `BankNotificationParser` interface in `:core:domain` (`com.lrds.finner.core.domain.notification`) producing `ParsedTransactionCandidate(amountCents, currency, merchant, timestampEpochMillis, sourcePackage, transactionType)`.
+   - Ships with dedicated parsers (`RevolutNotificationParser`, `N26NotificationParser`, `NubankNotificationParser`) plus a conservative currency/amount regex fallback (`GenericBankNotificationParser`) orchestrated by `BankNotificationParserRegistry`, backed by deterministic unit tests covering localized formats (`€12.50`, `R$ 125,90`, refunds, declined payments, OTP/2FA alerts).
+5. **Deduplication, Smart Category Inference & Human-in-the-Loop Ledger Writes**:
+   - Deduplicate updated/re-posted notifications via `SuggestionDeduplicator` (deterministic SHA-256 fingerprint of `(sourcePackage, amountCents, currency, normalizedMerchant, 5-minute timeWindowBucket)` enforced with a Room `UNIQUE` index).
+   - Infer the best matching category on-device via `CategoryInferenceEngine` from past local transactions and category keywords.
+   - Suggestions **never** auto-insert into `transactions`. Users review via the Dashboard Pending Suggestions banner/inbox or optional local actionable notification, optionally adjust category/amount in a pre-filled `QuickTransactionModal`, and explicitly tap **Approve & Save** or **Dismiss**.
 6. **Google Play Policy Readiness**:
    - Document the exact user-facing core feature justification for `BIND_NOTIFICATION_LISTENER_SERVICE`, maintain prominent in-app disclosure before permission grant, and ensure the Data Safety declaration accurately reflects that notification content is processed ephemerally on-device and never shared off-device.
 

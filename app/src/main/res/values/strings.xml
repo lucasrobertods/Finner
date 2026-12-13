@@ -33,4 +33,12 @@
     <string name="biometric_prompt_enable_subtitle">Confirm your biometrics or screen lock to protect Finner</string>
     <string name="dashboard_hide_balances_cd">Hide balances</string>
     <string name="dashboard_show_balances_cd">Show balances</string>
+
+    <!-- Bank notification listener & actionable suggestion notifications -->
+    <string name="notification_listener_service_label">Finner Bank Transaction Suggestions</string>
+    <string name="notification_channel_suggestions_name">Transaction Suggestions</string>
+    <string name="notification_channel_suggestions_desc">Optional alerts when an allowlisted bank notification is parsed on-device for your review.</string>
+    <string name="notification_suggestion_title">New transaction suggestion</string>
+    <string name="notification_suggestion_body">%1$s · %2$s at %3$s</string>
+    <string name="notification_suggestion_action_review">Review &amp; Approve</string>
 </resources>

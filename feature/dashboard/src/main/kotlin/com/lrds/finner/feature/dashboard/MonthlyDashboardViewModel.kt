@@ -5,12 +5,14 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.lrds.finner.core.domain.repository.FinanceRepository
 import com.lrds.finner.core.domain.repository.HouseholdSessionRepository
+import com.lrds.finner.core.domain.repository.PendingTransactionSuggestionRepository
 import com.lrds.finner.core.domain.repository.UserPreferencesRepository
 import com.lrds.finner.core.domain.usecase.DemoBudgetSeeder
 import com.lrds.finner.core.domain.usecase.ObserveMonthlyDashboardUseCase
 import com.lrds.finner.core.model.ActiveInstallmentItem
 import com.lrds.finner.core.model.AuthFeedback
 import com.lrds.finner.core.model.AutoLockTimeout
+import com.lrds.finner.core.model.BankNotificationPreferences
 import com.lrds.finner.core.model.BudgetBucket
 import com.lrds.finner.core.model.Category
 import com.lrds.finner.core.model.CloudSyncState
@@ -23,6 +25,7 @@ import com.lrds.finner.core.model.HouseholdAuthException
 import com.lrds.finner.core.model.HouseholdSession
 import com.lrds.finner.core.model.InstallmentContract
 import com.lrds.finner.core.model.MonthlyDashboardData
+import com.lrds.finner.core.model.PendingTransactionSuggestion
 import com.lrds.finner.core.model.SecurityPreferences
 import com.lrds.finner.core.model.Transaction
 import com.lrds.finner.core.model.TransactionType
@@ -56,6 +59,8 @@ data class DashboardUiState(
     val cloudSyncState: CloudSyncState = CloudSyncState.LOCAL_ONLY_UNCONFIGURED,
     val hasDemoData: Boolean = false,
     val securityPreferences: SecurityPreferences = SecurityPreferences(),
+    val bankNotificationPreferences: BankNotificationPreferences = BankNotificationPreferences(),
+    val pendingSuggestions: List<PendingTransactionSuggestion> = emptyList(),
     val monthlyDataByMonth: Map<Int, MonthlyDashboardData> = emptyMap(),
     val categories: List<Category> = emptyList(),
     val bucketNames: List<String> = EnvelopeType.DEFAULT_BUCKET_NAMES,
@@ -74,6 +79,12 @@ private data class DomainBundle(
     val categories: List<Category>,
     val buckets: List<BudgetBucket>,
     val goals: List<Goal>,
+    val pendingSuggestions: List<PendingTransactionSuggestion>,
+)
+
+private data class PreferencesBundle(
+    val security: SecurityPreferences,
+    val bankNotifications: BankNotificationPreferences,
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -84,6 +95,7 @@ class MonthlyDashboardViewModel @Inject constructor(
     private val observeMonthlyDashboardUseCase: ObserveMonthlyDashboardUseCase,
     private val sessionRepository: HouseholdSessionRepository,
     private val userPreferencesRepository: UserPreferencesRepository,
+    private val pendingSuggestionRepository: PendingTransactionSuggestionRepository,
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
@@ -149,8 +161,16 @@ class MonthlyDashboardViewModel @Inject constructor(
         repository.observeCategories(),
         repository.observeBudgetBuckets(),
         repository.observeGoals(),
-    ) { monthsMap, categories, buckets, goals ->
-        DomainBundle(monthsMap, categories, buckets, goals)
+        pendingSuggestionRepository.observePendingSuggestions(),
+    ) { monthsMap, categories, buckets, goals, suggestions ->
+        DomainBundle(monthsMap, categories, buckets, goals, suggestions)
+    }
+
+    private val preferencesFlow = combine(
+        userPreferencesRepository.securityPreferences,
+        userPreferencesRepository.bankNotificationPreferences,
+    ) { security, bankNotifications ->
+        PreferencesBundle(security, bankNotifications)
     }
 
     val uiState: StateFlow<DashboardUiState> = combine(
@@ -158,8 +178,8 @@ class MonthlyDashboardViewModel @Inject constructor(
         sessionRepository.session,
         authFeedback,
         domainDataFlow,
-        userPreferencesRepository.securityPreferences,
-    ) { filter, session, feedback, bundle, securityPrefs ->
+        preferencesFlow,
+    ) { filter, session, feedback, bundle, prefs ->
         val mergedBucketNames = buildList {
             addAll(EnvelopeType.DEFAULT_BUCKET_NAMES)
             bundle.buckets.forEach { b ->
@@ -199,7 +219,9 @@ class MonthlyDashboardViewModel @Inject constructor(
             authFeedback = feedback,
             cloudSyncState = repository.cloudSyncState,
             hasDemoData = hasDemoData,
-            securityPreferences = securityPrefs,
+            securityPreferences = prefs.security,
+            bankNotificationPreferences = prefs.bankNotifications,
+            pendingSuggestions = bundle.pendingSuggestions,
             monthlyDataByMonth = bundle.monthsMap,
             categories = bundle.categories,
             bucketNames = mergedBucketNames,
@@ -624,6 +646,75 @@ class MonthlyDashboardViewModel @Inject constructor(
     fun setAutoLockTimeout(timeout: AutoLockTimeout) {
         viewModelScope.launch {
             userPreferencesRepository.setAutoLockTimeout(timeout)
+        }
+    }
+
+    fun setBankNotificationsEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            userPreferencesRepository.setBankNotificationsEnabled(enabled)
+        }
+    }
+
+    fun setBankAppAllowed(packageName: String, allowed: Boolean) {
+        viewModelScope.launch {
+            userPreferencesRepository.setBankAppAllowed(packageName, allowed)
+        }
+    }
+
+    fun setShowActionableSuggestionNotification(enabled: Boolean) {
+        viewModelScope.launch {
+            userPreferencesRepository.setShowActionableSuggestionNotification(enabled)
+        }
+    }
+
+    fun dismissPendingSuggestion(id: String) {
+        viewModelScope.launch {
+            pendingSuggestionRepository.dismiss(id)
+        }
+    }
+
+    fun clearAllPendingSuggestions() {
+        viewModelScope.launch {
+            pendingSuggestionRepository.clearAll()
+        }
+    }
+
+    @Suppress("LongParameterList")
+    fun approvePendingSuggestion(
+        suggestionId: String,
+        description: String,
+        amountCents: Long,
+        currency: CurrencyCode,
+        month: Int,
+        categoryId: String?,
+        type: TransactionType,
+        userId: String,
+        userDisplayName: String,
+        applyToSubsequentMonths: Boolean = false,
+        year: Int = selectedYear.value,
+    ) {
+        viewModelScope.launch {
+            val date = LocalDate.of(
+                year,
+                month,
+                LocalDate.now().dayOfMonth.coerceAtMost(MAX_SAFE_DAY_OF_MONTH),
+            )
+            repository.saveTransaction(
+                transaction = Transaction(
+                    description = description,
+                    amountCents = amountCents,
+                    currency = currency,
+                    date = date,
+                    year = year,
+                    month = month,
+                    categoryId = categoryId,
+                    type = type,
+                    userId = userId,
+                    userDisplayName = userDisplayName,
+                ),
+                applyToSubsequentMonths = applyToSubsequentMonths,
+            )
+            pendingSuggestionRepository.dismiss(suggestionId)
         }
     }
 

@@ -1,6 +1,7 @@
 package com.lrds.finner.core.domain.repository
 
 import com.lrds.finner.core.model.AutoLockTimeout
+import com.lrds.finner.core.model.BankNotificationPreferences
 import com.lrds.finner.core.model.PeriodPreferences
 import com.lrds.finner.core.model.SecurityPreferences
 import kotlinx.coroutines.flow.Flow
@@ -9,6 +10,8 @@ interface UserPreferencesRepository {
     val periodPreferences: Flow<PeriodPreferences>
 
     val securityPreferences: Flow<SecurityPreferences>
+
+    val bankNotificationPreferences: Flow<BankNotificationPreferences>
 
     suspend fun saveSelectedPeriod(year: Int, month: Int)
 
@@ -21,4 +24,10 @@ interface UserPreferencesRepository {
     suspend fun setHideBalancesOnDashboard(enabled: Boolean)
 
     suspend fun setAutoLockTimeout(timeout: AutoLockTimeout)
+
+    suspend fun setBankNotificationsEnabled(enabled: Boolean)
+
+    suspend fun setBankAppAllowed(packageName: String, allowed: Boolean)
+
+    suspend fun setShowActionableSuggestionNotification(enabled: Boolean)
 }

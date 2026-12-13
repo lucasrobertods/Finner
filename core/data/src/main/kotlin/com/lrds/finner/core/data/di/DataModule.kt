@@ -4,9 +4,11 @@ import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import com.lrds.finner.core.data.repository.DataStoreUserPreferencesRepository
+import com.lrds.finner.core.data.repository.LocalPendingTransactionSuggestionRepository
 import com.lrds.finner.core.data.repository.OfflineFirstFinanceRepository
 import com.lrds.finner.core.data.repository.userPreferencesDataStore
 import com.lrds.finner.core.domain.repository.FinanceRepository
+import com.lrds.finner.core.domain.repository.PendingTransactionSuggestionRepository
 import com.lrds.finner.core.domain.repository.UserPreferencesRepository
 import dagger.Binds
 import dagger.Module
@@ -31,6 +33,12 @@ abstract class DataModule {
     abstract fun bindUserPreferencesRepository(
         impl: DataStoreUserPreferencesRepository,
     ): UserPreferencesRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindPendingTransactionSuggestionRepository(
+        impl: LocalPendingTransactionSuggestionRepository,
+    ): PendingTransactionSuggestionRepository
 
     companion object {
         @Provides
