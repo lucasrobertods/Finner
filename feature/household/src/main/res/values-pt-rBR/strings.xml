@@ -48,6 +48,22 @@
     <string name="profile_security_hide_balances_title">Ocultar saldos</string>
     <string name="profile_security_hide_balances_subtitle">Mascarar valores monetários para visualização discreta em público</string>
 
+    <!-- Smart Automation: On-device Bank Notification Tracking -->
+    <string name="profile_section_smart_automation">AUTOMAÇÃO INTELIGENTE</string>
+    <string name="profile_bank_notif_title">Sugestões por notificações bancárias</string>
+    <string name="profile_bank_notif_subtitle">Detectar compras de bancos selecionados 100% no dispositivo para revisão com um toque</string>
+    <string name="profile_bank_notif_access_granted">Acesso a notificações concedido</string>
+    <string name="profile_bank_notif_access_required">Acesso a notificações necessário</string>
+    <string name="profile_bank_notif_open_settings">Configurações do sistema</string>
+    <string name="profile_bank_notif_allowlist_label">APPS BANCÁRIOS PERMITIDOS</string>
+    <string name="profile_bank_notif_allowlist_hint">Apenas notificações dos apps selecionados são lidas. Mensagens, e-mails e códigos 2FA são ignorados.</string>
+    <string name="profile_bank_notif_actionable_title">Alertas acionáveis de sugestão</string>
+    <string name="profile_bank_notif_actionable_subtitle">Exibir uma notificação local para revisar e aprovar novas sugestões</string>
+    <string name="profile_bank_notif_consent_title">Ativar sugestões bancárias no dispositivo?</string>
+    <string name="profile_bank_notif_consent_body">O Finner usa o Acesso a Notificações do Android estritamente para ler notificações dos apps bancários que você ativar.\n\n• Processamento 100% no dispositivo — o texto bruto nunca sai do seu celular e não é sincronizado.\n• Apps não selecionados (mensagens, e-mail, códigos 2FA) são ignorados imediatamente.\n• Nada entra no seu orçamento até você revisar e tocar em Aprovar.</string>
+    <string name="profile_bank_notif_consent_enable">Ativar</string>
+    <string name="profile_bank_notif_consent_enable_and_grant">Ativar e abrir configurações</string>
+
     <!-- Household Sync Dialog & Auth Feedback -->
     <string name="sync_dialog_firebase_title">Autenticação Firebase e espaço</string>
     <string name="sync_dialog_local_title">Espaço local</string>

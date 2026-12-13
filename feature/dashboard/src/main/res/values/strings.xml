@@ -74,4 +74,16 @@
     <string name="exchange_rate_dialog_description">Set the manual Euro exchange rate (1 € in R$) to convert Brazil commitments for this month.</string>
     <string name="exchange_rate_dialog_input_label">1 EUR (€) = BRL (R$) *</string>
     <string name="exchange_rate_dialog_error">Please enter a valid exchange rate greater than zero</string>
+
+    <!-- Pending bank transaction suggestions -->
+    <string name="dashboard_pending_suggestions_title_one">1 pending bank suggestion</string>
+    <string name="dashboard_pending_suggestions_title_many">%1$d pending bank suggestions</string>
+    <string name="dashboard_pending_suggestions_preview">%1$s · %2$s at %3$s</string>
+    <string name="dashboard_pending_suggestions_review_cd">Review pending suggestions</string>
+    <string name="suggestions_inbox_title">Pending Suggestions</string>
+    <string name="suggestions_inbox_subtitle">Parsed on-device · Nothing enters your ledger until you approve</string>
+    <string name="suggestions_inbox_clear_all">Clear all</string>
+    <string name="suggestions_inbox_empty">No pending suggestions to review.</string>
+    <string name="suggestions_inbox_dismiss_cd">Dismiss suggestion</string>
+    <string name="suggestions_inbox_review_action">Review &amp; Approve</string>
 </resources>

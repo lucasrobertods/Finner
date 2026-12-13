@@ -33,4 +33,12 @@
     <string name="biometric_prompt_enable_subtitle">Confirme sua biometria ou bloqueio de tela para proteger o Finner</string>
     <string name="dashboard_hide_balances_cd">Ocultar saldos</string>
     <string name="dashboard_show_balances_cd">Mostrar saldos</string>
+
+    <!-- Bank notification listener & actionable suggestion notifications -->
+    <string name="notification_listener_service_label">Sugestões bancárias do Finner</string>
+    <string name="notification_channel_suggestions_name">Sugestões de lançamentos</string>
+    <string name="notification_channel_suggestions_desc">Alertas opcionais quando uma notificação bancária permitida é lida no dispositivo para sua revisão.</string>
+    <string name="notification_suggestion_title">Nova sugestão de lançamento</string>
+    <string name="notification_suggestion_body">%1$s · %2$s em %3$s</string>
+    <string name="notification_suggestion_action_review">Revisar e aprovar</string>
 </resources>

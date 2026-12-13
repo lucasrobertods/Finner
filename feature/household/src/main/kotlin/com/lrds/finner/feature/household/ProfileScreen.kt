@@ -20,12 +20,15 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CloudDone
 import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.Fingerprint
+import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.Science
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -36,7 +39,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -51,9 +57,11 @@ import com.lrds.finner.core.designsystem.theme.FinnerAlpha
 import com.lrds.finner.core.designsystem.theme.FinnerTheme
 import com.lrds.finner.core.model.AppLanguageOption
 import com.lrds.finner.core.model.AutoLockTimeout
+import com.lrds.finner.core.model.BankNotificationPreferences
 import com.lrds.finner.core.model.BiometricAvailability
 import com.lrds.finner.core.model.CloudSyncState
 import com.lrds.finner.core.model.SecurityPreferences
+import com.lrds.finner.core.model.SupportedBankApp
 import com.lrds.finner.core.ui.R as CoreUiR
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
@@ -84,11 +92,18 @@ fun ProfileScreen(
     onHideBalancesOnDashboardToggle: (Boolean) -> Unit = {},
     onAutoLockTimeoutSelect: (AutoLockTimeout) -> Unit = {},
     onOpenDeviceSecuritySettings: () -> Unit = {},
+    bankNotificationPreferences: BankNotificationPreferences = BankNotificationPreferences(),
+    isNotificationAccessGranted: Boolean = false,
+    onBankNotificationsEnabledToggle: (Boolean) -> Unit = {},
+    onBankAppAllowlistToggle: (packageName: String, allowed: Boolean) -> Unit = { _, _ -> },
+    onShowActionableSuggestionNotificationToggle: (Boolean) -> Unit = {},
+    onOpenNotificationAccessSettings: () -> Unit = {},
     topBar: @Composable () -> Unit = {},
     reselectEvents: Flow<Unit> = emptyFlow(),
 ) {
     val isCloudConnected = cloudSyncState == CloudSyncState.CLOUD_CONNECTED
     val isFirebaseUnconfigured = cloudSyncState == CloudSyncState.LOCAL_ONLY_UNCONFIGURED
+    var showBankNotifConsentDialog by remember { mutableStateOf(false) }
     val listState = rememberLazyListState()
     LaunchedEffect(reselectEvents) {
         reselectEvents.collect {
@@ -430,6 +445,31 @@ fun ProfileScreen(
 
             item(key = "profile_language_label") {
                 Text(
+                    text = stringResource(R.string.profile_section_smart_automation),
+                    style = typography.labelSmall,
+                    color = colors.onSurfaceVariant,
+                    modifier = Modifier.padding(start = spacing.xs),
+                )
+            }
+            item(key = "profile_bank_notifications_card") {
+                BankNotificationsSettingsCard(
+                    preferences = bankNotificationPreferences,
+                    isNotificationAccessGranted = isNotificationAccessGranted,
+                    onMasterToggle = { enable ->
+                        if (enable) {
+                            showBankNotifConsentDialog = true
+                        } else {
+                            onBankNotificationsEnabledToggle(false)
+                        }
+                    },
+                    onBankAppToggle = onBankAppAllowlistToggle,
+                    onShowActionableToggle = onShowActionableSuggestionNotificationToggle,
+                    onOpenNotificationAccessSettings = onOpenNotificationAccessSettings,
+                )
+            }
+
+            item(key = "profile_language_label_section") {
+                Text(
                     text = stringResource(R.string.profile_section_language),
                     style = typography.labelSmall,
                     color = colors.onSurfaceVariant,
@@ -546,6 +586,172 @@ fun ProfileScreen(
                             }
                         }
                     }
+                }
+            }
+        }
+    }
+
+    if (showBankNotifConsentDialog) {
+        AlertDialog(
+            onDismissRequest = { showBankNotifConsentDialog = false },
+            title = {
+                Text(
+                    text = stringResource(R.string.profile_bank_notif_consent_title),
+                    style = typography.titleMediumBold,
+                )
+            },
+            text = {
+                Text(
+                    text = stringResource(R.string.profile_bank_notif_consent_body),
+                    style = typography.bodyMedium,
+                )
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        showBankNotifConsentDialog = false
+                        onBankNotificationsEnabledToggle(true)
+                        if (!isNotificationAccessGranted) {
+                            onOpenNotificationAccessSettings()
+                        }
+                    },
+                    modifier = Modifier.testTag("btn_confirm_bank_notif_opt_in"),
+                ) {
+                    Text(
+                        text = stringResource(
+                            if (isNotificationAccessGranted) {
+                                R.string.profile_bank_notif_consent_enable
+                            } else {
+                                R.string.profile_bank_notif_consent_enable_and_grant
+                            },
+                        ),
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showBankNotifConsentDialog = false }) {
+                    Text(text = stringResource(CoreUiR.string.action_cancel))
+                }
+            },
+        )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun BankNotificationsSettingsCard(
+    preferences: BankNotificationPreferences,
+    isNotificationAccessGranted: Boolean,
+    onMasterToggle: (Boolean) -> Unit,
+    onBankAppToggle: (packageName: String, allowed: Boolean) -> Unit,
+    onShowActionableToggle: (Boolean) -> Unit,
+    onOpenNotificationAccessSettings: () -> Unit,
+) {
+    val colors = FinnerTheme.colors
+    val spacing = FinnerTheme.spacing
+    val shapes = FinnerTheme.shapes
+    val typography = FinnerTheme.typography
+
+    FinnerSectionCard {
+        Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
+            SecurityToggleRow(
+                icon = Icons.Default.AutoAwesome,
+                title = stringResource(R.string.profile_bank_notif_title),
+                subtitle = stringResource(R.string.profile_bank_notif_subtitle),
+                checked = preferences.enabled,
+                enabled = true,
+                onCheckedChange = onMasterToggle,
+                switchTestTag = "switch_bank_notifications",
+            )
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Surface(
+                    shape = shapes.pill,
+                    color = if (isNotificationAccessGranted) {
+                        colors.inflowContainer
+                    } else {
+                        colors.warningContainer
+                    },
+                ) {
+                    Text(
+                        text = stringResource(
+                            if (isNotificationAccessGranted) {
+                                R.string.profile_bank_notif_access_granted
+                            } else {
+                                R.string.profile_bank_notif_access_required
+                            },
+                        ),
+                        style = typography.labelSmallBold,
+                        color = if (isNotificationAccessGranted) {
+                            colors.inflow
+                        } else {
+                            colors.warning
+                        },
+                        modifier = Modifier.padding(
+                            horizontal = spacing.compactPillHorizontal,
+                            vertical = spacing.xs,
+                        ),
+                    )
+                }
+                TextButton(
+                    onClick = onOpenNotificationAccessSettings,
+                    modifier = Modifier.testTag("btn_open_notification_access"),
+                ) {
+                    Text(
+                        text = stringResource(R.string.profile_bank_notif_open_settings),
+                        style = typography.labelLarge,
+                        color = colors.primary,
+                    )
+                }
+            }
+
+            AnimatedVisibility(visible = preferences.enabled) {
+                Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
+                    HorizontalDivider(color = colors.cardBorder)
+
+                    Column(verticalArrangement = Arrangement.spacedBy(spacing.xs)) {
+                        Text(
+                            text = stringResource(R.string.profile_bank_notif_allowlist_label),
+                            style = typography.labelSmall,
+                            color = colors.onSurfaceVariant,
+                        )
+                        Text(
+                            text = stringResource(R.string.profile_bank_notif_allowlist_hint),
+                            style = typography.bodySmall,
+                            color = colors.onSurfaceVariant,
+                        )
+                        Spacer(modifier = Modifier.height(spacing.xs))
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(spacing.sm),
+                            verticalArrangement = Arrangement.spacedBy(spacing.sm),
+                        ) {
+                            SupportedBankApp.entries.forEach { bankApp ->
+                                val isAllowed = bankApp.packageName in preferences.allowedPackages
+                                FinnerFilterPill(
+                                    label = bankApp.displayName,
+                                    selected = isAllowed,
+                                    onClick = { onBankAppToggle(bankApp.packageName, !isAllowed) },
+                                    modifier = Modifier.testTag("bank_allowlist_${bankApp.name.lowercase()}"),
+                                )
+                            }
+                        }
+                    }
+
+                    HorizontalDivider(color = colors.cardBorder)
+
+                    SecurityToggleRow(
+                        icon = Icons.Default.NotificationsActive,
+                        title = stringResource(R.string.profile_bank_notif_actionable_title),
+                        subtitle = stringResource(R.string.profile_bank_notif_actionable_subtitle),
+                        checked = preferences.showActionableNotification,
+                        enabled = true,
+                        onCheckedChange = onShowActionableToggle,
+                        switchTestTag = "switch_bank_notif_actionable",
+                    )
                 }
             }
         }

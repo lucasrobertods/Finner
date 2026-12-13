@@ -48,6 +48,22 @@
     <string name="profile_security_hide_balances_title">Hide Balances</string>
     <string name="profile_security_hide_balances_subtitle">Mask monetary amounts for private viewing in public</string>
 
+    <!-- Smart Automation: On-device Bank Notification Tracking -->
+    <string name="profile_section_smart_automation">SMART AUTOMATION</string>
+    <string name="profile_bank_notif_title">Bank Notification Suggestions</string>
+    <string name="profile_bank_notif_subtitle">Detect purchases from selected banking apps 100% on-device for one-tap review</string>
+    <string name="profile_bank_notif_access_granted">Notification access granted</string>
+    <string name="profile_bank_notif_access_required">Notification access required</string>
+    <string name="profile_bank_notif_open_settings">System Settings</string>
+    <string name="profile_bank_notif_allowlist_label">ALLOWED BANKING APPS</string>
+    <string name="profile_bank_notif_allowlist_hint">Only notifications from selected apps are inspected. All messages, emails, and 2FA codes are ignored.</string>
+    <string name="profile_bank_notif_actionable_title">Actionable suggestion alerts</string>
+    <string name="profile_bank_notif_actionable_subtitle">Show a local notification to review and approve new suggestions</string>
+    <string name="profile_bank_notif_consent_title">Enable On-Device Bank Suggestions?</string>
+    <string name="profile_bank_notif_consent_body">Finner uses Android Notification Access strictly to read notifications from the banking apps you explicitly enable.\n\n• 100% on-device parsing — raw notification text never leaves your phone and is never synced.\n• Non-selected apps (messages, email, OTP/2FA) are ignored immediately.\n• Nothing enters your budget until you review and tap Approve.</string>
+    <string name="profile_bank_notif_consent_enable">Enable</string>
+    <string name="profile_bank_notif_consent_enable_and_grant">Enable &amp; Open Settings</string>
+
     <!-- Household Sync Dialog & Auth Feedback -->
     <string name="sync_dialog_firebase_title">Firebase Auth &amp; Workspace</string>
     <string name="sync_dialog_local_title">Local Workspace</string>

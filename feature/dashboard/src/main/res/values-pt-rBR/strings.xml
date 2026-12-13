@@ -74,4 +74,16 @@
     <string name="exchange_rate_dialog_description">Defina a taxa manual do Euro (1 € em R$) para converter os compromissos no Brasil deste mês.</string>
     <string name="exchange_rate_dialog_input_label">1 EUR (€) = BRL (R$) *</string>
     <string name="exchange_rate_dialog_error">Informe uma taxa de câmbio válida maior que zero</string>
+
+    <!-- Pending bank transaction suggestions -->
+    <string name="dashboard_pending_suggestions_title_one">1 sugestão bancária pendente</string>
+    <string name="dashboard_pending_suggestions_title_many">%1$d sugestões bancárias pendentes</string>
+    <string name="dashboard_pending_suggestions_preview">%1$s · %2$s em %3$s</string>
+    <string name="dashboard_pending_suggestions_review_cd">Revisar sugestões pendentes</string>
+    <string name="suggestions_inbox_title">Sugestões pendentes</string>
+    <string name="suggestions_inbox_subtitle">Processado no dispositivo · Nada entra no orçamento sem sua aprovação</string>
+    <string name="suggestions_inbox_clear_all">Limpar tudo</string>
+    <string name="suggestions_inbox_empty">Nenhuma sugestão pendente para revisar.</string>
+    <string name="suggestions_inbox_dismiss_cd">Dispensar sugestão</string>
+    <string name="suggestions_inbox_review_action">Revisar e aprovar</string>
 </resources>

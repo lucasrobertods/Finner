@@ -3,8 +3,10 @@ package com.lrds.finner.core.data
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import com.lrds.finner.core.data.repository.DataStoreUserPreferencesRepository
 import com.lrds.finner.core.model.AutoLockTimeout
+import com.lrds.finner.core.model.BankNotificationPreferences
 import com.lrds.finner.core.model.PeriodPreferences
 import com.lrds.finner.core.model.SecurityPreferences
+import com.lrds.finner.core.model.SupportedBankApp
 import java.io.File
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -70,5 +72,37 @@ class DataStoreUserPreferencesRepositoryTest {
         assertTrue(saved.hideBalancesInRecents)
         assertTrue(saved.hideBalancesOnDashboard)
         assertEquals(AutoLockTimeout.FIVE_MINUTES, saved.autoLockTimeout)
+    }
+
+    @Test
+    fun `persists bank notification opt-in and per-app allowlist on disk`() = runTest {
+        val dataStoreFile = File(tempFolder.newFolder("bank_notif_prefs"), "user_prefs.preferences_pb")
+        val dataStore = PreferenceDataStoreFactory.create(
+            scope = backgroundScope,
+            produceFile = { dataStoreFile },
+        )
+        val repository = DataStoreUserPreferencesRepository(dataStore)
+
+        // Strictly disabled by default with empty allowlist
+        assertEquals(BankNotificationPreferences(), repository.bankNotificationPreferences.first())
+
+        repository.setBankNotificationsEnabled(true)
+        repository.setBankAppAllowed(SupportedBankApp.REVOLUT.packageName, true)
+        repository.setBankAppAllowed(SupportedBankApp.NUBANK.packageName, true)
+        repository.setShowActionableSuggestionNotification(false)
+
+        val saved = repository.bankNotificationPreferences.first()
+        assertTrue(saved.enabled)
+        assertEquals(
+            setOf(SupportedBankApp.REVOLUT.packageName, SupportedBankApp.NUBANK.packageName),
+            saved.allowedPackages,
+        )
+        assertEquals(false, saved.showActionableNotification)
+
+        repository.setBankAppAllowed(SupportedBankApp.NUBANK.packageName, false)
+        assertEquals(
+            setOf(SupportedBankApp.REVOLUT.packageName),
+            repository.bankNotificationPreferences.first().allowedPackages,
+        )
     }
 }

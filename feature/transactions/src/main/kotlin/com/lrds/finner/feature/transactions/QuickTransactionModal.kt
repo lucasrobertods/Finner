@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -20,12 +22,14 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -33,10 +37,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.foundation.layout.size
 import com.lrds.finner.core.designsystem.component.bucketColorFor
 import com.lrds.finner.core.designsystem.theme.FinnerAlpha
 import com.lrds.finner.core.designsystem.theme.FinnerTheme
@@ -46,6 +53,7 @@ import com.lrds.finner.core.model.Category
 import com.lrds.finner.core.model.CurrencyCode
 import com.lrds.finner.core.model.HouseholdSession
 import com.lrds.finner.core.model.InstallmentContract
+import com.lrds.finner.core.model.PendingTransactionSuggestion
 import com.lrds.finner.core.model.Transaction
 import com.lrds.finner.core.model.TransactionType
 import com.lrds.finner.core.ui.R as CoreUiR
@@ -77,6 +85,7 @@ fun QuickTransactionModal(
     preselectedCategory: Category? = null,
     existingTransaction: Transaction? = null,
     existingInstallmentContract: InstallmentContract? = null,
+    prefilledSuggestion: PendingTransactionSuggestion? = null,
     onSaveInstallmentContract: (
         description: String,
         monthlyAmountCents: Long,
@@ -95,20 +104,28 @@ fun QuickTransactionModal(
     val decemberLabel = remember(appLocale) { LocaleFormatters.monthShortLabel(12, appLocale) }
     val isEditingTransaction = existingTransaction != null
     val isEditingInstallment = existingInstallmentContract != null
+    val isReviewingSuggestion = prefilledSuggestion != null && !isEditingTransaction && !isEditingInstallment
     val isEditing = isEditingTransaction || isEditingInstallment
 
-    var isInstallment by remember(existingTransaction, existingInstallmentContract) {
+    var isInstallment by remember(existingTransaction, existingInstallmentContract, prefilledSuggestion) {
         mutableStateOf(isEditingInstallment)
     }
-    var selectedType by remember(existingTransaction, existingInstallmentContract, preselectedCategory) {
+    var selectedType by remember(existingTransaction, existingInstallmentContract, preselectedCategory, prefilledSuggestion) {
         mutableStateOf(
             existingTransaction?.type
                 ?: existingInstallmentContract?.type
+                ?: prefilledSuggestion?.transactionType
                 ?: preselectedCategory?.type
                 ?: TransactionType.EXPENSE_LOCAL,
         )
     }
-    val selectedCurrency = CurrencyCode.EUR
+    val selectedCurrency = when {
+        existingTransaction != null -> existingTransaction.currency
+        existingInstallmentContract != null -> existingInstallmentContract.currency
+        prefilledSuggestion != null -> prefilledSuggestion.currency
+        selectedType == TransactionType.EXPENSE_BRAZIL -> CurrencyCode.BRL
+        else -> CurrencyCode.EUR
+    }
     var authorDisplayName by remember(existingTransaction, existingInstallmentContract, session.userDisplayName) {
         mutableStateOf(
             existingTransaction?.userDisplayName?.ifBlank { session.userDisplayName }
@@ -116,17 +133,19 @@ fun QuickTransactionModal(
                 ?: session.userDisplayName,
         )
     }
-    var description by remember(existingTransaction, existingInstallmentContract, preselectedCategory) {
+    var description by remember(existingTransaction, existingInstallmentContract, preselectedCategory, prefilledSuggestion) {
         mutableStateOf(
             existingTransaction?.description
                 ?: existingInstallmentContract?.name
+                ?: prefilledSuggestion?.merchant
                 ?: preselectedCategory?.name
                 ?: "",
         )
     }
-    var amountText by remember(existingTransaction, existingInstallmentContract) {
+    var amountText by remember(existingTransaction, existingInstallmentContract, prefilledSuggestion) {
         val initialCents = existingTransaction?.amountCents
             ?: existingInstallmentContract?.monthlyAmountCents
+            ?: prefilledSuggestion?.amountCents
         mutableStateOf(
             if (initialCents != null && initialCents > 0L) {
                 String.format(Locale.US, "%.2f", initialCents / 100.0)
@@ -153,12 +172,17 @@ fun QuickTransactionModal(
         existingTransaction,
         existingInstallmentContract,
         preselectedCategory,
+        prefilledSuggestion,
         selectedYear,
         selectedMonth,
         selectedType,
     ) {
-        val editingCatId = existingTransaction?.categoryId ?: existingInstallmentContract?.categoryId
-        val editingType = existingTransaction?.type ?: existingInstallmentContract?.type
+        val editingCatId = existingTransaction?.categoryId
+            ?: existingInstallmentContract?.categoryId
+            ?: prefilledSuggestion?.suggestedCategoryId
+        val editingType = existingTransaction?.type
+            ?: existingInstallmentContract?.type
+            ?: prefilledSuggestion?.transactionType
         mutableStateOf(
             when {
                 editingType == selectedType && editingCatId != null -> {
@@ -269,7 +293,11 @@ fun QuickTransactionModal(
         ) {
             Text(
                 text = stringResource(
-                    if (isEditing) R.string.tx_modal_edit_title else R.string.tx_modal_new_title,
+                    when {
+                        isEditing -> R.string.tx_modal_edit_title
+                        isReviewingSuggestion -> R.string.tx_modal_review_suggestion_title
+                        else -> R.string.tx_modal_new_title
+                    },
                     monthLabel,
                     selectedYear,
                 ),
@@ -277,7 +305,41 @@ fun QuickTransactionModal(
                 color = colors.onSurface,
             )
 
-            if (!isEditing) {
+            if (isReviewingSuggestion) {
+                Surface(
+                    shape = shapes.actionButton,
+                    color = colors.primary.copy(alpha = FinnerAlpha.tintedContainer),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("tx_modal_suggestion_banner"),
+                ) {
+                    Row(
+                        modifier = Modifier.padding(
+                            horizontal = spacing.md,
+                            vertical = spacing.sm,
+                        ),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(spacing.sm),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.AutoAwesome,
+                            contentDescription = null,
+                            tint = colors.primary,
+                            modifier = Modifier.size(sizes.iconMd),
+                        )
+                        Text(
+                            text = stringResource(
+                                R.string.tx_modal_suggestion_source_banner,
+                                prefilledSuggestion.sourceAppName,
+                            ),
+                            style = typography.bodySmallSemiBold,
+                            color = colors.primary,
+                        )
+                    }
+                }
+            }
+
+            if (!isEditing && !isReviewingSuggestion) {
                 SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                     SegmentedButton(
                         selected = !isInstallment,
@@ -566,6 +628,7 @@ fun QuickTransactionModal(
                     Text(
                         text = when {
                             isEditing -> stringResource(CoreUiR.string.action_save_changes)
+                            isReviewingSuggestion -> stringResource(R.string.tx_modal_approve_suggestion)
                             isInstallment -> stringResource(R.string.tx_modal_save_installment, selectedMonth, selectedYear)
                             else -> stringResource(R.string.tx_modal_save_transaction)
                         },

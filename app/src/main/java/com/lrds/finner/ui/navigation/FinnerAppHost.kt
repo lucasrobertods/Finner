@@ -21,6 +21,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -45,6 +46,7 @@ import com.lrds.finner.core.model.Category
 import com.lrds.finner.core.model.CloudSyncState
 import com.lrds.finner.core.model.Goal
 import com.lrds.finner.core.model.InstallmentContract
+import com.lrds.finner.core.model.PendingTransactionSuggestion
 import com.lrds.finner.core.model.Transaction
 import com.lrds.finner.core.model.TransactionType
 import com.lrds.finner.core.sync.GoogleIdTokenFetcher
@@ -61,6 +63,7 @@ import com.lrds.finner.feature.dashboard.InstallmentToggleFeedback
 import com.lrds.finner.feature.dashboard.MonthDetailsScreen
 import com.lrds.finner.feature.dashboard.MonthlyDashboardScreen
 import com.lrds.finner.feature.dashboard.MonthlyDashboardViewModel
+import com.lrds.finner.feature.dashboard.PendingSuggestionsInboxSheet
 import com.lrds.finner.feature.dashboard.R as DashboardR
 import com.lrds.finner.feature.goals.GoalDialog
 import com.lrds.finner.feature.goals.GoalsScreen
@@ -69,6 +72,8 @@ import com.lrds.finner.feature.household.ProfileScreen
 import com.lrds.finner.feature.transactions.ConfirmInstallmentPaidBottomSheet
 import com.lrds.finner.feature.transactions.HistoryScreen
 import com.lrds.finner.feature.transactions.QuickTransactionModal
+import java.time.Instant
+import java.time.ZoneId
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
 
@@ -88,6 +93,10 @@ fun FinnerAppHost(
     biometricAvailability: BiometricAvailability = BiometricAvailability.UNSUPPORTED,
     onBiometricLockToggle: (Boolean) -> Unit = viewModel::setBiometricLockEnabled,
     onOpenDeviceSecuritySettings: () -> Unit = {},
+    isNotificationAccessGranted: Boolean = false,
+    onOpenNotificationAccessSettings: () -> Unit = {},
+    pendingSuggestionIdToOpen: String? = null,
+    onHandlePendingSuggestion: (String?) -> Unit = {},
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val pendingInstallmentToggle by viewModel.pendingInstallmentToggle.collectAsStateWithLifecycle()
@@ -146,6 +155,8 @@ fun FinnerAppHost(
     var preselectedCategoryForModal by remember { mutableStateOf<Category?>(null) }
     var editingTransaction by remember { mutableStateOf<Transaction?>(null) }
     var editingInstallmentContract by remember { mutableStateOf<InstallmentContract?>(null) }
+    var reviewingSuggestion by remember { mutableStateOf<PendingTransactionSuggestion?>(null) }
+    var showPendingSuggestionsInbox by remember { mutableStateOf(false) }
     var showExchangeRateDialog by remember { mutableStateOf(false) }
     var showHouseholdSyncDialog by remember { mutableStateOf(false) }
     var showCategoryDialog by remember { mutableStateOf(false) }
@@ -169,8 +180,35 @@ fun FinnerAppHost(
             preselectedCategoryForModal = preselectedCat
             editingTransaction = tx
             editingInstallmentContract = contract
+            reviewingSuggestion = null
             showTransactionModal = true
         }
+
+    val openSuggestionReviewModal: (PendingTransactionSuggestion) -> Unit = { suggestion ->
+        val date = Instant.ofEpochMilli(suggestion.timestampEpochMillis)
+            .atZone(ZoneId.systemDefault())
+            .toLocalDate()
+        modalTargetYear = date.year
+        modalTargetMonth = date.monthValue
+        preselectedCategoryForModal = null
+        editingTransaction = null
+        editingInstallmentContract = null
+        reviewingSuggestion = suggestion
+        showPendingSuggestionsInbox = false
+        showTransactionModal = true
+    }
+
+    val currentOnHandlePendingSuggestion by rememberUpdatedState(onHandlePendingSuggestion)
+    val currentOpenSuggestionReviewModal by rememberUpdatedState(openSuggestionReviewModal)
+
+    LaunchedEffect(pendingSuggestionIdToOpen, uiState.pendingSuggestions) {
+        val targetId = pendingSuggestionIdToOpen ?: return@LaunchedEffect
+        val match = uiState.pendingSuggestions.firstOrNull { it.id == targetId }
+        if (match != null) {
+            currentOpenSuggestionReviewModal(match)
+            currentOnHandlePendingSuggestion(targetId)
+        }
+    }
 
     val openCategoryModal: (Int, Int, Category?, TransactionType) -> Unit =
         { year, month, existing, type ->
@@ -328,6 +366,8 @@ fun FinnerAppHost(
                         item.projection.contract,
                     )
                 },
+                pendingSuggestions = uiState.pendingSuggestions,
+                onOpenPendingSuggestions = { showPendingSuggestionsInbox = true },
                 topBar = { SharedTopBar(showExchangeRate = true) },
                 reselectEvents = dashboardReselectEvents,
             )
@@ -468,6 +508,12 @@ fun FinnerAppHost(
                 onHideBalancesOnDashboardToggle = viewModel::setHideBalancesOnDashboard,
                 onAutoLockTimeoutSelect = viewModel::setAutoLockTimeout,
                 onOpenDeviceSecuritySettings = onOpenDeviceSecuritySettings,
+                bankNotificationPreferences = uiState.bankNotificationPreferences,
+                isNotificationAccessGranted = isNotificationAccessGranted,
+                onBankNotificationsEnabledToggle = viewModel::setBankNotificationsEnabled,
+                onBankAppAllowlistToggle = viewModel::setBankAppAllowed,
+                onShowActionableSuggestionNotificationToggle = viewModel::setShowActionableSuggestionNotification,
+                onOpenNotificationAccessSettings = onOpenNotificationAccessSettings,
                 topBar = { SharedTopBar(showExchangeRate = false) },
                 reselectEvents = profileReselectEvents,
             )
@@ -615,10 +661,25 @@ fun FinnerAppHost(
         )
     }
 
+    if (showPendingSuggestionsInbox) {
+        PendingSuggestionsInboxSheet(
+            suggestions = uiState.pendingSuggestions,
+            categories = uiState.categories,
+            onReviewSuggestion = openSuggestionReviewModal,
+            onDismissSuggestion = { id ->
+                viewModel.dismissPendingSuggestion(id)
+                onHandlePendingSuggestion(id)
+            },
+            onClearAll = viewModel::clearAllPendingSuggestions,
+            onDismissSheet = { showPendingSuggestionsInbox = false },
+        )
+    }
+
     if (showTransactionModal) {
         val txMonthNumber = editingTransaction?.month ?: modalTargetMonth
         val txYear = editingTransaction?.year ?: modalTargetYear
         val txMonthLabel = LocaleFormatters.monthShortLabel(txMonthNumber, appLocale)
+        val activeSuggestion = reviewingSuggestion
         QuickTransactionModal(
             monthLabel = txMonthLabel,
             selectedMonth = txMonthNumber,
@@ -628,29 +689,48 @@ fun FinnerAppHost(
             preselectedCategory = preselectedCategoryForModal,
             existingTransaction = editingTransaction,
             existingInstallmentContract = editingInstallmentContract,
+            prefilledSuggestion = activeSuggestion,
             onDismiss = {
                 showTransactionModal = false
                 preselectedCategoryForModal = null
                 editingTransaction = null
                 editingInstallmentContract = null
+                reviewingSuggestion = null
             },
             onRequestCreateCategory = { type ->
                 openCategoryModal(txYear, txMonthNumber, null, type)
             },
             onSaveSingleTransaction = { desc, cents, currency, catId, type, userId, userDisplayName, applyToSubsequent ->
-                viewModel.addSingleTransaction(
-                    existingTransaction = editingTransaction,
-                    description = desc,
-                    amountCents = cents,
-                    currency = currency,
-                    month = txMonthNumber,
-                    categoryId = catId,
-                    type = type,
-                    userId = userId,
-                    userDisplayName = userDisplayName,
-                    applyToSubsequentMonths = applyToSubsequent,
-                    year = txYear,
-                )
+                if (activeSuggestion != null) {
+                    viewModel.approvePendingSuggestion(
+                        suggestionId = activeSuggestion.id,
+                        description = desc,
+                        amountCents = cents,
+                        currency = currency,
+                        month = txMonthNumber,
+                        categoryId = catId,
+                        type = type,
+                        userId = userId,
+                        userDisplayName = userDisplayName,
+                        applyToSubsequentMonths = applyToSubsequent,
+                        year = txYear,
+                    )
+                    onHandlePendingSuggestion(activeSuggestion.id)
+                } else {
+                    viewModel.addSingleTransaction(
+                        existingTransaction = editingTransaction,
+                        description = desc,
+                        amountCents = cents,
+                        currency = currency,
+                        month = txMonthNumber,
+                        categoryId = catId,
+                        type = type,
+                        userId = userId,
+                        userDisplayName = userDisplayName,
+                        applyToSubsequentMonths = applyToSubsequent,
+                        year = txYear,
+                    )
+                }
             },
             onSaveInstallmentContract = { desc, cents, currency, initInst, totalInst, catId, type, userId, userDisplayName ->
                 viewModel.addInstallmentContract(

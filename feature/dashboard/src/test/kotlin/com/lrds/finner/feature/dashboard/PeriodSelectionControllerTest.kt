@@ -3,6 +3,7 @@ package com.lrds.finner.feature.dashboard
 import androidx.lifecycle.SavedStateHandle
 import com.lrds.finner.core.domain.repository.UserPreferencesRepository
 import com.lrds.finner.core.model.AutoLockTimeout
+import com.lrds.finner.core.model.BankNotificationPreferences
 import com.lrds.finner.core.model.PeriodPreferences
 import com.lrds.finner.core.model.SecurityPreferences
 import java.time.LocalDate
@@ -27,8 +28,10 @@ class PeriodSelectionControllerTest {
     ) : UserPreferencesRepository {
         private val state = MutableStateFlow(initial)
         private val securityState = MutableStateFlow(initialSecurity)
+        private val bankNotifState = MutableStateFlow(BankNotificationPreferences())
         override val periodPreferences: Flow<PeriodPreferences> = state.asStateFlow()
         override val securityPreferences: Flow<SecurityPreferences> = securityState.asStateFlow()
+        override val bankNotificationPreferences: Flow<BankNotificationPreferences> = bankNotifState.asStateFlow()
 
         val current: PeriodPreferences
             get() = state.value
@@ -67,6 +70,20 @@ class PeriodSelectionControllerTest {
 
         override suspend fun setAutoLockTimeout(timeout: AutoLockTimeout) {
             securityState.value = securityState.value.copy(autoLockTimeout = timeout)
+        }
+
+        override suspend fun setBankNotificationsEnabled(enabled: Boolean) {
+            bankNotifState.value = bankNotifState.value.copy(enabled = enabled)
+        }
+
+        override suspend fun setBankAppAllowed(packageName: String, allowed: Boolean) {
+            val next = bankNotifState.value.allowedPackages.toMutableSet()
+            if (allowed) next.add(packageName) else next.remove(packageName)
+            bankNotifState.value = bankNotifState.value.copy(allowedPackages = next)
+        }
+
+        override suspend fun setShowActionableSuggestionNotification(enabled: Boolean) {
+            bankNotifState.value = bankNotifState.value.copy(showActionableNotification = enabled)
         }
     }
 

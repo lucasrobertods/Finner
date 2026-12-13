@@ -227,3 +227,40 @@ data class GoalEntity(
     @ColumnInfo(name = "sync_status")
     val syncStatus: SyncStatus = SyncStatus.PENDING_UPLOAD,
 )
+
+/**
+ * Strictly local-only Room table for unreviewed bank notification transaction suggestions.
+ * NEVER synced to Firestore and NEVER auto-inserted into `transactions`.
+ */
+@Entity(
+    tableName = "pending_transaction_suggestions",
+    indices = [
+        Index(value = ["fingerprint"], unique = true),
+        Index(value = ["timestamp_epoch_millis"]),
+    ],
+)
+data class PendingTransactionSuggestionEntity(
+    @PrimaryKey
+    @ColumnInfo(name = "id")
+    val id: String = UUID.randomUUID().toString(),
+    @ColumnInfo(name = "fingerprint")
+    val fingerprint: String,
+    @ColumnInfo(name = "amount_cents")
+    val amountCents: Long,
+    @ColumnInfo(name = "currency")
+    val currency: CurrencyCode,
+    @ColumnInfo(name = "merchant")
+    val merchant: String,
+    @ColumnInfo(name = "source_package")
+    val sourcePackage: String,
+    @ColumnInfo(name = "source_app_name")
+    val sourceAppName: String,
+    @ColumnInfo(name = "transaction_type")
+    val transactionType: TransactionType,
+    @ColumnInfo(name = "suggested_category_id")
+    val suggestedCategoryId: String? = null,
+    @ColumnInfo(name = "timestamp_epoch_millis")
+    val timestampEpochMillis: Long,
+    @ColumnInfo(name = "created_at_epoch_millis")
+    val createdAtEpochMillis: Long = System.currentTimeMillis(),
+)

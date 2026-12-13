@@ -5,12 +5,14 @@ import com.lrds.finner.core.database.entity.CategoryEntity
 import com.lrds.finner.core.database.entity.ExchangeRateEntity
 import com.lrds.finner.core.database.entity.GoalEntity
 import com.lrds.finner.core.database.entity.InstallmentContractEntity
+import com.lrds.finner.core.database.entity.PendingTransactionSuggestionEntity
 import com.lrds.finner.core.database.entity.TransactionEntity
 import com.lrds.finner.core.model.BudgetBucket
 import com.lrds.finner.core.model.Category
 import com.lrds.finner.core.model.ExchangeRate
 import com.lrds.finner.core.model.Goal
 import com.lrds.finner.core.model.InstallmentContract
+import com.lrds.finner.core.model.PendingTransactionSuggestion
 import com.lrds.finner.core.model.Transaction
 
 fun BudgetBucketEntity.toModel(): BudgetBucket = BudgetBucket(
@@ -192,3 +194,33 @@ fun Goal.toEntity(): GoalEntity = GoalEntity(
     isDeleted = isDeleted,
     syncStatus = syncStatus,
 )
+
+fun PendingTransactionSuggestionEntity.toModel(): PendingTransactionSuggestion =
+    PendingTransactionSuggestion(
+        id = id,
+        fingerprint = fingerprint,
+        amountCents = amountCents,
+        currency = currency,
+        merchant = merchant,
+        sourcePackage = sourcePackage,
+        sourceAppName = sourceAppName,
+        transactionType = transactionType,
+        suggestedCategoryId = suggestedCategoryId,
+        timestampEpochMillis = timestampEpochMillis,
+        createdAtEpochMillis = createdAtEpochMillis,
+    )
+
+fun PendingTransactionSuggestion.toEntity(): PendingTransactionSuggestionEntity =
+    PendingTransactionSuggestionEntity(
+        id = id,
+        fingerprint = fingerprint,
+        amountCents = amountCents,
+        currency = currency,
+        merchant = merchant,
+        sourcePackage = sourcePackage,
+        sourceAppName = sourceAppName,
+        transactionType = transactionType,
+        suggestedCategoryId = suggestedCategoryId,
+        timestampEpochMillis = timestampEpochMillis,
+        createdAtEpochMillis = createdAtEpochMillis,
+    )
