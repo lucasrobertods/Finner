@@ -62,6 +62,8 @@ import com.lrds.finner.core.designsystem.theme.FinnerAlpha
 import com.lrds.finner.core.designsystem.theme.FinnerTheme
 import com.lrds.finner.core.i18n.LocaleFormatters
 import com.lrds.finner.core.model.ActiveInstallmentItem
+import com.lrds.finner.core.model.BillingCycleCalculator
+import com.lrds.finner.core.model.BillingCyclePreferences
 import com.lrds.finner.core.model.Category
 import com.lrds.finner.core.model.CategoryReconciliationRow
 import com.lrds.finner.core.model.CurrencyCode
@@ -101,6 +103,7 @@ fun MonthDetailsScreen(
     onDeleteInstallment: (ActiveInstallmentItem) -> Unit,
     onToggleInstallmentPayment: (ActiveInstallmentItem) -> Unit,
     modifier: Modifier = Modifier,
+    billingCyclePreferences: BillingCyclePreferences = BillingCyclePreferences(),
 ) {
     var selectedType by rememberSaveable(data.year, data.month, initialFilter.initialType) {
         mutableStateOf(initialFilter.initialType)
@@ -110,10 +113,16 @@ fun MonthDetailsScreen(
     }
     val listState = rememberLazyListState()
 
-    val isCurrentMonth = remember(data.year, data.month) {
-        val now = LocalDate.now()
-        data.year == now.year && data.month == now.monthValue
+    val isActiveBillingMonth = remember(data.year, data.month, billingCyclePreferences) {
+        BillingCycleCalculator.isActiveBillingMonth(
+            targetYear = data.year,
+            targetMonth = data.month,
+            today = LocalDate.now(),
+            preferences = billingCyclePreferences,
+        )
     }
+    val isInstallmentToggleEligible = isActiveBillingMonth || data.hasInflowEntries
+    val unlockedEarlyByInflow = !isActiveBillingMonth && data.hasInflowEntries
 
     val incomeCount = remember(data.categoryReconciliations) {
         data.categoryReconciliations.count { it.category.type == TransactionType.INCOME }
@@ -436,7 +445,8 @@ fun MonthDetailsScreen(
                     DetailCategoryGroupCard(
                         row = row,
                         eurToBrlRate = data.eurToBrlRate,
-                        isCurrentMonth = isCurrentMonth,
+                        isInstallmentEligible = isInstallmentToggleEligible,
+                        unlockedByInflow = unlockedEarlyByInflow,
                         onQuickAdd = { onQuickAddForCategory(row.category) },
                         onEditCategory = { onEditCategory(row.category) },
                         onDeleteCategory = { onDeleteCategory(row.category) },
@@ -607,7 +617,8 @@ private fun KpiMetricColumn(
 private fun DetailCategoryGroupCard(
     row: CategoryReconciliationRow,
     eurToBrlRate: Double,
-    isCurrentMonth: Boolean,
+    isInstallmentEligible: Boolean,
+    unlockedByInflow: Boolean,
     onQuickAdd: () -> Unit,
     onEditCategory: () -> Unit,
     onDeleteCategory: () -> Unit,
@@ -823,7 +834,8 @@ private fun DetailCategoryGroupCard(
                 }
                 DetailInstallmentRow(
                     item = inst,
-                    isCurrentMonth = isCurrentMonth,
+                    isEligible = isInstallmentEligible,
+                    unlockedByInflow = unlockedByInflow,
                     onTogglePayment = { onToggleInstallmentPayment(inst) },
                     onEdit = { onEditInstallment(inst) },
                     onDelete = { onDeleteInstallment(inst) },
@@ -992,7 +1004,8 @@ private fun DetailTransactionRow(
 @Composable
 private fun DetailInstallmentRow(
     item: ActiveInstallmentItem,
-    isCurrentMonth: Boolean,
+    isEligible: Boolean,
+    unlockedByInflow: Boolean,
     onTogglePayment: () -> Unit,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
@@ -1016,13 +1029,13 @@ private fun DetailInstallmentRow(
         horizontalArrangement = Arrangement.spacedBy(spacing.md),
     ) {
         val iconTint = when {
-            item.isPaid && isCurrentMonth -> colors.inflow
+            item.isPaid && isEligible -> colors.inflow
             item.isPaid -> colors.inflow.copy(alpha = FinnerAlpha.selectedBorder)
-            isCurrentMonth -> colors.onSurfaceVariant
+            isEligible -> colors.onSurfaceVariant
             else -> colors.onSurfaceVariant.copy(alpha = FinnerAlpha.unselectedBorder)
         }
         val toggleContentDescription = when {
-            !isCurrentMonth -> stringResource(R.string.installment_status_locked_cd)
+            !isEligible -> stringResource(R.string.installment_status_locked_cd)
             item.isPaid -> stringResource(R.string.installment_status_paid_cd)
             else -> stringResource(R.string.installment_status_unpaid_cd)
         }
@@ -1071,13 +1084,35 @@ private fun DetailInstallmentRow(
                     )
                 }
             }
-            Text(
-                text = stringResource(
-                    if (item.isPaid) R.string.month_details_installment_paid else R.string.month_details_installment_scheduled,
-                ),
-                style = typography.bodySmall,
-                color = colors.onSurfaceVariant,
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(spacing.xs),
+            ) {
+                Text(
+                    text = stringResource(
+                        if (item.isPaid) R.string.month_details_installment_paid else R.string.month_details_installment_scheduled,
+                    ),
+                    style = typography.bodySmall,
+                    color = colors.onSurfaceVariant,
+                )
+                if (unlockedByInflow && !item.isPaid) {
+                    Surface(
+                        shape = shapes.pill,
+                        color = colors.inflowContainer,
+                    ) {
+                        Text(
+                            text = stringResource(R.string.installment_unlocked_by_inflow_badge),
+                            style = typography.labelSmall,
+                            color = colors.inflow,
+                            maxLines = 1,
+                            modifier = Modifier.padding(
+                                horizontal = spacing.badgeHorizontal,
+                                vertical = spacing.badgeVertical,
+                            ),
+                        )
+                    }
+                }
+            }
         }
 
         Column(horizontalAlignment = Alignment.End) {

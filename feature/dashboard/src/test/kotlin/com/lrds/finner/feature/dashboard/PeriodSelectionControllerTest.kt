@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import com.lrds.finner.core.domain.repository.UserPreferencesRepository
 import com.lrds.finner.core.model.AutoLockTimeout
 import com.lrds.finner.core.model.BankNotificationPreferences
+import com.lrds.finner.core.model.BillingCyclePreferences
 import com.lrds.finner.core.model.PeriodPreferences
 import com.lrds.finner.core.model.SecurityPreferences
 import java.time.LocalDate
@@ -24,12 +25,15 @@ class PeriodSelectionControllerTest {
 
     private class FakeUserPreferencesRepository(
         initial: PeriodPreferences = PeriodPreferences(),
+        initialBillingCycle: BillingCyclePreferences = BillingCyclePreferences(),
         initialSecurity: SecurityPreferences = SecurityPreferences(),
     ) : UserPreferencesRepository {
         private val state = MutableStateFlow(initial)
+        private val billingCycleState = MutableStateFlow(initialBillingCycle)
         private val securityState = MutableStateFlow(initialSecurity)
         private val bankNotifState = MutableStateFlow(BankNotificationPreferences())
         override val periodPreferences: Flow<PeriodPreferences> = state.asStateFlow()
+        override val billingCyclePreferences: Flow<BillingCyclePreferences> = billingCycleState.asStateFlow()
         override val securityPreferences: Flow<SecurityPreferences> = securityState.asStateFlow()
         override val bankNotificationPreferences: Flow<BankNotificationPreferences> = bankNotifState.asStateFlow()
 
@@ -54,6 +58,19 @@ class PeriodSelectionControllerTest {
                 lastSelectedMonth = if (currentPrefs.lastSelectedYear == year) null else currentPrefs.lastSelectedMonth,
                 lastVisitedMonthByYear = updatedMap,
             )
+        }
+
+        override suspend fun setMonthStartDay(day: Int) {
+            billingCycleState.value = billingCycleState.value.copy(
+                monthStartDay = day.coerceIn(
+                    BillingCyclePreferences.MIN_MONTH_START_DAY,
+                    BillingCyclePreferences.MAX_MONTH_START_DAY,
+                ),
+            )
+        }
+
+        override suspend fun setShiftEarlierOnWeekends(enabled: Boolean) {
+            billingCycleState.value = billingCycleState.value.copy(shiftEarlierOnWeekends = enabled)
         }
 
         override suspend fun setBiometricLockEnabled(enabled: Boolean) {
@@ -301,5 +318,53 @@ class PeriodSelectionControllerTest {
             assertEquals(9, controller.selectedMonth.value)
             assertNull(prefsRepo.current.lastVisitedMonthByYear[2027])
             assertEquals(9, prefsRepo.current.lastVisitedMonthByYear[2026])
+        }
+
+    @Test
+    fun `cold app launch resolves active billing month using month start day and weekend shift`() =
+        runTest(UnconfinedTestDispatcher()) {
+            val prefsRepo = FakeUserPreferencesRepository(
+                initialBillingCycle = BillingCyclePreferences(
+                    monthStartDay = 25,
+                    shiftEarlierOnWeekends = true,
+                ),
+            )
+            // Jan 23, 2026 is Friday before Sun Jan 25 -> effective billing month is Feb 2026
+            val controller = createController(
+                scope = backgroundScope,
+                prefsRepo = prefsRepo,
+                initialAvailableYears = listOf(2026, 2027),
+                startMonthForYear = { 1 },
+                today = LocalDate.of(2026, 1, 23),
+            )
+            advanceUntilIdle()
+
+            assertEquals(2026, controller.selectedYear.value)
+            assertEquals(2, controller.selectedMonth.value)
+        }
+
+    @Test
+    fun `cold app launch rolls December 25 into January of next year when configured`() =
+        runTest(UnconfinedTestDispatcher()) {
+            val prefsRepo = FakeUserPreferencesRepository(
+                initialBillingCycle = BillingCyclePreferences(
+                    monthStartDay = 25,
+                    shiftEarlierOnWeekends = false,
+                ),
+            )
+            val savedYears = mutableListOf<List<Int>>()
+            val controller = createController(
+                scope = backgroundScope,
+                prefsRepo = prefsRepo,
+                initialAvailableYears = listOf(2026),
+                startMonthForYear = { 1 },
+                today = LocalDate.of(2026, 12, 25),
+                onAvailableYearsChanged = { savedYears.add(it) },
+            )
+            advanceUntilIdle()
+
+            assertEquals(2027, controller.selectedYear.value)
+            assertEquals(1, controller.selectedMonth.value)
+            assertEquals(listOf(2026, 2027), controller.availableYears.value)
         }
 }

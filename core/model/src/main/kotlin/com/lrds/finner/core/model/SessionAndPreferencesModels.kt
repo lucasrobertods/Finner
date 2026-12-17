@@ -37,6 +37,23 @@ data class PeriodPreferences(
 )
 
 /**
+ * User-configurable billing cycle (month start day) preferences persisted in DataStore.
+ */
+data class BillingCyclePreferences(
+    val monthStartDay: Int = DEFAULT_MONTH_START_DAY,
+    val shiftEarlierOnWeekends: Boolean = false,
+) {
+    val safeMonthStartDay: Int
+        get() = monthStartDay.coerceIn(MIN_MONTH_START_DAY, MAX_MONTH_START_DAY)
+
+    companion object {
+        const val DEFAULT_MONTH_START_DAY = 1
+        const val MIN_MONTH_START_DAY = 1
+        const val MAX_MONTH_START_DAY = 28
+    }
+}
+
+/**
  * User-configurable app lock and privacy preferences persisted in DataStore.
  */
 data class SecurityPreferences(

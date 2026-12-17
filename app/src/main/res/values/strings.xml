@@ -23,8 +23,8 @@
     <string name="delete_goal_message">Are you sure you want to delete the goal \"%1$s\"?</string>
 
     <!-- Installment date-restriction snackbar feedback -->
-    <string name="installment_toggle_restricted_past">Installments can only be marked or unmarked as paid during the current calendar month. Past months are locked.</string>
-    <string name="installment_toggle_restricted_future">Installments can only be marked or unmarked as paid during the current calendar month. Wait until %1$s %2$d to mark this installment as paid.</string>
+    <string name="installment_toggle_restricted_past">Installments can only be marked or unmarked as paid during the active billing cycle or when an inflow entry exists for that month.</string>
+    <string name="installment_toggle_restricted_future">Installments can be marked as paid during the active billing cycle or once an inflow entry is recorded for %1$s %2$d.</string>
 
     <!-- Biometric prompt & top-bar privacy toggle -->
     <string name="biometric_prompt_unlock_title">Unlock Finner</string>

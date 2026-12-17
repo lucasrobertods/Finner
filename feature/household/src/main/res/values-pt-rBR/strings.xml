@@ -18,6 +18,22 @@
     <string name="profile_sync_workspace_subtitle">Espaço: %1$s</string>
     <string name="profile_section_view_entries">VER LANÇAMENTOS DE</string>
     <string name="profile_filter_all_members">Todos os membros</string>
+
+    <!-- Billing Cycle (Month Start Day) -->
+    <string name="profile_section_billing_cycle">CICLO MENSAL</string>
+    <string name="profile_billing_cycle_title">Dia de início do mês</string>
+    <string name="profile_billing_cycle_subtitle">Alinhe seu mês de orçamento e pagamento de parcelas ao dia do seu salário</string>
+    <string name="profile_billing_cycle_day_label">Dia %1$d</string>
+    <string name="profile_billing_cycle_day_decrease_cd">Diminuir dia de início do mês</string>
+    <string name="profile_billing_cycle_day_increase_cd">Aumentar dia de início do mês</string>
+    <string name="profile_billing_cycle_presets_label">ATALHOS RÁPIDOS</string>
+    <string name="profile_billing_cycle_weekend_shift_title">Antecipar em fins de semana</string>
+    <string name="profile_billing_cycle_weekend_shift_subtitle">Se o dia cair no sábado ou domingo, inicia o ciclo na sexta-feira anterior</string>
+    <string name="profile_billing_cycle_preview_label">PRÉVIA DO CICLO ATIVO</string>
+    <string name="profile_billing_cycle_preview_month">%1$s de %2$d</string>
+    <string name="profile_billing_cycle_preview_range">%1$s – %2$s</string>
+    <string name="profile_billing_cycle_weekend_shifted_badge">Antecipado de %1$s</string>
+    <string name="profile_billing_cycle_calendar_mode_hint">Mês calendário padrão (dia 1 ao último dia)</string>
     <string name="profile_section_language">IDIOMA</string>
     <string name="profile_language_system">Padrão do sistema</string>
     <string name="profile_language_english">English</string>

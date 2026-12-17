@@ -2,11 +2,13 @@ package com.lrds.finner.feature.dashboard
 
 import androidx.lifecycle.SavedStateHandle
 import com.lrds.finner.core.domain.repository.UserPreferencesRepository
+import com.lrds.finner.core.model.BillingCycleCalculator
 import java.time.LocalDate
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 class PeriodSelectionController(
@@ -29,6 +31,7 @@ class PeriodSelectionController(
 
     private val inSessionVisitedMonthByYear = mutableMapOf<Int, Int>()
     private var persistedVisitedMonthByYear: Map<Int, Int> = emptyMap()
+    private var hasUserManuallySelectedPeriod = false
 
     init {
         val today = currentDateProvider()
@@ -73,10 +76,32 @@ class PeriodSelectionController(
                 persistedVisitedMonthByYear = prefs.lastVisitedMonthByYear
             }
         }
+
+        if (!isRestoredFromSavedState) {
+            scope.launch {
+                val billingPrefs = userPreferencesRepository.billingCyclePreferences.first()
+                if (hasUserManuallySelectedPeriod) return@launch
+                val activeCycle = BillingCycleCalculator.resolveActiveCycle(
+                    today = currentDateProvider(),
+                    preferences = billingPrefs,
+                )
+                if (activeCycle.year != _selectedYear.value || activeCycle.month != _selectedMonth.value) {
+                    if (activeCycle.year !in _availableYears.value) {
+                        val updatedYears = (_availableYears.value + activeCycle.year).distinct().sorted()
+                        _availableYears.value = updatedYears
+                        onAvailableYearsChanged(updatedYears)
+                    }
+                    val targetStartMonth = getStartMonthForYear(activeCycle.year).coerceIn(1, DECEMBER_MONTH)
+                    val safeMonth = activeCycle.month.coerceIn(targetStartMonth, DECEMBER_MONTH)
+                    applySelection(activeCycle.year, safeMonth)
+                }
+            }
+        }
     }
 
     fun selectYear(targetYear: Int) {
         if (targetYear == _selectedYear.value) return
+        hasUserManuallySelectedPeriod = true
         inSessionVisitedMonthByYear[_selectedYear.value] = _selectedMonth.value
 
         val startMonth = getStartMonthForYear(targetYear).coerceIn(1, DECEMBER_MONTH)
@@ -96,11 +121,13 @@ class PeriodSelectionController(
         val startMonth = getStartMonthForYear(year).coerceIn(1, DECEMBER_MONTH)
         if (month !in startMonth..DECEMBER_MONTH) return
         if (month == _selectedMonth.value && inSessionVisitedMonthByYear[year] == month) return
+        hasUserManuallySelectedPeriod = true
 
         applySelection(year, month)
     }
 
     fun selectPeriod(year: Int, month: Int) {
+        hasUserManuallySelectedPeriod = true
         if (year !in _availableYears.value) {
             addYear(year)
         }

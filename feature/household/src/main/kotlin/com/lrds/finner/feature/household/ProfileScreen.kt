@@ -58,6 +58,7 @@ import com.lrds.finner.core.designsystem.theme.FinnerTheme
 import com.lrds.finner.core.model.AppLanguageOption
 import com.lrds.finner.core.model.AutoLockTimeout
 import com.lrds.finner.core.model.BankNotificationPreferences
+import com.lrds.finner.core.model.BillingCyclePreferences
 import com.lrds.finner.core.model.BiometricAvailability
 import com.lrds.finner.core.model.CloudSyncState
 import com.lrds.finner.core.model.SecurityPreferences
@@ -85,6 +86,9 @@ fun ProfileScreen(
     onClearSampleBudget: () -> Unit = {},
     selectedLanguageOption: AppLanguageOption = AppLanguageOption.SYSTEM,
     onLanguageSelect: (AppLanguageOption) -> Unit = {},
+    billingCyclePreferences: BillingCyclePreferences = BillingCyclePreferences(),
+    onMonthStartDayChange: (Int) -> Unit = {},
+    onShiftEarlierOnWeekendsToggle: (Boolean) -> Unit = {},
     securityPreferences: SecurityPreferences = SecurityPreferences(),
     biometricAvailability: BiometricAvailability = BiometricAvailability.UNSUPPORTED,
     onBiometricLockToggle: (Boolean) -> Unit = {},
@@ -337,6 +341,22 @@ fun ProfileScreen(
                         )
                     }
                 }
+            }
+
+            item(key = "profile_billing_cycle_label") {
+                Text(
+                    text = stringResource(R.string.profile_section_billing_cycle),
+                    style = typography.labelSmall,
+                    color = colors.onSurfaceVariant,
+                    modifier = Modifier.padding(start = spacing.xs),
+                )
+            }
+            item(key = "profile_billing_cycle_card") {
+                BillingCycleSettingsCard(
+                    preferences = billingCyclePreferences,
+                    onMonthStartDayChange = onMonthStartDayChange,
+                    onShiftEarlierOnWeekendsToggle = onShiftEarlierOnWeekendsToggle,
+                )
             }
 
             item(key = "profile_security_label") {

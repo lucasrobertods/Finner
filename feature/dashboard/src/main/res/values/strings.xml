@@ -4,6 +4,7 @@
     <string name="dashboard_loading_month">Loading %1$s…</string>
     <string name="dashboard_loading_month_year">Loading %1$s %2$d…</string>
     <string name="dashboard_actual_spare_cash">ACTUAL SPARE CASH · %1$s</string>
+    <string name="dashboard_billing_cycle_pill">Cycle · %1$s – %2$s</string>
     <string name="dashboard_planned_pill">Planned %1$s</string>
     <string name="dashboard_action_add">Add</string>
     <string name="dashboard_action_rate">Rate</string>
@@ -42,7 +43,9 @@
     <string name="month_details_delete_contract">Delete contract</string>
     <string name="installment_status_paid_cd">Paid installment</string>
     <string name="installment_status_unpaid_cd">Mark installment as paid</string>
-    <string name="installment_status_locked_cd">Installment payment locked outside current month</string>
+    <string name="installment_status_locked_cd">Installment payment locked until active billing cycle or inflow entry</string>
+    <string name="installment_unlocked_by_inflow_badge">Unlocked by inflow</string>
+    <string name="installment_locked_hint">Record an inflow for this month or wait for its active billing cycle to mark installments as paid.</string>
 
     <!-- Bucket Dialog -->
     <string name="bucket_dialog_title">New Bucket / Envelope</string>

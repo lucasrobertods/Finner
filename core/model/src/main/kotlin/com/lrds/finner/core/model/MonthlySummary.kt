@@ -27,7 +27,11 @@ data class MonthlyDashboardData(
     val categoryReconciliations: List<CategoryReconciliationRow>,
     val envelopeSummaries: List<EnvelopeSummary>,
     val transactions: List<Transaction>,
-)
+) {
+    /** True when at least one inflow (e.g., salary) entry is recorded for this month. */
+    val hasInflowEntries: Boolean
+        get() = transactions.any { it.type == TransactionType.INCOME }
+}
 
 data class ActiveInstallmentItem(
     val projection: InstallmentMonthProjection,
