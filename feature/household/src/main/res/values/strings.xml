@@ -18,6 +18,22 @@
     <string name="profile_sync_workspace_subtitle">Workspace: %1$s</string>
     <string name="profile_section_view_entries">VIEW ENTRIES FROM</string>
     <string name="profile_filter_all_members">All Members</string>
+
+    <!-- Billing Cycle (Month Start Day) -->
+    <string name="profile_section_billing_cycle">BILLING CYCLE</string>
+    <string name="profile_billing_cycle_title">Month Start Day</string>
+    <string name="profile_billing_cycle_subtitle">Align your budget month and installment eligibility with your payday</string>
+    <string name="profile_billing_cycle_day_label">Day %1$d</string>
+    <string name="profile_billing_cycle_day_decrease_cd">Decrease month start day</string>
+    <string name="profile_billing_cycle_day_increase_cd">Increase month start day</string>
+    <string name="profile_billing_cycle_presets_label">QUICK PRESETS</string>
+    <string name="profile_billing_cycle_weekend_shift_title">Shift earlier on weekends</string>
+    <string name="profile_billing_cycle_weekend_shift_subtitle">If the start day falls on Saturday or Sunday, begin the cycle on Friday</string>
+    <string name="profile_billing_cycle_preview_label">ACTIVE CYCLE PREVIEW</string>
+    <string name="profile_billing_cycle_preview_month">%1$s %2$d</string>
+    <string name="profile_billing_cycle_preview_range">%1$s – %2$s</string>
+    <string name="profile_billing_cycle_weekend_shifted_badge">Shifted from %1$s</string>
+    <string name="profile_billing_cycle_calendar_mode_hint">Standard calendar month (1st to last day)</string>
     <string name="profile_section_language">LANGUAGE</string>
     <string name="profile_language_system">System Default</string>
     <string name="profile_language_english">English</string>

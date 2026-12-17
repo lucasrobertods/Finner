@@ -13,6 +13,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import com.lrds.finner.core.domain.repository.UserPreferencesRepository
 import com.lrds.finner.core.model.AutoLockTimeout
 import com.lrds.finner.core.model.BankNotificationPreferences
+import com.lrds.finner.core.model.BillingCyclePreferences
 import com.lrds.finner.core.model.PeriodPreferences
 import com.lrds.finner.core.model.SecurityPreferences
 import java.io.IOException
@@ -78,6 +79,42 @@ class DataStoreUserPreferencesRepository @Inject constructor(
                 preferences.remove(KEY_LAST_SELECTED_YEAR)
                 preferences.remove(KEY_LAST_SELECTED_MONTH)
             }
+        }
+    }
+
+    override val billingCyclePreferences: Flow<BillingCyclePreferences> = dataStore.data
+        .catch { exception ->
+            if (exception is IOException) {
+                emit(emptyPreferences())
+            } else {
+                throw exception
+            }
+        }
+        .map { preferences ->
+            val rawDay = preferences[KEY_MONTH_START_DAY]
+                ?: BillingCyclePreferences.DEFAULT_MONTH_START_DAY
+            BillingCyclePreferences(
+                monthStartDay = rawDay.coerceIn(
+                    BillingCyclePreferences.MIN_MONTH_START_DAY,
+                    BillingCyclePreferences.MAX_MONTH_START_DAY,
+                ),
+                shiftEarlierOnWeekends = preferences[KEY_SHIFT_EARLIER_ON_WEEKENDS] ?: false,
+            )
+        }
+
+    override suspend fun setMonthStartDay(day: Int) {
+        val safeDay = day.coerceIn(
+            BillingCyclePreferences.MIN_MONTH_START_DAY,
+            BillingCyclePreferences.MAX_MONTH_START_DAY,
+        )
+        dataStore.edit { preferences ->
+            preferences[KEY_MONTH_START_DAY] = safeDay
+        }
+    }
+
+    override suspend fun setShiftEarlierOnWeekends(enabled: Boolean) {
+        dataStore.edit { preferences ->
+            preferences[KEY_SHIFT_EARLIER_ON_WEEKENDS] = enabled
         }
     }
 
@@ -168,6 +205,8 @@ class DataStoreUserPreferencesRepository @Inject constructor(
         private val KEY_LAST_SELECTED_YEAR = intPreferencesKey("last_selected_year")
         private val KEY_LAST_SELECTED_MONTH = intPreferencesKey("last_selected_month")
         private val KEY_LAST_VISITED_MONTH_BY_YEAR = stringPreferencesKey("last_visited_month_by_year")
+        private val KEY_MONTH_START_DAY = intPreferencesKey("billing_month_start_day")
+        private val KEY_SHIFT_EARLIER_ON_WEEKENDS = booleanPreferencesKey("billing_shift_earlier_on_weekends")
         private val KEY_BIOMETRIC_LOCK_ENABLED = booleanPreferencesKey("biometric_lock_enabled")
         private val KEY_HIDE_BALANCES_IN_RECENTS = booleanPreferencesKey("hide_balances_in_recents")
         private val KEY_HIDE_BALANCES_ON_DASHBOARD = booleanPreferencesKey("hide_balances_on_dashboard")

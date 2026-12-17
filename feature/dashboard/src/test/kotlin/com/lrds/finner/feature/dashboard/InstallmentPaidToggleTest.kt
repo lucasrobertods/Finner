@@ -2,6 +2,7 @@ package com.lrds.finner.feature.dashboard
 
 import com.lrds.finner.core.domain.usecase.ObserveMonthlyDashboardUseCase
 import com.lrds.finner.core.model.ActiveInstallmentItem
+import com.lrds.finner.core.model.BillingCyclePreferences
 import com.lrds.finner.core.model.Category
 import com.lrds.finner.core.model.CurrencyCode
 import com.lrds.finner.core.model.ExchangeRate
@@ -193,5 +194,67 @@ class InstallmentPaidToggleTest {
         assertNull(controller.pendingConfirmation.value)
         assertEquals(1, saved.size)
         assertFalse(saved.single().isPaidForMonth(2026, 6))
+    }
+
+    @Test
+    fun `future month with existing inflow entry is eligible to mark and unmark as paid`() = runTest {
+        val saved = mutableListOf<InstallmentContract>()
+        val controller = InstallmentPaidToggleController(onSaveContract = { saved.add(it) })
+        val futureContract = sampleContract(paidMonths = "")
+        val futureItem = installmentItemFor(futureContract, year = 2026, month = 7)
+
+        val eligible = controller.requestToggle(
+            item = futureItem,
+            today = currentMonthDate, // June 15, 2026
+            hasInflowForTargetMonth = true,
+        )
+
+        assertTrue(eligible)
+        assertEquals(futureItem, controller.pendingConfirmation.value)
+
+        val confirmed = controller.confirmToggle(today = currentMonthDate)
+        assertTrue(confirmed)
+        assertEquals(1, saved.size)
+        assertTrue(saved.single().isPaidForMonth(2026, 7))
+    }
+
+    @Test
+    fun `billing cycle start day 25 with weekend shift unlocks upcoming month on Friday`() = runTest {
+        val saved = mutableListOf<InstallmentContract>()
+        val controller = InstallmentPaidToggleController(onSaveContract = { saved.add(it) })
+        val prefs = BillingCyclePreferences(monthStartDay = 25, shiftEarlierOnWeekends = true)
+        val fridayJan23 = LocalDate.of(2026, 1, 23) // Jan 25 is Sunday -> Feb cycle active
+
+        val febItem = installmentItemFor(sampleContract(), year = 2026, month = 2)
+        assertTrue(
+            controller.requestToggle(
+                item = febItem,
+                today = fridayJan23,
+                billingCyclePreferences = prefs,
+                hasInflowForTargetMonth = false,
+            ),
+        )
+        assertTrue(controller.confirmToggle(today = fridayJan23))
+        assertTrue(saved.single().isPaidForMonth(2026, 2))
+
+        // January is now a past billing month when no inflow exists
+        val janItem = installmentItemFor(sampleContract(), year = 2026, month = 1)
+        assertFalse(
+            controller.requestToggle(
+                item = janItem,
+                today = fridayJan23,
+                billingCyclePreferences = prefs,
+                hasInflowForTargetMonth = false,
+            ),
+        )
+        val feedback = controller.feedbackEvents.first()
+        assertEquals(
+            InstallmentToggleFeedback.DateRestricted(
+                targetYear = 2026,
+                targetMonth = 1,
+                isPastMonth = true,
+            ),
+            feedback,
+        )
     }
 }

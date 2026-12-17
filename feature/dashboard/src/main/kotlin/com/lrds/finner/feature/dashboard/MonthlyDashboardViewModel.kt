@@ -13,6 +13,7 @@ import com.lrds.finner.core.model.ActiveInstallmentItem
 import com.lrds.finner.core.model.AuthFeedback
 import com.lrds.finner.core.model.AutoLockTimeout
 import com.lrds.finner.core.model.BankNotificationPreferences
+import com.lrds.finner.core.model.BillingCyclePreferences
 import com.lrds.finner.core.model.BudgetBucket
 import com.lrds.finner.core.model.Category
 import com.lrds.finner.core.model.CloudSyncState
@@ -58,6 +59,7 @@ data class DashboardUiState(
     val authFeedback: AuthFeedback? = null,
     val cloudSyncState: CloudSyncState = CloudSyncState.LOCAL_ONLY_UNCONFIGURED,
     val hasDemoData: Boolean = false,
+    val billingCyclePreferences: BillingCyclePreferences = BillingCyclePreferences(),
     val securityPreferences: SecurityPreferences = SecurityPreferences(),
     val bankNotificationPreferences: BankNotificationPreferences = BankNotificationPreferences(),
     val pendingSuggestions: List<PendingTransactionSuggestion> = emptyList(),
@@ -83,13 +85,14 @@ private data class DomainBundle(
 )
 
 private data class PreferencesBundle(
+    val billingCycle: BillingCyclePreferences,
     val security: SecurityPreferences,
     val bankNotifications: BankNotificationPreferences,
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
-@Suppress("TooManyFunctions")
+@Suppress("TooManyFunctions", "LargeClass")
 class MonthlyDashboardViewModel @Inject constructor(
     private val repository: FinanceRepository,
     private val observeMonthlyDashboardUseCase: ObserveMonthlyDashboardUseCase,
@@ -167,10 +170,11 @@ class MonthlyDashboardViewModel @Inject constructor(
     }
 
     private val preferencesFlow = combine(
+        userPreferencesRepository.billingCyclePreferences,
         userPreferencesRepository.securityPreferences,
         userPreferencesRepository.bankNotificationPreferences,
-    ) { security, bankNotifications ->
-        PreferencesBundle(security, bankNotifications)
+    ) { billingCycle, security, bankNotifications ->
+        PreferencesBundle(billingCycle, security, bankNotifications)
     }
 
     val uiState: StateFlow<DashboardUiState> = combine(
@@ -219,6 +223,7 @@ class MonthlyDashboardViewModel @Inject constructor(
             authFeedback = feedback,
             cloudSyncState = repository.cloudSyncState,
             hasDemoData = hasDemoData,
+            billingCyclePreferences = prefs.billingCycle,
             securityPreferences = prefs.security,
             bankNotificationPreferences = prefs.bankNotifications,
             pendingSuggestions = bundle.pendingSuggestions,
@@ -472,9 +477,20 @@ class MonthlyDashboardViewModel @Inject constructor(
 
     fun requestToggleInstallmentPaid(
         item: ActiveInstallmentItem,
+        hasInflowForTargetMonth: Boolean? = null,
         today: LocalDate = LocalDate.now(),
     ) {
-        installmentToggleController.requestToggle(item, today)
+        val state = uiState.value
+        val resolvedHasInflow = hasInflowForTargetMonth
+            ?: (state.monthlyDataByMonth[item.projection.targetMonth]
+                ?.takeIf { it.year == item.projection.targetYear }
+                ?.hasInflowEntries == true)
+        installmentToggleController.requestToggle(
+            item = item,
+            today = today,
+            billingCyclePreferences = state.billingCyclePreferences,
+            hasInflowForTargetMonth = resolvedHasInflow,
+        )
     }
 
     fun dismissInstallmentToggleConfirmation() {
@@ -483,16 +499,30 @@ class MonthlyDashboardViewModel @Inject constructor(
 
     fun confirmToggleInstallmentPaid(today: LocalDate = LocalDate.now()) {
         viewModelScope.launch {
-            installmentToggleController.confirmToggle(today)
+            installmentToggleController.confirmToggle(
+                today = today,
+                billingCyclePreferences = uiState.value.billingCyclePreferences,
+            )
         }
     }
 
     fun toggleInstallmentPaid(
         item: ActiveInstallmentItem,
+        hasInflowForTargetMonth: Boolean? = null,
         today: LocalDate = LocalDate.now(),
     ) {
+        val state = uiState.value
+        val resolvedHasInflow = hasInflowForTargetMonth
+            ?: (state.monthlyDataByMonth[item.projection.targetMonth]
+                ?.takeIf { it.year == item.projection.targetYear }
+                ?.hasInflowEntries == true)
         viewModelScope.launch {
-            installmentToggleController.toggleDirectly(item, today)
+            installmentToggleController.toggleDirectly(
+                item = item,
+                today = today,
+                billingCyclePreferences = state.billingCyclePreferences,
+                hasInflowForTargetMonth = resolvedHasInflow,
+            )
         }
     }
 
@@ -617,6 +647,18 @@ class MonthlyDashboardViewModel @Inject constructor(
     fun clearSampleBudget() {
         viewModelScope.launch {
             repository.clearDemoBudget()
+        }
+    }
+
+    fun setMonthStartDay(day: Int) {
+        viewModelScope.launch {
+            userPreferencesRepository.setMonthStartDay(day)
+        }
+    }
+
+    fun setShiftEarlierOnWeekends(enabled: Boolean) {
+        viewModelScope.launch {
+            userPreferencesRepository.setShiftEarlierOnWeekends(enabled)
         }
     }
 

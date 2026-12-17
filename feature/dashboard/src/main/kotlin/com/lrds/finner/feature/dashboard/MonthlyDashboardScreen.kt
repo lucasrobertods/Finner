@@ -63,6 +63,8 @@ import com.lrds.finner.core.designsystem.theme.FinnerAlpha
 import com.lrds.finner.core.designsystem.theme.FinnerTheme
 import com.lrds.finner.core.i18n.LocaleFormatters
 import com.lrds.finner.core.model.ActiveInstallmentItem
+import com.lrds.finner.core.model.BillingCycleCalculator
+import com.lrds.finner.core.model.BillingCyclePreferences
 import com.lrds.finner.core.model.CurrencyCode
 import com.lrds.finner.core.model.EnvelopeSummary
 import com.lrds.finner.core.model.MonthlyDashboardData
@@ -93,6 +95,7 @@ fun MonthlyDashboardScreen(
     onToggleInstallmentPayment: (ActiveInstallmentItem) -> Unit,
     onEditInstallment: (ActiveInstallmentItem) -> Unit,
     modifier: Modifier = Modifier,
+    billingCyclePreferences: BillingCyclePreferences = BillingCyclePreferences(),
     pendingSuggestions: List<PendingTransactionSuggestion> = emptyList(),
     onOpenPendingSuggestions: () -> Unit = {},
     topBar: @Composable () -> Unit = {},
@@ -169,6 +172,7 @@ fun MonthlyDashboardScreen(
                 MonthlySummaryHomePage(
                     monthFullName = pageMonthFullName,
                     data = monthData,
+                    billingCyclePreferences = billingCyclePreferences,
                     isActivePage = pageIndex == activePageIndex,
                     reselectEvents = reselectEvents,
                     pendingSuggestions = pendingSuggestions,
@@ -200,6 +204,7 @@ fun MonthlyDashboardScreen(
 private fun MonthlySummaryHomePage(
     monthFullName: String,
     data: MonthlyDashboardData,
+    billingCyclePreferences: BillingCyclePreferences,
     isActivePage: Boolean,
     reselectEvents: Flow<Unit>,
     pendingSuggestions: List<PendingTransactionSuggestion>,
@@ -220,10 +225,20 @@ private fun MonthlySummaryHomePage(
         }
     }
 
-    val isCurrentMonth = remember(data.year, data.month) {
-        val now = LocalDate.now()
-        data.year == now.year && data.month == now.monthValue
+    val isActiveBillingMonth = remember(data.year, data.month, billingCyclePreferences) {
+        BillingCycleCalculator.isActiveBillingMonth(
+            targetYear = data.year,
+            targetMonth = data.month,
+            today = LocalDate.now(),
+            preferences = billingCyclePreferences,
+        )
     }
+    val isInstallmentToggleEligible = isActiveBillingMonth || data.hasInflowEntries
+    val unlockedEarlyByInflow = !isActiveBillingMonth && data.hasInflowEntries
+    val cyclePeriod = remember(data.year, data.month, billingCyclePreferences) {
+        BillingCycleCalculator.cycleForMonth(data.year, data.month, billingCyclePreferences)
+    }
+    val showCycleRangePill = BillingCycleCalculator.isCustomCycle(billingCyclePreferences)
 
     val incomeCategories = remember(data.categoryReconciliations) {
         data.categoryReconciliations.filter { it.category.type == TransactionType.INCOME }
@@ -311,6 +326,21 @@ private fun MonthlySummaryHomePage(
                     )
                 }
 
+                if (showCycleRangePill) {
+                    Spacer(modifier = Modifier.height(spacing.xs))
+                    val cycleStartLabel = LocaleFormatters.formatShortDayMonth(cyclePeriod.startDate, appLocale)
+                    val cycleEndLabel = LocaleFormatters.formatShortDayMonth(cyclePeriod.endDate, appLocale)
+                    Text(
+                        text = stringResource(
+                            R.string.dashboard_billing_cycle_pill,
+                            cycleStartLabel,
+                            cycleEndLabel,
+                        ),
+                        style = typography.labelSmall,
+                        color = colors.onSurfaceVariant,
+                    )
+                }
+
                 Spacer(modifier = Modifier.height(spacing.xxl))
 
                 Row(
@@ -356,7 +386,8 @@ private fun MonthlySummaryHomePage(
         item(key = "brazil_commitments") {
             RevolutBrazilCommitmentsPreviewCard(
                 installments = data.activeInstallments,
-                isCurrentMonth = isCurrentMonth,
+                isEligible = isInstallmentToggleEligible,
+                unlockedByInflow = unlockedEarlyByInflow,
                 onSeeAll = {
                     onOpenDetails(MonthDetailsFilter(initialType = TransactionType.EXPENSE_BRAZIL))
                 },
@@ -574,7 +605,8 @@ private fun RevolutEnvelopeBucketsCard(
 @Composable
 private fun RevolutBrazilCommitmentsPreviewCard(
     installments: List<ActiveInstallmentItem>,
-    isCurrentMonth: Boolean,
+    isEligible: Boolean,
+    unlockedByInflow: Boolean,
     onSeeAll: () -> Unit,
     onTogglePayment: (ActiveInstallmentItem) -> Unit,
     onEditInstallment: (ActiveInstallmentItem) -> Unit,
@@ -670,13 +702,13 @@ private fun RevolutBrazilCommitmentsPreviewCard(
                     horizontalArrangement = Arrangement.spacedBy(spacing.md),
                 ) {
                     val iconTint = when {
-                        item.isPaid && isCurrentMonth -> colors.inflow
+                        item.isPaid && isEligible -> colors.inflow
                         item.isPaid -> colors.inflow.copy(alpha = FinnerAlpha.selectedBorder)
-                        isCurrentMonth -> colors.onSurfaceVariant
+                        isEligible -> colors.onSurfaceVariant
                         else -> colors.onSurfaceVariant.copy(alpha = FinnerAlpha.unselectedBorder)
                     }
                     val toggleContentDescription = when {
-                        !isCurrentMonth -> stringResource(R.string.installment_status_locked_cd)
+                        !isEligible -> stringResource(R.string.installment_status_locked_cd)
                         item.isPaid -> stringResource(R.string.installment_status_paid_cd)
                         else -> stringResource(R.string.installment_status_unpaid_cd)
                     }
@@ -721,13 +753,35 @@ private fun RevolutBrazilCommitmentsPreviewCard(
                                 )
                             }
                         }
-                        Text(
-                            text = item.categoryName.ifBlank { stringResource(R.string.dashboard_installment_fallback_category) },
-                            style = typography.bodySmall,
-                            color = colors.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(spacing.xs),
+                        ) {
+                            Text(
+                                text = item.categoryName.ifBlank { stringResource(R.string.dashboard_installment_fallback_category) },
+                                style = typography.bodySmall,
+                                color = colors.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            if (unlockedByInflow && !item.isPaid) {
+                                Surface(
+                                    shape = shapes.pill,
+                                    color = colors.inflowContainer,
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.installment_unlocked_by_inflow_badge),
+                                        style = typography.labelSmall,
+                                        color = colors.inflow,
+                                        maxLines = 1,
+                                        modifier = Modifier.padding(
+                                            horizontal = spacing.badgeHorizontal,
+                                            vertical = spacing.badgeVertical,
+                                        ),
+                                    )
+                                }
+                            }
+                        }
                     }
                     Column(horizontalAlignment = Alignment.End) {
                         Text(
@@ -747,6 +801,14 @@ private fun RevolutBrazilCommitmentsPreviewCard(
                         }
                     }
                 }
+            }
+            if (!isEligible) {
+                Spacer(modifier = Modifier.height(spacing.md))
+                Text(
+                    text = stringResource(R.string.installment_locked_hint),
+                    style = typography.labelSmall,
+                    color = colors.onSurfaceVariant,
+                )
             }
         }
     }

@@ -356,7 +356,7 @@ fun FinnerAppHost(
                         )
                     }
                 },
-                onToggleInstallmentPayment = viewModel::requestToggleInstallmentPaid,
+                onToggleInstallmentPayment = { item -> viewModel.requestToggleInstallmentPaid(item) },
                 onEditInstallment = { item ->
                     openTransactionModal(
                         item.projection.targetYear,
@@ -366,6 +366,7 @@ fun FinnerAppHost(
                         item.projection.contract,
                     )
                 },
+                billingCyclePreferences = uiState.billingCyclePreferences,
                 pendingSuggestions = uiState.pendingSuggestions,
                 onOpenPendingSuggestions = { showPendingSuggestionsInbox = true },
                 topBar = { SharedTopBar(showExchangeRate = true) },
@@ -417,7 +418,13 @@ fun FinnerAppHost(
                     onDeleteInstallment = { item ->
                         requestDeleteInstallment(item.projection.contract.id, item.projection.contract.name)
                     },
-                    onToggleInstallmentPayment = viewModel::requestToggleInstallmentPaid,
+                    onToggleInstallmentPayment = { item ->
+                        viewModel.requestToggleInstallmentPaid(
+                            item = item,
+                            hasInflowForTargetMonth = resolvedData.hasInflowEntries,
+                        )
+                    },
+                    billingCyclePreferences = uiState.billingCyclePreferences,
                 )
             } else {
                 Box(
@@ -501,6 +508,9 @@ fun FinnerAppHost(
                 onLanguageSelect = { option ->
                     AppLocaleManager.setApplicationLanguage(context, option)
                 },
+                billingCyclePreferences = uiState.billingCyclePreferences,
+                onMonthStartDayChange = viewModel::setMonthStartDay,
+                onShiftEarlierOnWeekendsToggle = viewModel::setShiftEarlierOnWeekends,
                 securityPreferences = uiState.securityPreferences,
                 biometricAvailability = biometricAvailability,
                 onBiometricLockToggle = onBiometricLockToggle,

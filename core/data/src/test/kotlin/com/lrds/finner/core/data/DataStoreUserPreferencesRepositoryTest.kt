@@ -4,6 +4,7 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import com.lrds.finner.core.data.repository.DataStoreUserPreferencesRepository
 import com.lrds.finner.core.model.AutoLockTimeout
 import com.lrds.finner.core.model.BankNotificationPreferences
+import com.lrds.finner.core.model.BillingCyclePreferences
 import com.lrds.finner.core.model.PeriodPreferences
 import com.lrds.finner.core.model.SecurityPreferences
 import com.lrds.finner.core.model.SupportedBankApp
@@ -104,5 +105,30 @@ class DataStoreUserPreferencesRepositoryTest {
             setOf(SupportedBankApp.REVOLUT.packageName),
             repository.bankNotificationPreferences.first().allowedPackages,
         )
+    }
+
+    @Test
+    fun `persists billing cycle start day and weekend shift with bounds clamping`() = runTest {
+        val dataStoreFile = File(tempFolder.newFolder("billing_cycle_prefs"), "user_prefs.preferences_pb")
+        val dataStore = PreferenceDataStoreFactory.create(
+            scope = backgroundScope,
+            produceFile = { dataStoreFile },
+        )
+        val repository = DataStoreUserPreferencesRepository(dataStore)
+
+        assertEquals(BillingCyclePreferences(), repository.billingCyclePreferences.first())
+
+        repository.setMonthStartDay(25)
+        repository.setShiftEarlierOnWeekends(true)
+
+        val saved = repository.billingCyclePreferences.first()
+        assertEquals(25, saved.monthStartDay)
+        assertTrue(saved.shiftEarlierOnWeekends)
+
+        repository.setMonthStartDay(31)
+        assertEquals(BillingCyclePreferences.MAX_MONTH_START_DAY, repository.billingCyclePreferences.first().monthStartDay)
+
+        repository.setMonthStartDay(0)
+        assertEquals(BillingCyclePreferences.MIN_MONTH_START_DAY, repository.billingCyclePreferences.first().monthStartDay)
     }
 }

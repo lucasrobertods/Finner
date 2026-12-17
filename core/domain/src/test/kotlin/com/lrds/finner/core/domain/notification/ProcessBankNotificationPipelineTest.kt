@@ -5,6 +5,7 @@ import com.lrds.finner.core.domain.repository.PendingTransactionSuggestionReposi
 import com.lrds.finner.core.domain.repository.UserPreferencesRepository
 import com.lrds.finner.core.model.AutoLockTimeout
 import com.lrds.finner.core.model.BankNotificationPreferences
+import com.lrds.finner.core.model.BillingCyclePreferences
 import com.lrds.finner.core.model.BudgetBucket
 import com.lrds.finner.core.model.Category
 import com.lrds.finner.core.model.CloudSyncState
@@ -262,11 +263,14 @@ class ProcessBankNotificationPipelineTest {
     ) : UserPreferencesRepository {
         private val bankPrefsFlow = MutableStateFlow(initialBankPrefs)
         override val periodPreferences: Flow<PeriodPreferences> = flowOf(PeriodPreferences())
+        override val billingCyclePreferences: Flow<BillingCyclePreferences> = flowOf(BillingCyclePreferences())
         override val securityPreferences: Flow<SecurityPreferences> = flowOf(SecurityPreferences())
         override val bankNotificationPreferences: Flow<BankNotificationPreferences> = bankPrefsFlow
 
         override suspend fun saveSelectedPeriod(year: Int, month: Int) = Unit
         override suspend fun clearVisitedMonthForYear(year: Int) = Unit
+        override suspend fun setMonthStartDay(day: Int) = Unit
+        override suspend fun setShiftEarlierOnWeekends(enabled: Boolean) = Unit
         override suspend fun setBiometricLockEnabled(enabled: Boolean) = Unit
         override suspend fun setHideBalancesInRecents(enabled: Boolean) = Unit
         override suspend fun setHideBalancesOnDashboard(enabled: Boolean) = Unit

@@ -34,6 +34,24 @@ object LocaleFormatters {
         return formatter.format(date)
     }
 
+    fun formatShortDayMonth(date: LocalDate, locale: Locale = Locale.getDefault()): String {
+        val monthShort = date.month.getDisplayName(TextStyle.SHORT_STANDALONE, locale)
+            .trimEnd('.')
+            .replaceFirstChar { ch -> if (ch.isLowerCase()) ch.titlecase(locale) else ch.toString() }
+        return if (locale.language.equals("pt", ignoreCase = true)) {
+            "${date.dayOfMonth} $monthShort"
+        } else {
+            "$monthShort ${date.dayOfMonth}"
+        }
+    }
+
+    fun formatWeekdayShortDayMonth(date: LocalDate, locale: Locale = Locale.getDefault()): String {
+        val dayShort = date.dayOfWeek.getDisplayName(TextStyle.SHORT, locale)
+            .trimEnd('.')
+            .replaceFirstChar { ch -> if (ch.isLowerCase()) ch.titlecase(locale) else ch.toString() }
+        return "$dayShort, ${formatShortDayMonth(date, locale)}"
+    }
+
     fun formatDecimal(
         value: Double,
         minFractionDigits: Int = 2,
