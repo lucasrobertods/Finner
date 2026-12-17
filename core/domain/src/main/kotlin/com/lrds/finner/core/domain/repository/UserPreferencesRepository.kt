@@ -2,9 +2,11 @@ package com.lrds.finner.core.domain.repository
 
 import com.lrds.finner.core.model.AutoLockTimeout
 import com.lrds.finner.core.model.BankNotificationPreferences
+import com.lrds.finner.core.model.BillingCycleMode
 import com.lrds.finner.core.model.BillingCyclePreferences
 import com.lrds.finner.core.model.PeriodPreferences
 import com.lrds.finner.core.model.SecurityPreferences
+import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
 
 interface UserPreferencesRepository {
@@ -20,9 +22,13 @@ interface UserPreferencesRepository {
 
     suspend fun clearVisitedMonthForYear(year: Int)
 
+    suspend fun setBillingCycleMode(mode: BillingCycleMode)
+
     suspend fun setMonthStartDay(day: Int)
 
     suspend fun setShiftEarlierOnWeekends(enabled: Boolean)
+
+    suspend fun setCustomBillingCycleRange(startDate: LocalDate, endDate: LocalDate)
 
     suspend fun setBiometricLockEnabled(enabled: Boolean)
 

@@ -161,4 +161,49 @@ class BillingCycleCalculatorTest {
             ),
         )
     }
+
+    @Test
+    fun `custom start and end date range supports early holiday payroll and resumes monthly cycle afterwards`() {
+        val prefs = BillingCyclePreferences(
+            mode = BillingCycleMode.CUSTOM_RANGE,
+            monthStartDay = 25,
+            shiftEarlierOnWeekends = true,
+            customStartDateEpochDay = LocalDate.of(2026, 12, 17).toEpochDay(),
+            customEndDateEpochDay = LocalDate.of(2027, 1, 24).toEpochDay(),
+        )
+
+        // On Dec 17, 2026 -> active cycle is Jan 2027 (Dec 17 - Jan 24, 39 days)
+        val activeOnDec17 = BillingCycleCalculator.resolveActiveCycle(LocalDate.of(2026, 12, 17), prefs)
+        assertEquals(2027, activeOnDec17.year)
+        assertEquals(1, activeOnDec17.month)
+        assertEquals(LocalDate.of(2026, 12, 17), activeOnDec17.startDate)
+        assertEquals(LocalDate.of(2027, 1, 24), activeOnDec17.endDate)
+        assertEquals(39L, activeOnDec17.durationDays)
+        assertTrue(activeOnDec17.isCustomRange)
+
+        // cycleForMonth(2027, 1) returns the custom range
+        val jan2027 = BillingCycleCalculator.cycleForMonth(2027, 1, prefs)
+        assertEquals(LocalDate.of(2026, 12, 17), jan2027.startDate)
+        assertEquals(LocalDate.of(2027, 1, 24), jan2027.endDate)
+        assertTrue(jan2027.isCustomRange)
+
+        // Installments for Jan 2027 are eligible on Dec 17, 2026
+        assertTrue(
+            BillingCycleCalculator.isInstallmentPaymentEligible(
+                targetYear = 2027,
+                targetMonth = 1,
+                today = LocalDate.of(2026, 12, 17),
+                preferences = prefs,
+                hasInflowForTargetMonth = false,
+            ),
+        )
+
+        // On Jan 25, 2027 (after custom end date) -> resumes recurring monthly cycle for Feb 2027
+        val activeOnJan25 = BillingCycleCalculator.resolveActiveCycle(LocalDate.of(2027, 1, 25), prefs)
+        assertEquals(2027, activeOnJan25.year)
+        assertEquals(2, activeOnJan25.month)
+        assertEquals(LocalDate.of(2027, 1, 25), activeOnJan25.startDate)
+        assertEquals(LocalDate.of(2027, 2, 24), activeOnJan25.endDate)
+        assertFalse(activeOnJan25.isCustomRange)
+    }
 }

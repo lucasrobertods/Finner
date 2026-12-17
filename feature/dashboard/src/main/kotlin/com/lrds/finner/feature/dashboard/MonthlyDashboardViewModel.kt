@@ -13,6 +13,7 @@ import com.lrds.finner.core.model.ActiveInstallmentItem
 import com.lrds.finner.core.model.AuthFeedback
 import com.lrds.finner.core.model.AutoLockTimeout
 import com.lrds.finner.core.model.BankNotificationPreferences
+import com.lrds.finner.core.model.BillingCycleMode
 import com.lrds.finner.core.model.BillingCyclePreferences
 import com.lrds.finner.core.model.BudgetBucket
 import com.lrds.finner.core.model.Category
@@ -650,6 +651,12 @@ class MonthlyDashboardViewModel @Inject constructor(
         }
     }
 
+    fun setBillingCycleMode(mode: BillingCycleMode) {
+        viewModelScope.launch {
+            userPreferencesRepository.setBillingCycleMode(mode)
+        }
+    }
+
     fun setMonthStartDay(day: Int) {
         viewModelScope.launch {
             userPreferencesRepository.setMonthStartDay(day)
@@ -659,6 +666,12 @@ class MonthlyDashboardViewModel @Inject constructor(
     fun setShiftEarlierOnWeekends(enabled: Boolean) {
         viewModelScope.launch {
             userPreferencesRepository.setShiftEarlierOnWeekends(enabled)
+        }
+    }
+
+    fun setCustomBillingCycleRange(startDate: LocalDate, endDate: LocalDate) {
+        viewModelScope.launch {
+            userPreferencesRepository.setCustomBillingCycleRange(startDate, endDate)
         }
     }
 

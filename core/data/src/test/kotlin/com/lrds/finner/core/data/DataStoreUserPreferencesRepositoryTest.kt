@@ -4,11 +4,13 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import com.lrds.finner.core.data.repository.DataStoreUserPreferencesRepository
 import com.lrds.finner.core.model.AutoLockTimeout
 import com.lrds.finner.core.model.BankNotificationPreferences
+import com.lrds.finner.core.model.BillingCycleMode
 import com.lrds.finner.core.model.BillingCyclePreferences
 import com.lrds.finner.core.model.PeriodPreferences
 import com.lrds.finner.core.model.SecurityPreferences
 import com.lrds.finner.core.model.SupportedBankApp
 import java.io.File
+import java.time.LocalDate
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -130,5 +132,17 @@ class DataStoreUserPreferencesRepositoryTest {
 
         repository.setMonthStartDay(0)
         assertEquals(BillingCyclePreferences.MIN_MONTH_START_DAY, repository.billingCyclePreferences.first().monthStartDay)
+
+        val customStart = LocalDate.of(2026, 12, 17)
+        val customEnd = LocalDate.of(2027, 1, 24)
+        repository.setCustomBillingCycleRange(customStart, customEnd)
+        val withCustom = repository.billingCyclePreferences.first()
+        assertEquals(BillingCycleMode.CUSTOM_RANGE, withCustom.mode)
+        assertEquals(customStart, withCustom.customStartDate)
+        assertEquals(customEnd, withCustom.customEndDate)
+        assertTrue(withCustom.hasValidCustomRange)
+
+        repository.setBillingCycleMode(BillingCycleMode.MONTHLY)
+        assertEquals(BillingCycleMode.MONTHLY, repository.billingCyclePreferences.first().mode)
     }
 }

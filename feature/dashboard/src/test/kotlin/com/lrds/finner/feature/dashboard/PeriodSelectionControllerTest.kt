@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import com.lrds.finner.core.domain.repository.UserPreferencesRepository
 import com.lrds.finner.core.model.AutoLockTimeout
 import com.lrds.finner.core.model.BankNotificationPreferences
+import com.lrds.finner.core.model.BillingCycleMode
 import com.lrds.finner.core.model.BillingCyclePreferences
 import com.lrds.finner.core.model.PeriodPreferences
 import com.lrds.finner.core.model.SecurityPreferences
@@ -60,6 +61,10 @@ class PeriodSelectionControllerTest {
             )
         }
 
+        override suspend fun setBillingCycleMode(mode: BillingCycleMode) {
+            billingCycleState.value = billingCycleState.value.copy(mode = mode)
+        }
+
         override suspend fun setMonthStartDay(day: Int) {
             billingCycleState.value = billingCycleState.value.copy(
                 monthStartDay = day.coerceIn(
@@ -71,6 +76,15 @@ class PeriodSelectionControllerTest {
 
         override suspend fun setShiftEarlierOnWeekends(enabled: Boolean) {
             billingCycleState.value = billingCycleState.value.copy(shiftEarlierOnWeekends = enabled)
+        }
+
+        override suspend fun setCustomBillingCycleRange(startDate: LocalDate, endDate: LocalDate) {
+            val safeEnd = if (endDate.isBefore(startDate)) startDate else endDate
+            billingCycleState.value = billingCycleState.value.copy(
+                mode = BillingCycleMode.CUSTOM_RANGE,
+                customStartDateEpochDay = startDate.toEpochDay(),
+                customEndDateEpochDay = safeEnd.toEpochDay(),
+            )
         }
 
         override suspend fun setBiometricLockEnabled(enabled: Boolean) {
@@ -366,5 +380,29 @@ class PeriodSelectionControllerTest {
             assertEquals(2027, controller.selectedYear.value)
             assertEquals(1, controller.selectedMonth.value)
             assertEquals(listOf(2026, 2027), controller.availableYears.value)
+        }
+
+    @Test
+    fun `cold app launch resolves custom start and end range (Dec 17 - Jan 24) to January next year`() =
+        runTest(UnconfinedTestDispatcher()) {
+            val prefsRepo = FakeUserPreferencesRepository(
+                initialBillingCycle = BillingCyclePreferences(
+                    mode = BillingCycleMode.CUSTOM_RANGE,
+                    monthStartDay = 25,
+                    customStartDateEpochDay = LocalDate.of(2026, 12, 17).toEpochDay(),
+                    customEndDateEpochDay = LocalDate.of(2027, 1, 24).toEpochDay(),
+                ),
+            )
+            val controller = createController(
+                scope = backgroundScope,
+                prefsRepo = prefsRepo,
+                initialAvailableYears = listOf(2026, 2027),
+                startMonthForYear = { 1 },
+                today = LocalDate.of(2026, 12, 17),
+            )
+            advanceUntilIdle()
+
+            assertEquals(2027, controller.selectedYear.value)
+            assertEquals(1, controller.selectedMonth.value)
         }
 }
