@@ -123,7 +123,6 @@ fun QuickTransactionModal(
         existingTransaction != null -> existingTransaction.currency
         existingInstallmentContract != null -> existingInstallmentContract.currency
         prefilledSuggestion != null -> prefilledSuggestion.currency
-        selectedType == TransactionType.EXPENSE_BRAZIL -> CurrencyCode.BRL
         else -> CurrencyCode.EUR
     }
     var authorDisplayName by remember(existingTransaction, existingInstallmentContract, session.userDisplayName) {
@@ -420,6 +419,7 @@ fun QuickTransactionModal(
                     Text(
                         stringResource(
                             if (isInstallment) R.string.tx_modal_amount_installment_label else R.string.tx_modal_amount_single_label,
+                            selectedCurrency.symbol,
                         ),
                     )
                 },

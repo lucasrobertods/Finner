@@ -359,4 +359,69 @@ class FinanceDomainTest {
         assertEquals(1200_00L, updatedRow.previstoCents)
         assertEquals(1200_00L, updatedRow.previstoEurCents)
     }
+
+    @Test
+    fun `brazil category with EUR entry computes remaining and full progress accurately`() {
+        val rate = ExchangeRate(year = 2026, month = 12, eurToBrlRate = 6.11)
+        val categories = listOf(
+            Category(
+                id = "cat_condo",
+                year = 2026,
+                month = 12,
+                name = "Condomínio",
+                type = TransactionType.EXPENSE_BRAZIL,
+                envelopeName = "Bills",
+                plannedAmountCents = 450_00L,
+                currency = CurrencyCode.BRL,
+            ),
+        )
+
+        val beforeSummary = ObserveMonthlyDashboardUseCase.buildMonthlyDashboardData(
+            year = 2026,
+            month = 12,
+            selectedUserFilter = null,
+            categories = categories,
+            allTransactions = emptyList(),
+            contracts = emptyList(),
+            exchangeRate = rate,
+            buckets = emptyList(),
+        )
+
+        val beforeRow = beforeSummary.categoryReconciliations.first()
+        assertEquals(450_00L, beforeRow.previstoCents)
+        assertEquals(73_65L, beforeRow.previstoEurCents)
+        assertEquals(0L, beforeRow.realizadoCents)
+        assertEquals(73_65L, beforeRow.disponivelCents)
+        assertEquals(0f, beforeRow.progressFraction, 0.0001f)
+
+        val eurEntry = Transaction(
+            id = "tx_condo_eur",
+            description = "Condomínio",
+            amountCents = 73_65L,
+            currency = CurrencyCode.EUR,
+            date = LocalDate.of(2026, 12, 17),
+            categoryId = "cat_condo",
+            type = TransactionType.EXPENSE_BRAZIL,
+            userId = "lucas",
+        )
+
+        val afterSummary = ObserveMonthlyDashboardUseCase.buildMonthlyDashboardData(
+            year = 2026,
+            month = 12,
+            selectedUserFilter = null,
+            categories = categories,
+            allTransactions = listOf(eurEntry),
+            contracts = emptyList(),
+            exchangeRate = rate,
+            buckets = emptyList(),
+        )
+
+        val afterRow = afterSummary.categoryReconciliations.first()
+        assertEquals(450_00L, afterRow.previstoCents)
+        assertEquals(73_65L, afterRow.previstoEurCents)
+        assertEquals(73_65L, afterRow.realizadoCents)
+        assertEquals(73_65L, afterRow.realizadoEurCents)
+        assertEquals(0L, afterRow.disponivelCents)
+        assertEquals(1f, afterRow.progressFraction, 0.0001f)
+    }
 }

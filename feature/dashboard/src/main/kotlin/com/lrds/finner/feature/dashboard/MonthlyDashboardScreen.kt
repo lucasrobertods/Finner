@@ -255,7 +255,7 @@ private fun MonthlySummaryHomePage(
     val localPlannedEur = remember(localExpenseCategories) { localExpenseCategories.sumOf { it.previstoEurCents } }
     val localActualEur = remember(localExpenseCategories) { localExpenseCategories.sumOf { it.realizadoEurCents } }
     val brazilPlannedBrl = remember(brazilCategories) { brazilCategories.sumOf { it.previstoCents } }
-    val brazilActualBrl = remember(brazilCategories) { brazilCategories.sumOf { it.realizadoCents } }
+    val brazilActualEur = remember(brazilCategories) { brazilCategories.sumOf { it.realizadoEurCents } }
 
     val appLocale = currentAppLocale()
     val colors = FinnerTheme.colors
@@ -452,7 +452,7 @@ private fun MonthlySummaryHomePage(
                 CategorySummaryRow(
                     title = stringResource(TransactionType.EXPENSE_BRAZIL.labelRes),
                     count = brazilCategories.size,
-                    actualFormatted = formatDisplayAmount(brazilActualBrl, CurrencyCode.BRL),
+                    actualFormatted = formatDisplayAmount(brazilActualEur, CurrencyCode.EUR),
                     plannedFormatted = formatDisplayAmount(brazilPlannedBrl, CurrencyCode.BRL),
                     icon = Icons.Default.Public,
                     accentColor = colors.brazilAccent,

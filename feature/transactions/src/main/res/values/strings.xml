@@ -17,8 +17,8 @@
     <string name="tx_modal_desc_installment_label">Contract / Installment Description *</string>
     <string name="tx_modal_desc_single_label">Description (e.g., Groceries, Salary) *</string>
     <string name="tx_modal_desc_error">Please enter a description</string>
-    <string name="tx_modal_amount_installment_label">Installment Amount (€) *</string>
-    <string name="tx_modal_amount_single_label">Amount (€) *</string>
+    <string name="tx_modal_amount_installment_label">Installment Amount (%1$s) *</string>
+    <string name="tx_modal_amount_single_label">Amount (%1$s) *</string>
     <string name="tx_modal_amount_error">Please enter a valid amount greater than zero</string>
     <string name="tx_modal_initial_installment_edit_label">Initial Installment *</string>
     <string name="tx_modal_initial_installment_month_label">Installment in %1$s *</string>
