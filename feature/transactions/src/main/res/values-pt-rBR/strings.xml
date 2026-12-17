@@ -17,8 +17,8 @@
     <string name="tx_modal_desc_installment_label">Descrição do contrato / parcela *</string>
     <string name="tx_modal_desc_single_label">Descrição (ex.: Mercado, Salário) *</string>
     <string name="tx_modal_desc_error">Informe uma descrição</string>
-    <string name="tx_modal_amount_installment_label">Valor da parcela (€) *</string>
-    <string name="tx_modal_amount_single_label">Valor (€) *</string>
+    <string name="tx_modal_amount_installment_label">Valor da parcela (%1$s) *</string>
+    <string name="tx_modal_amount_single_label">Valor (%1$s) *</string>
     <string name="tx_modal_amount_error">Informe um valor válido maior que zero</string>
     <string name="tx_modal_initial_installment_edit_label">Parcela inicial *</string>
     <string name="tx_modal_initial_installment_month_label">Parcela em %1$s *</string>

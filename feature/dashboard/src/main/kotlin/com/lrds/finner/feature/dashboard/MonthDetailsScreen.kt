@@ -638,7 +638,8 @@ private fun DetailCategoryGroupCard(
     val category = row.category
     val isBrazil = category.type == TransactionType.EXPENSE_BRAZIL
     val isIncome = category.type == TransactionType.INCOME
-    val displayCurrency = if (isBrazil) CurrencyCode.BRL else CurrencyCode.EUR
+    val plannedCurrency = if (isBrazil) CurrencyCode.BRL else CurrencyCode.EUR
+    val actualAndRemainingCurrency = CurrencyCode.EUR
     val accentColor = when {
         !category.envelopeName.isNullOrBlank() -> bucketColorFor(category.envelopeName)
         isIncome -> colors.inflow
@@ -646,11 +647,7 @@ private fun DetailCategoryGroupCard(
         else -> colors.primary
     }
 
-    val progressFraction = if (row.previstoCents > 0L) {
-        (row.realizadoCents.toFloat() / row.previstoCents.toFloat()).coerceIn(0f, 1f)
-    } else {
-        0f
-    }
+    val progressFraction = row.progressFraction
     val remainingColor = when {
         isIncome && row.realizadoCents >= row.previstoCents -> colors.inflow
         !isIncome && row.disponivelCents >= 0L -> colors.inflow
@@ -711,9 +708,9 @@ private fun DetailCategoryGroupCard(
                 Text(
                     text = stringResource(
                         R.string.month_details_reconciliation_line,
-                        formatDisplayAmount(row.realizadoCents, displayCurrency),
-                        formatDisplayAmount(row.previstoCents, displayCurrency),
-                        formatDisplayAmount(row.disponivelCents, displayCurrency),
+                        formatDisplayAmount(row.realizadoCents, actualAndRemainingCurrency),
+                        formatDisplayAmount(row.previstoCents, plannedCurrency),
+                        formatDisplayAmount(row.disponivelCents, actualAndRemainingCurrency),
                     ),
                     style = typography.bodySmall,
                     color = remainingColor,

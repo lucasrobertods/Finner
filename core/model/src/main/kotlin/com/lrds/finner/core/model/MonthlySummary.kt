@@ -54,7 +54,18 @@ data class CategoryReconciliationRow(
     val realizadoEurCents: Long,
     val transactions: List<Transaction>,
     val installments: List<ActiveInstallmentItem>,
-)
+) {
+    /**
+     * Progress bar fraction comparing Realizado against Previsto in EUR so BRL-budgeted
+     * Brazil categories with EUR actuals compute accurately.
+     */
+    val progressFraction: Float
+        get() = if (previstoEurCents > 0L) {
+            (realizadoEurCents.toFloat() / previstoEurCents.toFloat()).coerceIn(0f, 1f)
+        } else {
+            0f
+        }
+}
 
 data class EnvelopeSummary(
     val bucketName: String,
