@@ -509,8 +509,10 @@ fun FinnerAppHost(
                     AppLocaleManager.setApplicationLanguage(context, option)
                 },
                 billingCyclePreferences = uiState.billingCyclePreferences,
+                onBillingCycleModeChange = viewModel::setBillingCycleMode,
                 onMonthStartDayChange = viewModel::setMonthStartDay,
                 onShiftEarlierOnWeekendsToggle = viewModel::setShiftEarlierOnWeekends,
+                onCustomBillingCycleRangeChange = viewModel::setCustomBillingCycleRange,
                 securityPreferences = uiState.securityPreferences,
                 biometricAvailability = biometricAvailability,
                 onBiometricLockToggle = onBiometricLockToggle,

@@ -58,12 +58,14 @@ import com.lrds.finner.core.designsystem.theme.FinnerTheme
 import com.lrds.finner.core.model.AppLanguageOption
 import com.lrds.finner.core.model.AutoLockTimeout
 import com.lrds.finner.core.model.BankNotificationPreferences
+import com.lrds.finner.core.model.BillingCycleMode
 import com.lrds.finner.core.model.BillingCyclePreferences
 import com.lrds.finner.core.model.BiometricAvailability
 import com.lrds.finner.core.model.CloudSyncState
 import com.lrds.finner.core.model.SecurityPreferences
 import com.lrds.finner.core.model.SupportedBankApp
 import com.lrds.finner.core.ui.R as CoreUiR
+import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 
@@ -87,8 +89,10 @@ fun ProfileScreen(
     selectedLanguageOption: AppLanguageOption = AppLanguageOption.SYSTEM,
     onLanguageSelect: (AppLanguageOption) -> Unit = {},
     billingCyclePreferences: BillingCyclePreferences = BillingCyclePreferences(),
+    onBillingCycleModeChange: (BillingCycleMode) -> Unit = {},
     onMonthStartDayChange: (Int) -> Unit = {},
     onShiftEarlierOnWeekendsToggle: (Boolean) -> Unit = {},
+    onCustomBillingCycleRangeChange: (LocalDate, LocalDate) -> Unit = { _, _ -> },
     securityPreferences: SecurityPreferences = SecurityPreferences(),
     biometricAvailability: BiometricAvailability = BiometricAvailability.UNSUPPORTED,
     onBiometricLockToggle: (Boolean) -> Unit = {},
@@ -354,8 +358,10 @@ fun ProfileScreen(
             item(key = "profile_billing_cycle_card") {
                 BillingCycleSettingsCard(
                     preferences = billingCyclePreferences,
+                    onBillingCycleModeChange = onBillingCycleModeChange,
                     onMonthStartDayChange = onMonthStartDayChange,
                     onShiftEarlierOnWeekendsToggle = onShiftEarlierOnWeekendsToggle,
+                    onCustomBillingCycleRangeChange = onCustomBillingCycleRangeChange,
                 )
             }
 

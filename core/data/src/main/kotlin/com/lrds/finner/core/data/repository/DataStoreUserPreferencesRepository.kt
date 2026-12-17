@@ -7,16 +7,19 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.lrds.finner.core.domain.repository.UserPreferencesRepository
 import com.lrds.finner.core.model.AutoLockTimeout
 import com.lrds.finner.core.model.BankNotificationPreferences
+import com.lrds.finner.core.model.BillingCycleMode
 import com.lrds.finner.core.model.BillingCyclePreferences
 import com.lrds.finner.core.model.PeriodPreferences
 import com.lrds.finner.core.model.SecurityPreferences
 import java.io.IOException
+import java.time.LocalDate
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
@@ -94,13 +97,22 @@ class DataStoreUserPreferencesRepository @Inject constructor(
             val rawDay = preferences[KEY_MONTH_START_DAY]
                 ?: BillingCyclePreferences.DEFAULT_MONTH_START_DAY
             BillingCyclePreferences(
+                mode = BillingCycleMode.fromKey(preferences[KEY_BILLING_CYCLE_MODE]),
                 monthStartDay = rawDay.coerceIn(
                     BillingCyclePreferences.MIN_MONTH_START_DAY,
                     BillingCyclePreferences.MAX_MONTH_START_DAY,
                 ),
                 shiftEarlierOnWeekends = preferences[KEY_SHIFT_EARLIER_ON_WEEKENDS] ?: false,
+                customStartDateEpochDay = preferences[KEY_CUSTOM_CYCLE_START_EPOCH_DAY],
+                customEndDateEpochDay = preferences[KEY_CUSTOM_CYCLE_END_EPOCH_DAY],
             )
         }
+
+    override suspend fun setBillingCycleMode(mode: BillingCycleMode) {
+        dataStore.edit { preferences ->
+            preferences[KEY_BILLING_CYCLE_MODE] = mode.key
+        }
+    }
 
     override suspend fun setMonthStartDay(day: Int) {
         val safeDay = day.coerceIn(
@@ -115,6 +127,15 @@ class DataStoreUserPreferencesRepository @Inject constructor(
     override suspend fun setShiftEarlierOnWeekends(enabled: Boolean) {
         dataStore.edit { preferences ->
             preferences[KEY_SHIFT_EARLIER_ON_WEEKENDS] = enabled
+        }
+    }
+
+    override suspend fun setCustomBillingCycleRange(startDate: LocalDate, endDate: LocalDate) {
+        val safeEnd = if (endDate.isBefore(startDate)) startDate else endDate
+        dataStore.edit { preferences ->
+            preferences[KEY_BILLING_CYCLE_MODE] = BillingCycleMode.CUSTOM_RANGE.key
+            preferences[KEY_CUSTOM_CYCLE_START_EPOCH_DAY] = startDate.toEpochDay()
+            preferences[KEY_CUSTOM_CYCLE_END_EPOCH_DAY] = safeEnd.toEpochDay()
         }
     }
 
@@ -205,8 +226,11 @@ class DataStoreUserPreferencesRepository @Inject constructor(
         private val KEY_LAST_SELECTED_YEAR = intPreferencesKey("last_selected_year")
         private val KEY_LAST_SELECTED_MONTH = intPreferencesKey("last_selected_month")
         private val KEY_LAST_VISITED_MONTH_BY_YEAR = stringPreferencesKey("last_visited_month_by_year")
+        private val KEY_BILLING_CYCLE_MODE = stringPreferencesKey("billing_cycle_mode")
         private val KEY_MONTH_START_DAY = intPreferencesKey("billing_month_start_day")
         private val KEY_SHIFT_EARLIER_ON_WEEKENDS = booleanPreferencesKey("billing_shift_earlier_on_weekends")
+        private val KEY_CUSTOM_CYCLE_START_EPOCH_DAY = longPreferencesKey("billing_custom_start_epoch_day")
+        private val KEY_CUSTOM_CYCLE_END_EPOCH_DAY = longPreferencesKey("billing_custom_end_epoch_day")
         private val KEY_BIOMETRIC_LOCK_ENABLED = booleanPreferencesKey("biometric_lock_enabled")
         private val KEY_HIDE_BALANCES_IN_RECENTS = booleanPreferencesKey("hide_balances_in_recents")
         private val KEY_HIDE_BALANCES_ON_DASHBOARD = booleanPreferencesKey("hide_balances_on_dashboard")

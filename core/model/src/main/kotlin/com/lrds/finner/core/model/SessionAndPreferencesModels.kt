@@ -1,5 +1,7 @@
 package com.lrds.finner.core.model
 
+import java.time.LocalDate
+
 class HouseholdAuthException(val reason: AuthFailureReason) : IllegalStateException(reason.name)
 
 data class HouseholdSession(
@@ -37,14 +39,44 @@ data class PeriodPreferences(
 )
 
 /**
- * User-configurable billing cycle (month start day) preferences persisted in DataStore.
+ * Mode for determining monthly billing-cycle date boundaries.
+ */
+enum class BillingCycleMode(val key: String) {
+    MONTHLY("monthly"),
+    CUSTOM_RANGE("custom_range"),
+    ;
+
+    companion object {
+        fun fromKey(key: String?): BillingCycleMode =
+            entries.firstOrNull { it.key == key } ?: MONTHLY
+    }
+}
+
+/**
+ * User-configurable billing cycle (month start day or custom start/end range) persisted in DataStore.
  */
 data class BillingCyclePreferences(
+    val mode: BillingCycleMode = BillingCycleMode.MONTHLY,
     val monthStartDay: Int = DEFAULT_MONTH_START_DAY,
     val shiftEarlierOnWeekends: Boolean = false,
+    val customStartDateEpochDay: Long? = null,
+    val customEndDateEpochDay: Long? = null,
 ) {
     val safeMonthStartDay: Int
         get() = monthStartDay.coerceIn(MIN_MONTH_START_DAY, MAX_MONTH_START_DAY)
+
+    val customStartDate: LocalDate?
+        get() = customStartDateEpochDay?.let(LocalDate::ofEpochDay)
+
+    val customEndDate: LocalDate?
+        get() = customEndDateEpochDay?.let(LocalDate::ofEpochDay)
+
+    val hasValidCustomRange: Boolean
+        get() {
+            val start = customStartDate ?: return false
+            val end = customEndDate ?: return false
+            return mode == BillingCycleMode.CUSTOM_RANGE && !end.isBefore(start)
+        }
 
     companion object {
         const val DEFAULT_MONTH_START_DAY = 1

@@ -5,6 +5,7 @@ import com.lrds.finner.core.domain.repository.PendingTransactionSuggestionReposi
 import com.lrds.finner.core.domain.repository.UserPreferencesRepository
 import com.lrds.finner.core.model.AutoLockTimeout
 import com.lrds.finner.core.model.BankNotificationPreferences
+import com.lrds.finner.core.model.BillingCycleMode
 import com.lrds.finner.core.model.BillingCyclePreferences
 import com.lrds.finner.core.model.BudgetBucket
 import com.lrds.finner.core.model.Category
@@ -269,8 +270,10 @@ class ProcessBankNotificationPipelineTest {
 
         override suspend fun saveSelectedPeriod(year: Int, month: Int) = Unit
         override suspend fun clearVisitedMonthForYear(year: Int) = Unit
+        override suspend fun setBillingCycleMode(mode: BillingCycleMode) = Unit
         override suspend fun setMonthStartDay(day: Int) = Unit
         override suspend fun setShiftEarlierOnWeekends(enabled: Boolean) = Unit
+        override suspend fun setCustomBillingCycleRange(startDate: java.time.LocalDate, endDate: java.time.LocalDate) = Unit
         override suspend fun setBiometricLockEnabled(enabled: Boolean) = Unit
         override suspend fun setHideBalancesInRecents(enabled: Boolean) = Unit
         override suspend fun setHideBalancesOnDashboard(enabled: Boolean) = Unit
